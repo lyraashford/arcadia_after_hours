@@ -177,6 +177,11 @@ async function postOwn(issue, own, now) {
       const res = await postImage({ text, buf: img.buf, type: img.type, alt });
       await gh.createComment(issue.number, inbox.replyDone(id, res.url, text, now) + note);
       log(`Posted your image (comment ${id}): ${res.url}`);
+      try { // archive the image and everything about it
+        const rel = await gh.ownArchive(), stem = `${localParts(now).date}-${id}`, ext = img.type.split('/')[1].replace('jpeg', 'jpg');
+        await gh.uploadAsset(rel, `${stem}.${ext}`, img.buf, img.type);
+        await gh.uploadAsset(rel, `${stem}.json`, Buffer.from(JSON.stringify({ posted: res.url, posted_at: now.toISOString(), comment: own.comment.html_url, caption, tags, notes: own.notes, alt, text_posted: text }, null, 2)), 'application/json');
+      } catch (e) { log(`Archiving your image failed (it still posted): ${e.message}`); }
     }
     return true;
   } catch (e) {

@@ -14,10 +14,11 @@ export const INBOX_BODY = `**Drop your own images here and the bot posts them fo
 
 - **One image per comment.** Attach it the usual way (the image button in the GitHub app, or drag it into the comment box on a computer).
 - **Caption:** whatever you type in the comment becomes the caption. Put hashtags at the end if you want your own, for example \`Moss on the stair #DrownedArcadia #victorian\`. Leave the text empty and the bot writes a title, hashtags and alt text for you.
+- **Notes that don't get posted:** put them under a line of just \`---\` (or start a line with \`Notes:\`). Everything below it, like the prompt you used, is saved in the archive with the image and never posted.
 - **Your images jump the line:** each one takes the next posting slot, before the batch images.
 - **When it's posted,** the bot replies under your comment with a ✅ and the link. To cancel one before then, delete your comment.
 
-Only your comments count, and this issue is locked so nobody else can add to it. Leave it open and pinned.`;
+Only your comments count, and this issue is locked so nobody else can add to it. Leave it open and pinned. Like everything in this repo, comments here are public to anyone who finds the repo.`;
 
 export async function ensureInbox() {
   const open = await gh.listByLabel(INBOX_LABEL, 'open');
@@ -36,12 +37,19 @@ export function imagesIn(body) {
 }
 
 // Her caption: the comment minus images and HTML. Trailing hashtags become the tags.
+// Anything below a line of just --- (or a line starting "Notes:") is private notes:
+// archived with the image, never posted.
+const clean = t => t.replace(/!\[[^\]]*\]\([^)]*\)/g, ' ').replace(/<[^>]+>/g, ' ');
 export function captionOf(body) {
-  const text = body.replace(/!\[[^\]]*\]\([^)]*\)/g, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+  const lines = body.replace(/\r\n/g, '\n').split('\n');
+  const cut = lines.findIndex(l => /^\s*(-{3,}|notes\s*:)/i.test(l));
+  const top = cut >= 0 ? lines.slice(0, cut).join('\n') : body;
+  const notes = cut >= 0 ? clean(lines.slice(cut).join('\n').replace(/^\s*(-{3,}|notes\s*:)/i, '')).trim() : '';
+  const text = clean(top).replace(/\s+/g, ' ').trim();
   const words = text ? text.split(' ') : [];
   const tags = [];
   while (words.length && /^#\w+$/.test(words[words.length - 1])) tags.unshift(words.pop());
-  return { caption: words.join(' '), tags };
+  return { caption: words.join(' '), tags, notes };
 }
 
 // What the bot has already handled, from its own replies.

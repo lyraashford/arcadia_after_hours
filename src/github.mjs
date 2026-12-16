@@ -86,6 +86,11 @@ export async function finishedBatchSince(ms) {
     && Date.parse(r.published_at || r.created_at) >= ms);
 }
 
+// Archive for her own images, posted ones included.
+export async function ownArchive() {
+  return (await releaseByTag('own-images')) || gh(`${R()}/releases`, { method: 'POST', json: { tag_name: 'own-images', name: 'My own images', body: 'Your own images the bot has posted, each with a .json of its caption, tags, notes and link.', prerelease: true } });
+}
+
 export async function anyBatchRelease() {
   const rels = await gh(`${R()}/releases?per_page=20`);
   return rels.some(r => r.tag_name.startsWith('batch-') && r.assets.some(a => a.name === 'batch.json'));

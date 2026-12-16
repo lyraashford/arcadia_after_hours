@@ -56,7 +56,7 @@ Until a key is added, the hourly run just waits for it, without errors.
 
 ## Posting your own images
 
-The pinned issue **📥 My own images** is your inbox. Comment on it with one image per comment (the image button in the GitHub app, or drag it into the box on a computer). Any text in the comment becomes the caption; hashtags at the end become the tags. Leave the text empty and the bot writes a title, tags and alt text. Your images jump the line and take the next posting slot. When one is posted, the bot replies under your comment with a ✅ and the link; delete your comment before then to cancel. The issue is locked, so only you can add to it.
+The pinned issue **📥 My own images** is your inbox. Comment on it with one image per comment (the image button in the GitHub app, or drag it into the box on a computer). Any text in the comment becomes the caption; hashtags at the end become the tags. Leave the text empty and the bot writes a title, tags and alt text. Your images jump the line and take the next posting slot. When one is posted, the bot replies under your comment with a ✅ and the link; delete your comment before then to cancel. Anything below a line of just `---` (or a line starting `Notes:`) is private notes: never posted, but archived with the image. Posted images and their caption, tags, notes and link are archived under **Releases → My own images**. The issue is locked, so only you can add to it (it's still public to read, like the rest of the repo).
 
 ## Settings
 
