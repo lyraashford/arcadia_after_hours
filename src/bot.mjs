@@ -250,7 +250,17 @@ export async function post(now = new Date(), { force = false } = {}) {
       }
       else {
         if (!hasX()) throw new Error('The X keys are missing. Add X_CLIENT_ID, X_CLIENT_SECRET and X_REFRESH_TOKEN under Settings → Secrets and variables → Actions.');
-        const res = await postImage({ text, buf, type, alt: m.alt });
+        let res;
+        try { res = await postImage({ text, buf, type, alt: m.alt }); }
+        catch (e) {
+          // Put the reason on the image's line so it's readable without the run log.
+          // A ⚠️ doesn't count as posted, so the image is tried again next slot.
+          const fresh = await gh.getIssue(issue.number);
+          const why = e.message.replace(/<!--|-->/g, '').slice(0, 300);
+          const lines = restoreImages(fresh.body).split('\n').map(l => l.startsWith(`- [x] **#${it.n}**`) || l.startsWith(`- [X] **#${it.n}**`) ? l.replace(/ · ⚠️.*$/, '') + ` · ⚠️ post failed ${prettyTime(now)}: ${why}` : l);
+          await gh.updateIssue(issue.number, { body: lines.join('\n') });
+          throw e;
+        }
         note = `✅ [posted ${prettyTime(now)}](${res.url})${stamp}`;
         log(`Posted #${it.n}: ${res.url}`);
       }
