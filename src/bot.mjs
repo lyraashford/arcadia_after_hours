@@ -9,6 +9,7 @@ import { roll } from './roll.mjs';
 import { makeImage, writePost, plainCaption, isRefusal } from './openai.mjs';
 import { postImage, postText, whoAmI } from './x.mjs';
 import { usesOAuth2, accessToken } from './xauth.mjs';
+import * as inbox from './inbox.mjs';
 import * as gh from './github.mjs';
 import { formatBatch, parseBatch, markPosted, isBatch, tagOf, restoreImages } from './queue.mjs';
 import { TAGS, FINISH_TAGS, XMAS_TAG } from './style.mjs';
@@ -147,6 +148,44 @@ export function pickNext(batches, hour) {
   return queue.find(q => q.it.level === want) || queue[0] || null;
 }
 
+async function signInCheck() {
+  if (!hasX()) return '';
+  try { if (usesOAuth2()) await accessToken(); const who = await whoAmI().catch(() => ''); return ` · X sign-in OK${who ? ` as @${who}` : ''}`; }
+  catch (e) { return ` · X sign-in failed: ${e.message.slice(0, 160)}`; }
+}
+
+// Posts one of her own images. Returns true if this slot was used.
+async function postOwn(issue, own, now) {
+  const id = String(own.comment.id);
+  try {
+    const img = await inbox.download(own.url);
+    let caption = own.caption, tags = own.tags, alt = '';
+    try {
+      const p = await writePost({ level: 1, finish: 'unknown', prompt: "(No prompt: this is the account owner's own image. Title and describe it from the picture.)" }, img, []);
+      if (!caption) caption = p.caption;
+      alt = p.alt;
+    } catch (e) { log(`Own image: couldn't write a caption or alt text (${e.message})`); }
+    if (!tags.length) tags = [cfg.baseTag, TAGS[1][Math.floor(Math.random() * TAGS[1].length)]];
+    const text = postText(caption || '', tags);
+    const note = own.extra ? `\n\n(Only the first image in a comment is used. Put the others in comments of their own.)` : '';
+    if (cfg.dryRun) {
+      const check = await signInCheck();
+      await gh.createComment(issue.number, inbox.replyDry(id, text, check, now) + note);
+      log(`[dry run] Would post your image (comment ${id}):\n${text}${check}`);
+    } else {
+      if (!hasX()) throw new Error('the X keys are missing');
+      const res = await postImage({ text, buf: img.buf, type: img.type, alt });
+      await gh.createComment(issue.number, inbox.replyDone(id, res.url, text, now) + note);
+      log(`Posted your image (comment ${id}): ${res.url}`);
+    }
+    return true;
+  } catch (e) {
+    log(`Your image (comment ${id}) was skipped: ${e.message}`);
+    try { await gh.createComment(issue.number, inbox.replySkip(id, e.message)); } catch {}
+    return false; // fall back to a batch image this slot
+  }
+}
+
 export async function post(now = new Date(), { force = false } = {}) {
   need('GITHUB_TOKEN');
   const lp = localParts(now);
@@ -158,16 +197,26 @@ export async function post(now = new Date(), { force = false } = {}) {
   if (!force && !cfg.dryRun && !hasX()) {
     log('Waiting for the X keys to be added (or set DRY_RUN=true in settings.txt). Not posting yet.');
   } else {
+    let box = null;
+    try { box = await inbox.loadInbox(); } catch (e) { log(`Inbox unavailable: ${e.message}`); }
     let due = force, slotHour = lp.hour;
     if (!force) {
       const slot = slotStart(now);
       if (slot) slotHour = localParts(slot).hour;
-      const last = lastPostAt(await gh.recentBatches());
+      const last = Math.max(lastPostAt(await gh.recentBatches()), box ? inbox.lastInboxPostAt(box.comments) : 0);
       due = !!slot && last < slot.getTime();
       if (!due) log(slot ? `Already posted for the ${prettyTime(slot)} slot.` : 'No posting hours set.');
       else if (!cfg.postHours.includes(lp.hour)) log(`Catching up the ${prettyTime(slot)} slot (GitHub ran this late).`);
     }
-    if (due) {
+    // Her own images jump the line.
+    let ownDone = false;
+    if (due && box) {
+      for (let own; !ownDone && (own = inbox.nextOwn(box));) {
+        ownDone = await postOwn(box.issue, own, now);
+        if (!ownDone) box.comments.push({ body: `<!-- inbox-skip:${own.comment.id} -->` }); // try her next one
+      }
+    }
+    if (due && !ownDone) {
     const next = pickNext(batches, slotHour);
     if (!next) log('Nothing approved and waiting. Skipping this hour.');
     else {
@@ -179,6 +228,7 @@ export async function post(now = new Date(), { force = false } = {}) {
       const meta = metaAsset ? JSON.parse((await gh.downloadAsset(metaAsset)).toString('utf8')) : [];
       const m = meta.find(x => x.n === it.n) || {};
       const imgAsset = rel.assets.find(a => a.name === m.file) || rel.assets.find(a => a.name.startsWith(`${it.n}.`));
+      if (!imgAsset) throw new Error(`The image file for #${it.n} is missing from release ${tag}`);
       const buf = await gh.downloadAsset(imgAsset);
       const type = imgAsset.name.endsWith('.png') ? 'image/png' : 'image/jpeg';
       const text = postText(it.caption || m.caption || '', it.tags);

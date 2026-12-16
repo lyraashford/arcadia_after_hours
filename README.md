@@ -54,6 +54,10 @@ Until a key is added, the hourly run just waits for it, without errors.
 
 ---
 
+## Posting your own images
+
+The pinned issue **📥 My own images** is your inbox. Comment on it with one image per comment (the image button in the GitHub app, or drag it into the box on a computer). Any text in the comment becomes the caption; hashtags at the end become the tags. Leave the text empty and the bot writes a title, tags and alt text. Your images jump the line and take the next posting slot. When one is posted, the bot replies under your comment with a ✅ and the link; delete your comment before then to cancel. The issue is locked, so only you can add to it.
+
 ## Settings
 
 Everything you'd want to change is in **`settings.txt`**, with a note above each line. Open it on github.com, tap the pencil, change the value, and tap **Commit changes**. Changes apply from the next hourly run. (A GitHub Actions repo variable with the same name overrides the file, if you ever want that.)

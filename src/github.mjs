@@ -45,6 +45,27 @@ export async function recentBatches(n = 10) {
   return items.filter(i => !i.pull_request);
 }
 
+export async function listByLabel(label, state = 'open') {
+  const items = await gh(`${R()}/issues?state=${state}&labels=${encodeURIComponent(label)}&per_page=10`);
+  return items.filter(i => !i.pull_request);
+}
+export async function ensureLabelNamed(name, color, description) {
+  try { await gh(`${R()}/labels`, { method: 'POST', json: { name, color, description } }); }
+  catch (e) { if (e.status !== 422) throw e; }
+}
+export const createIssueWithLabels = (title, body, labels) => gh(`${R()}/issues`, { method: 'POST', json: { title, body, labels } });
+export const lockIssue = n => gh(`${R()}/issues/${n}/lock`, { method: 'PUT', json: { lock_reason: 'resolved' } });
+export async function listComments(n) {
+  const out = [];
+  for (let page = 1; page <= 10; page++) {
+    const batch = await gh(`${R()}/issues/${n}/comments?per_page=100&page=${page}`);
+    out.push(...batch);
+    if (batch.length < 100) break;
+  }
+  return out;
+}
+export const createComment = (n, body) => gh(`${R()}/issues/${n}/comments`, { method: 'POST', json: { body } });
+
 export const getIssue = n => gh(`${R()}/issues/${n}`);
 export const updateIssue = (n, patch) => gh(`${R()}/issues/${n}`, { method: 'PATCH', json: patch });
 export const createIssue = (title, body) => gh(`${R()}/issues`, { method: 'POST', json: { title, body, labels: [LABEL] } });
