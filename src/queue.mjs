@@ -64,3 +64,9 @@ export function markPosted(body, n, note, { dryRun = false } = {}) {
   }
   return lines.join('\n');
 }
+
+// If an image line lost its leading "!" (some outside editors strip it), put it back
+// so the picture shows in the issue again instead of a plain link.
+export function restoreImages(body) {
+  return body.replace(/^(\s*)\[#(\d{2})\]\((https:\/\/github\.com\/[^)\s]+\/releases\/download\/[^)\s]+)\)\s*$/gm, '$1![#$2]($3)');
+}

@@ -9,7 +9,7 @@ import { roll } from './roll.mjs';
 import { makeImage, writePost, plainCaption, isRefusal } from './openai.mjs';
 import { postImage, postText } from './x.mjs';
 import * as gh from './github.mjs';
-import { formatBatch, parseBatch, markPosted, isBatch, tagOf } from './queue.mjs';
+import { formatBatch, parseBatch, markPosted, isBatch, tagOf, restoreImages } from './queue.mjs';
 import { TAGS, XMAS_TAG } from './style.mjs';
 
 const log = (...a) => console.log(...a);
@@ -115,6 +115,10 @@ export async function post(now = new Date(), { force = false } = {}) {
   need('GITHUB_TOKEN');
   const lp = localParts(now);
   const batches = (await gh.listBatches('open')).filter(b => isBatch(b.body));
+  for (const b of batches) {
+    const fixed = restoreImages(b.body);
+    if (fixed !== b.body) { await gh.updateIssue(b.number, { body: fixed }); b.body = fixed; log(`Restored the pictures in batch #${b.number}.`); }
+  }
   if (!force && !cfg.dryRun && !has(X_KEYS)) {
     log('Waiting for the X keys to be added (or set DRY_RUN=true in settings.txt). Not posting yet.');
   } else if (force || cfg.postHours.includes(lp.hour)) {
@@ -141,7 +145,7 @@ export async function post(now = new Date(), { force = false } = {}) {
         log(`Posted #${it.n}: ${res.url}`);
       }
       const fresh = await gh.getIssue(issue.number); // re-read in case boxes were ticked meanwhile
-      issue.body = markPosted(fresh.body, it.n, note, { dryRun: cfg.dryRun });
+      issue.body = markPosted(restoreImages(fresh.body), it.n, note, { dryRun: cfg.dryRun });
       await gh.updateIssue(issue.number, { body: issue.body });
     }
   } else log(`${lp.hour}:00 isn't a posting hour.`);
