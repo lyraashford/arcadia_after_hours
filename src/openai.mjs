@@ -84,7 +84,7 @@ export async function writePost(item, image) {
   }
   const m = raw.match(/\{[\s\S]*\}/);
   const j = m ? JSON.parse(m[0]) : {};
-  const caption = String(j.caption || '').replace(/#\S+/g, '').replace(/["“”]/g, '').replace(/\s+/g, ' ').trim().slice(0, 120);
+  const caption = String(j.caption || '').replace(/#\S+/g, '').replace(/["“”]/g, '').replace(/\s+/g, ' ').trim().replace(/\.$/, '').slice(0, 120);
   const tag = tags.includes(j.tag) ? j.tag : tags[0];
   const alt = String(j.alt || '').replace(/\s+/g, ' ').trim().slice(0, 1000);
   if (!caption) throw new Error('Caption came back empty');
