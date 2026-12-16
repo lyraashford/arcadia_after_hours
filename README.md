@@ -6,7 +6,7 @@ Posts Drowned Arcadia images to X: you approve each one, and the bot does everyt
 
 1. **7 AM:** the bot rolls a batch of prompts with the real prompt generator, renders them with OpenAI's image model, writes a caption, two hashtags and alt text for each, and opens a GitHub issue called **☾ Batch · (day)**. You get a notification.
 2. **Whenever you like:** open the issue on your phone, tick the images you want to post, and leave the rest unticked. To change a caption, edit the issue and rewrite the `>` line under the picture.
-3. **Every hour:** the bot posts the next approved image. Level 1 goes out in daylight hours, Level 2 in the evening, Level 3 overnight. If there's no approved image for that level, it posts any approved one. Approved images that haven't posted yet carry over to the next day.
+3. **Every 2 hours:** the bot posts the next approved image. Level 1 goes out in daylight hours, Level 2 in the evening, Level 3 overnight. If there's no approved image for that level, it posts any approved one. Approved images that haven't posted yet carry over to the next day.
 4. Batch issues close on their own once they've been reviewed and everything ticked has been posted. Every image, rejected ones included, is kept under **Releases** as an archive.
 
 Everything runs on GitHub's free scheduler, so your computer can be off.
@@ -70,9 +70,9 @@ All optional. Set them under **Settings → Secrets and variables → Actions �
 | `PAUSED` | `false` | `true` stops everything (no batches, no posts) until you set it back. |
 | `DRY_RUN` | `false` | `true` does everything except actually posting to X. |
 | `TIMEZONE` | `America/New_York` | Your time zone, for all the hours below. |
-| `POST_HOURS` | `0-23` | Which hours get a post. `8-23` = 8 AM to 11 PM; `9,13,17,21` = four a day. |
+| `POST_HOURS` | `0,2,4,…,22` | Which hours get a post (every 2 hours, 12 a day). `0-23` = hourly; `8-23` = 8 AM to 11 PM; `9,13,17,21` = four a day. |
 | `BATCH_HOUR` | `7` | When the day's batch is made. |
-| `BATCH_SIZE` | `30` | Images per batch. More choice costs more. |
+| `BATCH_SIZE` | `18` | Images per batch, a little over the 12 posting slots so you have room to say no. More choice costs more. |
 | `LEVEL1_HOURS` | `7-17` | Hours that prefer Level 1. |
 | `LEVEL2_HOURS` | `18-22` | Hours that prefer Level 2. |
 | `LEVEL3_HOURS` | `23-6` | Hours that prefer Level 3. The batch's level mix follows these. |
@@ -88,8 +88,8 @@ All optional. Set them under **Settings → Secrets and variables → Actions �
 
 ## Cost, roughly
 
-- **X:** about $0.015 per post. Posts never include links, since a post with a link costs about 13× more. Hourly comes to about $11 a month.
-- **OpenAI:** about 4–5¢ per high-quality image, plus a fraction of a cent for each caption. A 30-image batch every day comes to about $40 a month. `BATCH_SIZE` and `IMAGE_QUALITY` are the levers.
+- **X:** about $0.015 per post. Posts never include links, since a post with a link costs about 13× more. Every 2 hours comes to about $5.50 a month.
+- **OpenAI:** about 4–5¢ per high-quality image, plus a fraction of a cent for each caption. An 18-image batch every day comes to about $25 a month. `BATCH_SIZE` and `IMAGE_QUALITY` are the levers.
 
 Set spending limits on both services and nothing can run away.
 

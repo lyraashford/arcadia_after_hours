@@ -20,8 +20,8 @@ export const cfg = {
   dryRun: v('DRY_RUN', 'false') === 'true',
   tz: v('TIMEZONE', 'America/New_York'),
   batchHour: +v('BATCH_HOUR', '7'),
-  batchSize: Math.max(1, Math.min(60, +v('BATCH_SIZE', '30'))),
-  postHours: parseHours(v('POST_HOURS', '0-23')),
+  batchSize: Math.max(1, Math.min(60, +v('BATCH_SIZE', '18'))),
+  postHours: parseHours(v('POST_HOURS', '0,2,4,6,8,10,12,14,16,18,20,22')), // every 2 hours
   levelHours: {
     1: parseHours(v('LEVEL1_HOURS', '7-17')),
     2: parseHours(v('LEVEL2_HOURS', '18-22')),
