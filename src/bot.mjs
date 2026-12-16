@@ -10,7 +10,7 @@ import { makeImage, writePost, plainCaption, isRefusal } from './openai.mjs';
 import { postImage, postText } from './x.mjs';
 import * as gh from './github.mjs';
 import { formatBatch, parseBatch, markPosted, isBatch, tagOf } from './queue.mjs';
-import { TAGS } from './style.mjs';
+import { TAGS, XMAS_TAG } from './style.mjs';
 
 const log = (...a) => console.log(...a);
 const X_KEYS = ['X_API_KEY', 'X_API_SECRET', 'X_ACCESS_TOKEN', 'X_ACCESS_SECRET'];
@@ -83,7 +83,7 @@ export async function generate(now = new Date()) {
     catch (e) { log(`  #${n} caption fell back to the scene name (${e.message})`); post = { caption: plainCaption(m.prompt), tag: TAGS[m.level][0], alt: '' }; }
     const asset = await gh.uploadAsset(release, `${n}.${m.image.ext}`, m.image.buf, m.image.type);
     items.push({ n, level: m.level, recipe: m.recipe, finish: m.finish, ar: m.ar, prompt: m.prompt,
-      caption: post.caption, tags: [cfg.baseTag, nextTag(m.level)], alt: post.alt, file: asset.name, url: asset.browser_download_url });
+      caption: post.caption, tags: [cfg.baseTag, m.season === 'xmas' ? XMAS_TAG : nextTag(m.level)], alt: post.alt, file: asset.name, url: asset.browser_download_url });
   }
   const meta = items.map(({ url, ...rest }) => rest);
   await gh.uploadAsset(release, 'batch.json', Buffer.from(JSON.stringify(meta, null, 2)), 'application/json');

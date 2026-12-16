@@ -4,6 +4,7 @@
 
 import fs from 'node:fs';
 import { JSDOM, VirtualConsole } from 'jsdom';
+import { localParts } from './config.mjs';
 
 let dom = null;
 
@@ -19,17 +20,21 @@ function doc() {
   return dom.window.document;
 }
 
-// Season that matches the real calendar: Christmas in December, frost in winter,
-// and so on. Most images get no season line at all, like the generator's own roll.
-export function seasonFor(date = new Date()) {
-  const m = date.getMonth() + 1, d = date.getDate(), r = Math.random();
-  if ((m === 12) || (m === 1 && d <= 6)) return r < 0.5 ? 'xmas' : r < 0.65 ? 'winter' : 'none';
+// Season that matches the real calendar. Most images get no season line at all,
+// like the generator's own roll. Christmas runs Dec 1–25 only (her rule), and the
+// abandoned-Christmas look (Levels 2–3) comes up less often than the cozy one.
+export function seasonFor(date = new Date(), level = 1) {
+  const { m, d } = localParts(date);
+  const r = Math.random();
+  if (m === 12 && d <= 25) {
+    const xmas = level === 1 ? 0.25 : 0.1;
+    return r < xmas ? 'xmas' : r < xmas + 0.15 ? 'winter' : 'none';
+  }
   if (r >= 0.35) return 'none';
-  if (m <= 2) return 'winter';
+  if (m === 12 || m <= 2) return 'winter';
   if (m <= 5) return 'spring';
   if (m <= 8) return 'summer';
-  if (m <= 11) return 'autumn';
-  return 'winter';
+  return 'autumn';
 }
 
 function setSelect(d, id, value) {
@@ -46,10 +51,11 @@ export function roll({ level = null, season } = {}) {
   let last = null;
   for (let i = 0; i < 300; i++) {
     d.getElementById('rollAll').click();
-    setSelect(d, 'season', season ?? seasonFor());
+    const sea = season ?? seasonFor(new Date(), level || 1);
+    setSelect(d, 'season', sea);
     const meta = [...d.querySelectorAll('#meta span')].map(s => s.textContent.trim());
     const lv = +meta[0].replace(/\D/g, '');
-    const out = { prompt: d.getElementById('prompt').textContent.trim(), level: lv, recipe: meta[1], finish: meta[2], ar: meta[3] };
+    const out = { prompt: d.getElementById('prompt').textContent.trim(), season: sea, level: lv, recipe: meta[1], finish: meta[2], ar: meta[3] };
     if (level && lv !== level) continue;
     if (SKIP_FINISHES.includes(out.finish)) continue;
     last = out;

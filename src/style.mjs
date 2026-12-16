@@ -10,6 +10,9 @@ export const TAGS = {
   3: ['#hauntology', '#dreamcore', '#weirdcore', '#folkhorror', '#liminal'],
 };
 
+// Christmas images get this as their second tag instead of the level's rotating one.
+export const XMAS_TAG = '#VictorianChristmas';
+
 export const LEVEL_NAMES = { 1: 'Pretty', 2: 'Previous Occupant', 3: "Someone's Here" };
 
 export const CAPTION_INSTRUCTIONS = `You write the posts for an art account called Drowned Arcadia: soft, faded, low-contrast Victorian and Pre-Raphaelite scenes in moss, sage, cream and taupe. Every image has a level:
