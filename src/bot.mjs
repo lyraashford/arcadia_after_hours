@@ -107,7 +107,7 @@ async function batchDueToday(now) {
 export function pickNext(batches, hour) {
   const want = levelForHour(hour);
   const queue = [];
-  for (const b of batches) for (const it of parseBatch(b.body)) if (it.approved && !it.posted) queue.push({ issue: b, it });
+  for (const b of batches) for (const it of parseBatch(b.body, { dryRun: cfg.dryRun })) if (it.approved && !it.posted) queue.push({ issue: b, it });
   return queue.find(q => q.it.level === want) || queue[0] || null;
 }
 
@@ -141,12 +141,14 @@ export async function post(now = new Date(), { force = false } = {}) {
         log(`Posted #${it.n}: ${res.url}`);
       }
       const fresh = await gh.getIssue(issue.number); // re-read in case boxes were ticked meanwhile
-      await gh.updateIssue(issue.number, { body: markPosted(fresh.body, it.n, note) });
-      issue.body = markPosted(fresh.body, it.n, note);
+      issue.body = markPosted(fresh.body, it.n, note, { dryRun: cfg.dryRun });
+      await gh.updateIssue(issue.number, { body: issue.body });
     }
   } else log(`${lp.hour}:00 isn't a posting hour.`);
 
   // Close batches that are done: old enough to have been reviewed, nothing approved left.
+  // Never in practice mode, so practice runs can't use up a batch.
+  if (cfg.dryRun) return;
   for (const b of batches) {
     const age = (now - Date.parse(b.created_at)) / 36e5;
     const waiting = parseBatch(b.body).some(it => it.approved && !it.posted);

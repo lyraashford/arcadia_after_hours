@@ -33,13 +33,15 @@ export function formatBatch({ tag, date, owner, items }) {
 export const isBatch = body => typeof body === 'string' && body.includes(MARK);
 export const tagOf = body => (body.match(/tag:(\S+) -->/) || [])[1] || null;
 
-export function parseBatch(body) {
+// In practice mode a 🧪 counts as done; once practice mode is off, 🧪 images post for real.
+export function parseBatch(body, { dryRun = false } = {}) {
+  const done = dryRun ? /✅|🧪/ : /✅/;
   const lines = body.replace(/\r\n/g, '\n').split('\n');
   const items = [];
   for (let i = 0; i < lines.length; i++) {
     const m = lines[i].match(ITEM_RE);
     if (!m) continue;
-    const it = { line: i, n: m[2], approved: m[1] !== ' ', posted: /✅|🧪/.test(m[3]), level: +((m[3].match(/Level (\d)/) || [])[1] || 0), caption: '', tags: [] };
+    const it = { line: i, n: m[2], approved: m[1] !== ' ', posted: done.test(m[3]), level: +((m[3].match(/Level (\d)/) || [])[1] || 0), caption: '', tags: [] };
     for (let k = i + 1; k < lines.length && !ITEM_RE.test(lines[k]) && !/^---|^<details>/.test(lines[k]); k++) {
       const q = lines[k].match(/^\s*>\s?(.*)$/);
       if (q) {
@@ -53,11 +55,12 @@ export function parseBatch(body) {
   return items;
 }
 
-export function markPosted(body, n, note) {
+export function markPosted(body, n, note, { dryRun = false } = {}) {
+  const done = dryRun ? /✅|🧪/ : /✅/;
   const lines = body.replace(/\r\n/g, '\n').split('\n');
   for (let i = 0; i < lines.length; i++) {
     const m = lines[i].match(ITEM_RE);
-    if (m && m[2] === n && !/✅|🧪/.test(m[3])) { lines[i] += ` · ${note}`; break; }
+    if (m && m[2] === n && !done.test(m[3])) { lines[i] = lines[i].replace(/ · 🧪[^·]*$/, '') + ` · ${note}`; break; }
   }
   return lines.join('\n');
 }
