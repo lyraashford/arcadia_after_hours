@@ -64,6 +64,7 @@ export async function postImage({ text, buf, type, alt }) {
 // Captions are kept well under 280 characters, hashtags included.
 export function postText(caption, tags) {
   const tail = tags.filter(Boolean).join(' ');
+  if (!caption) return tail;
   const room = 280 - tail.length - 2;
   const cap = caption.length > room ? caption.slice(0, room - 1).replace(/\s+\S*$/, '') + '…' : caption;
   return tail ? `${cap}\n\n${tail}` : cap;

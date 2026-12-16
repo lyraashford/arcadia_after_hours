@@ -45,6 +45,7 @@ export const cfg = {
   imageModel: v('IMAGE_MODEL', 'gpt-image-2.6-sunburst'),
   imageQuality: v('IMAGE_QUALITY', 'high'),
   captionModel: v('CAPTION_MODEL', 'gpt-6-luna'),
+  captionStyle: v('CAPTION_STYLE', 'title'),
   baseTag: v('BASE_HASHTAG', '#DrownedArcadia'),
   concurrency: Math.max(1, +v('IMAGE_CONCURRENCY', '3')),
   // An unapproved batch stays open this long before it's closed.

@@ -1,5 +1,5 @@
 import { cfg, secrets } from './config.mjs';
-import { CAPTION_INSTRUCTIONS, TAGS } from './style.mjs';
+import { CAPTION_STYLES } from './style.mjs';
 
 const API = 'https://api.openai.com/v1';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -69,24 +69,34 @@ export function plainCaption(prompt) {
   return (s.split(':')[0] || s).replace(/\.$/, '').slice(0, 90);
 }
 
-export async function writePost(item, image) {
-  const tags = TAGS[item.level] || TAGS[1];
-  const ask = `Level ${item.level}. Pick the tag from: ${tags.join(' ')}\n\nImage prompt:\n${item.prompt}`;
+const norm = c => c.toLowerCase().replace(/[^a-z0-9 ]/g, '').replace(/\s+/g, ' ').trim();
+
+// Writes the caption and alt text. `used` is the batch's captions so far, so the
+// model can avoid repeating itself; an exact repeat gets one retry.
+export async function writePost(item, image, used = []) {
+  const style = CAPTION_STYLES[cfg.captionStyle] ? cfg.captionStyle : 'title';
+  const instructions = CAPTION_STYLES[style];
+  const ask = `Level ${item.level}. Finish: ${item.finish}.\n\nAlready used:\n${used.length ? used.map(c => '- ' + c).join('\n') : '(none yet)'}\n\nImage prompt:\n${item.prompt}`;
   const content = [{ type: 'input_text', text: ask }];
   if (image) content.push({ type: 'input_image', image_url: `data:${image.type};base64,${image.buf.toString('base64')}` });
-  let raw = '';
-  try {
-    raw = textOf(await call('/responses', { model: cfg.captionModel, instructions: CAPTION_INSTRUCTIONS, input: [{ role: 'user', content }] }, 3));
-  } catch (e) {
-    if (!image) throw e;
-    console.warn(`Caption with image failed (${e.message}); trying text only.`);
-    raw = textOf(await call('/responses', { model: cfg.captionModel, instructions: CAPTION_INSTRUCTIONS, input: ask }, 3));
-  }
-  const m = raw.match(/\{[\s\S]*\}/);
-  const j = m ? JSON.parse(m[0]) : {};
-  const caption = String(j.caption || '').replace(/#\S+/g, '').replace(/["“”]/g, '').replace(/\s+/g, ' ').trim().replace(/\.$/, '').slice(0, 120);
-  const tag = tags.includes(j.tag) ? j.tag : tags[0];
-  const alt = String(j.alt || '').replace(/\s+/g, ' ').trim().slice(0, 1000);
-  if (!caption) throw new Error('Caption came back empty');
-  return { caption, tag, alt };
+  const once = async () => {
+    let raw = '';
+    try {
+      raw = textOf(await call('/responses', { model: cfg.captionModel, instructions, input: [{ role: 'user', content }] }, 3));
+    } catch (e) {
+      if (!image) throw e;
+      console.warn(`Caption with image failed (${e.message}); trying text only.`);
+      raw = textOf(await call('/responses', { model: cfg.captionModel, instructions, input: ask }, 3));
+    }
+    const m = raw.match(/\{[\s\S]*\}/);
+    const j = m ? JSON.parse(m[0]) : {};
+    const caption = style === 'none' ? '' : String(j.caption || '').replace(/#\S+/g, '').replace(/["“”]/g, '').replace(/\s+/g, ' ').trim().replace(/[.;:,]$/, '').slice(0, 120);
+    const alt = String(j.alt || '').replace(/\s+/g, ' ').trim().slice(0, 1000);
+    return { caption, alt };
+  };
+  let out = await once();
+  const seen = new Set(used.map(norm));
+  if (out.caption && seen.has(norm(out.caption))) out = await once();
+  if (style !== 'none' && !out.caption) throw new Error('Caption came back empty');
+  return out;
 }

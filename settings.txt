@@ -27,6 +27,10 @@ LEVEL3_HOURS=23-6
 # Image quality: low, medium or high. Lower is cheaper.
 IMAGE_QUALITY=high
 
+# Caption style: title = a short title, like a painting's label (the default).
+# note = a line pencilled on the back of the picture. none = no caption, just hashtags.
+CAPTION_STYLE=title
+
 # The hashtag on every post. The second tag is picked per post from src/style.mjs.
 BASE_HASHTAG=#DrownedArcadia
 

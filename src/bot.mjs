@@ -10,7 +10,7 @@ import { makeImage, writePost, plainCaption, isRefusal } from './openai.mjs';
 import { postImage, postText } from './x.mjs';
 import * as gh from './github.mjs';
 import { formatBatch, parseBatch, markPosted, isBatch, tagOf, restoreImages } from './queue.mjs';
-import { TAGS, XMAS_TAG } from './style.mjs';
+import { TAGS, FINISH_TAGS, XMAS_TAG } from './style.mjs';
 
 const log = (...a) => console.log(...a);
 const X_KEYS = ['X_API_KEY', 'X_API_SECRET', 'X_ACCESS_TOKEN', 'X_ACCESS_SECRET'];
@@ -74,16 +74,26 @@ export async function generate(now = new Date()) {
   const release = await gh.createRelease(tag, `Batch ${lp.date}`, 'Images for the approval issue. Kept as an archive.');
 
   const items = [];
-  const tagTurn = { 1: Math.random() * 9 | 0, 2: Math.random() * 9 | 0, 3: Math.random() * 9 | 0 };
-  const nextTag = lv => { const t = TAGS[lv] || TAGS[1]; return t[tagTurn[lv]++ % t.length]; }; // spreads the tags out
+  const turn = {};
+  const rotate = list => { const k = list.join(); turn[k] = (turn[k] ?? (Math.random() * 9 | 0)) + 1; return list[turn[k] % list.length]; };
+  // Extra hashtags: Christmas wins; otherwise the finish's own tag about half the time, else the level's.
+  const tagsFor = m => {
+    const lv = rotate(TAGS[m.level] || TAGS[1]), fin = FINISH_TAGS[m.finish];
+    const first = m.season === 'xmas' ? XMAS_TAG : fin && Math.random() < 0.5 ? rotate(fin) : lv;
+    const out = [cfg.baseTag, first];
+    if (cfg.captionStyle === 'none') out.push(first === lv ? (fin ? rotate(fin) : rotate(TAGS[m.level] || TAGS[1])) : lv);
+    return [...new Set(out)];
+  };
+  const used = [];
   for (let k = 0; k < made.length; k++) {
     const m = made[k], n = String(k + 1).padStart(2, '0');
     let post;
-    try { post = await writePost(m, m.image); }
-    catch (e) { log(`  #${n} caption fell back to the scene name (${e.message})`); post = { caption: plainCaption(m.prompt), tag: TAGS[m.level][0], alt: '' }; }
+    try { post = await writePost(m, m.image, used); }
+    catch (e) { log(`  #${n} caption fell back to the scene name (${e.message})`); post = { caption: cfg.captionStyle === 'none' ? '' : plainCaption(m.prompt), alt: '' }; }
+    if (post.caption) used.push(post.caption);
     const asset = await gh.uploadAsset(release, `${n}.${m.image.ext}`, m.image.buf, m.image.type);
     items.push({ n, level: m.level, recipe: m.recipe, finish: m.finish, ar: m.ar, prompt: m.prompt,
-      caption: post.caption, tags: [cfg.baseTag, m.season === 'xmas' ? XMAS_TAG : nextTag(m.level)], alt: post.alt, file: asset.name, url: asset.browser_download_url });
+      caption: post.caption, tags: tagsFor(m), alt: post.alt, file: asset.name, url: asset.browser_download_url });
   }
   const meta = items.map(({ url, ...rest }) => rest);
   await gh.uploadAsset(release, 'batch.json', Buffer.from(JSON.stringify(meta, null, 2)), 'application/json');

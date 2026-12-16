@@ -50,6 +50,7 @@ jobs:
           IMAGE_MODEL: ${{ vars.IMAGE_MODEL }}
           IMAGE_QUALITY: ${{ vars.IMAGE_QUALITY }}
           CAPTION_MODEL: ${{ vars.CAPTION_MODEL }}
+          CAPTION_STYLE: ${{ vars.CAPTION_STYLE }}
           BASE_HASHTAG: ${{ vars.BASE_HASHTAG }}
           IMAGE_CONCURRENCY: ${{ vars.IMAGE_CONCURRENCY }}
           BATCH_LIFE_HOURS: ${{ vars.BATCH_LIFE_HOURS }}
