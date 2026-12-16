@@ -54,12 +54,18 @@ export async function releaseByTag(tag) {
 
 export async function anyBatchRelease() {
   const rels = await gh(`${R()}/releases?per_page=20`);
-  return rels.some(r => r.tag_name.startsWith('batch-'));
+  return rels.some(r => r.tag_name.startsWith('batch-') && r.assets.some(a => a.name === 'batch.json'));
 }
 
 export async function uploadAsset(release, name, buf, type) {
   const url = release.upload_url.replace(/\{.*$/, '') + `?name=${encodeURIComponent(name)}`;
-  return gh(url, { method: 'POST', raw: buf, headers: { 'Content-Type': type, 'Content-Length': String(buf.length) } });
+  for (let i = 0; ; i++) {
+    try { return await gh(url, { method: 'POST', raw: buf, headers: { 'Content-Type': type } }); }
+    catch (e) {
+      if (i >= 2 || (e.status && e.status < 500 && e.status !== 429)) throw new Error(`Uploading ${name} to the release failed: ${e.message}`);
+      await new Promise(r => setTimeout(r, 3000 * (i + 1)));
+    }
+  }
 }
 
 export async function downloadAsset(asset) {

@@ -95,7 +95,8 @@ export async function generate(now = new Date()) {
 
 async function batchDueToday(now) {
   const lp = localParts(now);
-  if (await gh.releaseByTag(`batch-${lp.date}`)) return false;
+  const today = await gh.releaseByTag(`batch-${lp.date}`);
+  if (today && today.assets.some(a => a.name === 'batch.json')) return false; // a half-made batch doesn't count
   if (lp.hour >= cfg.batchHour) return true;
   return !(await gh.anyBatchRelease()); // the very first batch doesn't wait for morning
 }
