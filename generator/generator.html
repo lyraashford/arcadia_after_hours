@@ -309,7 +309,7 @@ const FIN=[
 const MODERN={auto:1,s70:1,vhs:1,cam:1,disp:1,crt:1,dig:1,trail:1};
 const NOPPL=['c:stag','c:hare','c:statue','c:angel','c:bust','c:nymph'];
 const PPL_RE=/\b(man|men|woman|women|girl|boy|lady|ladies|gentleman|gentlemen|child|children|figure|people|couple|bride|person|he|she)\b/i;
-function eraLine(L){if(!MODERN[S.fin])return'';const ppl=(S.weave&&((S.level===1&&L.fig)||(S.level===3&&L.cast&&!NOPPL.includes(L.key))))||PPL_RE.test(S.sub);return ppl?'Everyone in the scene wears authentic late-Victorian clothing from the 1880s, and every object in it is Victorian.':'Every object in the scene is Victorian, from around the 1880s.'}
+function eraLine(L){if(!MODERN[S.fin])return'';const ppl=(S.weave&&((S.level===1&&L.fig)||(S.level===3&&L.cast&&!NOPPL.includes(L.key))))||PPL_RE.test(S.sub);return ppl?'All clothing in the scene is authentic late-Victorian, from the 1880s, and every object in it is Victorian.':'Every object in the scene is Victorian, from around the 1880s.'}
 const REC={1:['story','bot','oil','auto','s70','vhs'],2:['cam','disp','crt','trail','s70','vhs','dig'],3:['trail','cam','crt','disp','vhs']};
 const BEST3=['trail','cam'];
 
@@ -465,7 +465,7 @@ const hairPick=v=>{if(v&&v!=='surprise'){const x=HAIR.find(x=>x[0]===v);if(x)ret
 const fillFig=i=>FIGS[i].replace('{C}',hairPick(S.hair)).replace('{M}',hairPick(S.hair2));
 const FIGN=['A young man in a greatcoat','A lady in cream lace','A scholar','A young woman in a hooded cloak','A gentleman in a poet shirt','A curly-haired young man','A melancholy heroine','A bride','A couple','A child','An aristocrat'];
 const FIGG=[,,,,,,['gazing out of frame, melancholy','looking at the viewer with soft, tired sadness','glancing at the viewer through loose strands of hair, wistful'],,['both glancing at the viewer with amused smiles','too wrapped up in each other to notice the viewer','one of them catching the viewer’s eye with a sheepish smile'],['peeking shyly at the viewer','giggling at the viewer','looking up at the viewer with wide, curious eyes']];
-const ACTS=[['holding a brass lantern','b'],['with a book open on one knee','b'],['carrying a basket of ferns and pale mushrooms','b'],['with a plain cream teacup in hand','b'],['resting chin on one hand','b'],['leaning against the doorframe','i'],['leaning against an old stone wall','o'],['writing a letter at a small desk','i'],['embroidering at a small hoop','b'],['sketching in a sketchbook','b'],['playing the piano','i',['music','parlor','hotel','chapel','tearoom']],['kneading bread dough','i',['kitchen']],['tending the flower beds with a trowel','o',['garden','glass','meadow']]];
+const ACTS=[['holding a brass lantern','o'],['with a book open on one knee','b'],['carrying a basket of ferns and pale mushrooms','b'],['with a plain cream teacup in hand','b'],['resting chin on one hand','b'],['leaning against the doorframe','i'],['leaning against an old stone wall','o'],['writing a letter at a small desk','i'],['embroidering at a small hoop','b'],['sketching in a sketchbook','b'],['playing the piano','i',['music','parlor','hotel','chapel','tearoom']],['kneading bread dough','i',['kitchen']],['tending the flower beds with a trowel','o',['garden','glass','meadow']]];
 const FIGACT={8:[['walking arm in arm','b'],['sharing a plain cream teacup','b'],['dancing slowly','b'],['standing close beneath a lace parasol','o'],['sitting side by side on an old stone wall','o']]};
 const COUPLE={
  tender:[['standing forehead to forehead with their eyes closed, her hands resting on his chest','b'],['sitting close on a window seat, her head on his shoulder, his cheek resting against her hair','i'],['holding hands across a small table, gazing at each other with soft smiles','b'],['walking slowly side by side, fingers just touching, smiling at each other','o'],['with him tucking a loose strand of hair behind her ear as she smiles up at him','b']],
@@ -701,7 +701,7 @@ const CAST=[
  {id:'walk',nt:1,o:1,n:'The one walking away',t:['a woman in a cream dress walking away into the fog along a narrow path, her back to the viewer; in the foreground, a cream fringed lace shawl left draped over a mossy stone wall','a woman in a cream dress walking away into the fog along a narrow path, her back to the viewer; in the foreground, her folded lace parasol left lying in the grass','a woman in a cream dress walking away into the fog along a narrow path, her back to the viewer; in the foreground, her straw hat with a sage ribbon left hanging on a gatepost']},
  {id:'mirror',mir:1,nt:1,n:'The Mirror',t:'a tall standing mirror in a worn, tarnished gilt frame facing the viewer; the scene itself is empty, but in the reflection only, a woman in a cream dress stands just behind where the viewer would be'}];
 CAST.push(
- {id:'sitter',ind:1,nt:1,pre:'',n:'The Sitter',t:'an oval gilt portrait frame on the wall with a woman in a cream lace dress leaning out of it, one arm resting over the edge of the frame and her lace sleeve spilling down the wallpaper, looking down at the viewer'},
+ {id:'sitter',ind:1,nt:1,pre:'',n:'The Sitter',t:'an oval gilt portrait frame on the wall with a woman in a cream lace dress leaning out of it, one arm resting over the edge of the frame and her lace sleeve spilling down the wallpaper; her face is calm, expressionless and perfectly still, her eyes flat and unblinking, fixed on the viewer, and the painted background inside the frame behind her is empty. She is the only person in the room'},
  {id:'beekeeper',ng:1,o:1,n:'The Beekeeper',t:'a beekeeper in a veiled hat standing among straw skeps, the veil empty where a face should be, bees walking calmly across the empty space behind the netting'},
  {id:'masked',ng:1,n:'The masked figure',t:'a figure in a pale masquerade mask and a cream evening cloak, standing perfectly still, the mask’s painted smile turned toward the viewer'},
  {id:'child',n:'The solitary child',t:'a small child in a cream pinafore standing perfectly still with a child’s slate held against her chest, facing the viewer'},
@@ -709,7 +709,7 @@ CAST.push(
  {id:'angel',ng:1,o:1,n:'The stone angel',t:'a lichen-streaked stone angel with moss-furred wings on a plinth, its head turned toward the viewer and one hand reaching out, a pose no carved angel would hold'},
  {id:'bust',ng:1,nt:1,pre:'In full view',n:'The living bust',t:'a marble bust on a plinth with its face worn smooth except for the eyes, which are carved open and turned toward the viewer, the head angled a little too far on its neck'},
  {id:'nymph',o:1,w:1,n:'The fountain nymph',t:'a marble nymph standing in a fountain basin, water still running from her cupped hands, her head turned toward the viewer with very still pale eyes, lily pads gathered around her ankles'},
- {id:'mourner',n:'The mourner',t:'a veiled mourner in faded dove-grey mourning crepe holding a posy of dried cream flowers, standing perfectly still, her veil turned toward the viewer'},
+ {id:'mourner',ng:1,n:'The mourner',t:'a mourner in faded dove-grey half-mourning, her veil lifted back from a pale, composed face, holding a posy of dried cream flowers, standing perfectly still and watching the viewer patiently, as if she has been waiting a long time'},
  {id:'court',o:1,n:'The forest court',t:'a fae court: tall, slender figures in pale Victorian dress trimmed with lichen and seeds, seated in a ring on pale stone benches, every one of them turned toward the viewer with very still pale eyes, one bench left empty for the viewer'});
 const TELL=[['Their proportions are a little too long.','b'],['A flat, unblinking gaze with predator-set eyes.','b',1],['Moss has grown in a ring around where they stand.','b'],['No footprints in the dew on the grass around them.','g'],['Wind-blurred grass in the foreground while they stay perfectly still.','g'],['The leaves around them stir in the wind while they stay perfectly still.','t'],['The dust on the floor around them is undisturbed, with no footprints.','i'],['A draft stirs the curtains while they stay perfectly still.','i']];
 
@@ -718,6 +718,10 @@ const LIMT={acc:{b:'Shot by accident from hip height, slightly crooked, the subj
 
 const $=id=>document.getElementById(id);
 const pick=a=>a[Math.floor(Math.random()*a.length)];
+// Veiled figures come up less often on Surprise me, so the feed isn't all brides.
+const CAST_W={bride:.4,hunt:.5,mourner:.6};
+function pickCast(pool){let t=0;for(const c of pool)t+=CAST_W[c.id]??1;let r=Math.random()*t;for(const c of pool){r-=CAST_W[c.id]??1;if(r<=0)return c}return pool[pool.length-1]}
+function rollFig(){let i=Math.floor(Math.random()*FIGS.length);if(i===7&&Math.random()<.6)i=Math.floor(Math.random()*FIGS.length);return i}
 const shuf=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]);
 const cap=s=>s?s[0].toUpperCase()+s.slice(1):s;
 const list=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
@@ -773,7 +777,7 @@ function genLayer(){
     const sits=SIT.filter(s=>fits(s[1],F)&&(!s[2].startsWith('o:')||occFits(OCC.find(o=>'o:'+o.id===s[2]),P,F)));
     const useSit=fx==null&&sits.length&&(S.fig==='sit'||(S.fig==='surprise'&&Math.random()<.4));
     if(on&&useSit){const s=pick(sits);L.fig=s[0];L.link=s[2]}
-    else if(on){L.fi=fx!=null?fx:Math.floor(Math.random()*FIGS.length);L.figT=fillFig(L.fi);const mood=L.fi===8?(S.cmood==='surprise'?pick(['playful','tender','romantic','dramatic','bitter']):S.cmood):'playful';if(mood!=='playful'){const ok=COUPLE[mood].filter(x=>fits(x[1],F)),c=pick(ok.length?ok:COUPLE[mood].filter(x=>x[1]==='b'));L.ai=-1;L.mood=mood;L.fig=`${L.figT} ${c[0]}`}else{const ap=FIGACT[L.fi]?FIGACT[L.fi].filter(x=>fits(x[1],F)):actsFor(F,P),a=pick(ap.length?ap:actsFor(F,P));L.ai=ACTS.indexOf(a);L.fig=`${L.figT} ${a[0]}, ${pick(FIGG[L.fi]||GAZE)}`}}
+    else if(on){L.fi=fx!=null?fx:rollFig();L.figT=fillFig(L.fi);const mood=L.fi===8?(S.cmood==='surprise'?pick(['playful','tender','romantic','dramatic','bitter']):S.cmood):'playful';if(mood!=='playful'){const ok=COUPLE[mood].filter(x=>fits(x[1],F)),c=pick(ok.length?ok:COUPLE[mood].filter(x=>x[1]==='b'));L.ai=-1;L.mood=mood;L.fig=`${L.figT} ${c[0]}`}else{const ap=FIGACT[L.fi]?FIGACT[L.fi].filter(x=>fits(x[1],F)):actsFor(F,P),a=pick(ap.length?ap:actsFor(F,P));L.ai=ACTS.indexOf(a);L.fig=`${L.figT} ${a[0]}, ${pick(FIGG[L.fi]||GAZE)}`}}
   }
   if(S.level===2){
     const o=S.occ==='random'?pick(occPool(F)):OCC.find(x=>x.id===S.occ);L.key='o:'+o.id;
@@ -781,7 +785,7 @@ function genLayer(){
   }
   if(S.level===3){
     const pool=CAST.filter(x=>castFits(x,F));
-    const c=S.cast==='random'?pick(pool):CAST.find(x=>x.id===S.cast);L.key='c:'+c.id;
+    const c=S.cast==='random'?pickCast(pool):CAST.find(x=>x.id===S.cast);L.key='c:'+c.id;
     const ct=castT(c);L.near=!!c.near;L.mir=!!c.mir;
     const pre=preOf(c);
     L.cast=(pre?`${pre}: ${ct}.`:cap(ct)+'.')+(c.nt?'':' '+frosty(pick(TELL.filter(x=>fits(x[1],F)&&!(c.ng&&x[2])))[0],L.seaId));
