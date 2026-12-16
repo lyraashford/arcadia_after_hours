@@ -1,0 +1,35 @@
+# Arcadia After Hours settings
+# To change one: open this file on github.com, tap the pencil, edit the value, then "Commit changes".
+# Changes apply at the next hourly run. Lines starting with # are notes for you; the bot ignores them.
+
+# Practice mode. true = everything runs, but nothing is actually posted to X.
+DRY_RUN=true
+
+# true = stop everything (no batches, no posts) until you set it back to false.
+PAUSED=false
+
+# Your time zone, for every hour below.
+TIMEZONE=America/New_York
+
+# Hours that get a post, on a 24-hour clock. This is every 2 hours (12 a day).
+# Examples: 0-23 = hourly. 8-23 = 8 AM to 11 PM. 9,13,17,21 = four a day.
+POST_HOURS=0,2,4,6,8,10,12,14,16,18,20,22
+
+# When the day's batch is made, and how many images it has.
+BATCH_HOUR=7
+BATCH_SIZE=18
+
+# Which hours prefer which level. The batch's level mix follows these.
+LEVEL1_HOURS=7-17
+LEVEL2_HOURS=18-22
+LEVEL3_HOURS=23-6
+
+# Image quality: low, medium or high. Lower is cheaper.
+IMAGE_QUALITY=high
+
+# The hashtag on every post. The second tag is picked per post from src/style.mjs.
+BASE_HASHTAG=#DrownedArcadia
+
+# Models. Only change these if OpenAI retires one.
+IMAGE_MODEL=gpt-image-2.6-sunburst
+CAPTION_MODEL=gpt-6-luna

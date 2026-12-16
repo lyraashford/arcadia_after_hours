@@ -13,6 +13,8 @@ import { formatBatch, parseBatch, markPosted, isBatch, tagOf } from './queue.mjs
 import { TAGS } from './style.mjs';
 
 const log = (...a) => console.log(...a);
+const X_KEYS = ['X_API_KEY', 'X_API_SECRET', 'X_ACCESS_TOKEN', 'X_ACCESS_SECRET'];
+const has = names => names.every(n => process.env[n]);
 
 function need(...names) {
   const missing = names.filter(n => !process.env[n]);
@@ -109,7 +111,9 @@ export async function post(now = new Date(), { force = false } = {}) {
   need('GITHUB_TOKEN');
   const lp = localParts(now);
   const batches = (await gh.listBatches('open')).filter(b => isBatch(b.body));
-  if (force || cfg.postHours.includes(lp.hour)) {
+  if (!force && !cfg.dryRun && !has(X_KEYS)) {
+    log('Waiting for the X keys to be added (or set DRY_RUN=true in settings.txt). Not posting yet.');
+  } else if (force || cfg.postHours.includes(lp.hour)) {
     const next = pickNext(batches, lp.hour);
     if (!next) log('Nothing approved and waiting. Skipping this hour.');
     else {
@@ -127,7 +131,7 @@ export async function post(now = new Date(), { force = false } = {}) {
       let note;
       if (cfg.dryRun) { note = `🧪 dry run ${prettyTime(now)}`; log(`[dry run] Would post #${it.n}:\n${text}`); }
       else {
-        need('X_API_KEY', 'X_API_SECRET', 'X_ACCESS_TOKEN', 'X_ACCESS_SECRET');
+        need(...X_KEYS);
         const res = await postImage({ text, buf, type, alt: m.alt });
         note = `✅ [posted ${prettyTime(now)}](${res.url})`;
         log(`Posted #${it.n}: ${res.url}`);
@@ -158,7 +162,8 @@ export async function main(mode = 'tick', now = new Date()) {
   // tick: post first (quick), then make the batch if it's due.
   let failed = null;
   try { await post(now); } catch (e) { failed = e; console.error(e.message); }
-  if (await batchDueToday(now)) await generate(now);
+  if (!has(['OPENAI_API_KEY'])) log('Waiting for the OpenAI key to be added. No batch yet.');
+  else if (await batchDueToday(now)) await generate(now);
   if (failed) throw failed;
 }
 

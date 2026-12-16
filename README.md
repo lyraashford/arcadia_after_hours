@@ -15,7 +15,7 @@ Everything runs on GitHub's free scheduler, so your computer can be off.
 
 ## One-time setup (about an hour)
 
-You only do this once. Never paste a key into a chat or a file: keys go only in GitHub's Secrets page (step 4).
+You only do this once. Never paste a key into a chat or a file: keys go only in GitHub's Secrets page (step 3).
 
 ### 1. The X account
 
@@ -33,15 +33,9 @@ You only do this once. Never paste a key into a chat or a file: keys go only in 
 2. Create an API key and save it.
 3. OpenAI may ask you to verify your organization (a photo ID check) before it lets you use its image models. If image generation fails with a "verification" message, that's why.
 
-### 3. The GitHub repo
+### 3. Secrets (where the keys go)
 
-1. Make a GitHub account if you don't have one (or a separate one for the bot).
-2. Create a **public** repository named `arcadia-after-hours`. It has to be public for the pictures to show up inside the approval issue. No keys live in the code, so nothing private is exposed.
-3. Put these files in it (Claude can push them for you, or use **Add file → Upload files** on github.com from a computer and drag the whole folder in, including the hidden `.github` folder).
-
-### 4. Secrets
-
-Repo → **Settings → Secrets and variables → Actions → Secrets tab → New repository secret.** Add five:
+Repo → **Settings → Secrets and variables → Actions → New repository secret.** Add five:
 
 | Name | Value |
 |---|---|
@@ -51,38 +45,26 @@ Repo → **Settings → Secrets and variables → Actions → Secrets tab → Ne
 | `X_ACCESS_TOKEN` | X Access Token |
 | `X_ACCESS_SECRET` | X Access Token Secret |
 
-### 5. A practice run (nothing gets posted)
+Until a key is added, the hourly run just waits for it, without errors.
 
-1. Same page, **Variables tab**: add `DRY_RUN` = `true`. If you're not on Eastern time, also add `TIMEZONE` (for example `America/Chicago`).
-2. **Actions tab:** if GitHub asks, enable workflows. Click **Arcadia After Hours → Run workflow**, choose `generate`, and run it. After a few minutes a batch issue appears.
-3. Tick two or three images in the issue.
-4. Run the workflow again with `post`. The issue line gets a 🧪 instead of posting, and the run's log shows the exact post text.
-5. When it all looks right, change `DRY_RUN` to `false`. From then on it runs by itself.
+### 4. Practice mode
+
+`settings.txt` starts with `DRY_RUN=true`: everything runs, but nothing goes to X. As soon as the OpenAI key is added, the next hourly run makes a batch (at any time of day, if today's batch hasn't been made yet). Tick a few, and at the next posting hour the line gets a 🧪 instead of a post. When it all looks right, change it to `DRY_RUN=false`.
 
 ---
 
 ## Settings
 
-All optional. Set them under **Settings → Secrets and variables → Actions → Variables**. Changes apply from the next hourly run.
+Everything you'd want to change is in **`settings.txt`**, with a note above each line. Open it on github.com, tap the pencil, change the value, and tap **Commit changes**. Changes apply from the next hourly run. (A GitHub Actions repo variable with the same name overrides the file, if you ever want that.)
 
-| Variable | Default | What it does |
-|---|---|---|
-| `PAUSED` | `false` | `true` stops everything (no batches, no posts) until you set it back. |
-| `DRY_RUN` | `false` | `true` does everything except actually posting to X. |
-| `TIMEZONE` | `America/New_York` | Your time zone, for all the hours below. |
-| `POST_HOURS` | `0,2,4,…,22` | Which hours get a post (every 2 hours, 12 a day). `0-23` = hourly; `8-23` = 8 AM to 11 PM; `9,13,17,21` = four a day. |
-| `BATCH_HOUR` | `7` | When the day's batch is made. |
-| `BATCH_SIZE` | `18` | Images per batch, a little over the 12 posting slots so you have room to say no. More choice costs more. |
-| `LEVEL1_HOURS` | `7-17` | Hours that prefer Level 1. |
-| `LEVEL2_HOURS` | `18-22` | Hours that prefer Level 2. |
-| `LEVEL3_HOURS` | `23-6` | Hours that prefer Level 3. The batch's level mix follows these. |
-| `IMAGE_QUALITY` | `high` | `low`, `medium` or `high`. |
-| `IMAGE_MODEL` | `gpt-image-2.6-sunburst` | OpenAI image model. `gpt-image-2.6-flare` is the faster one. |
-| `CAPTION_MODEL` | `gpt-6-luna` | The small model that writes captions and alt text. |
-| `BASE_HASHTAG` | `#DrownedArcadia` | The tag on every post. The second tag is picked per post from `src/style.mjs`. |
-| `BATCH_LIFE_HOURS` | `22` | How long a batch stays open before it can close. |
+The most useful ones:
 
-**The captions' voice and the hashtag lists** are in `src/style.mjs`, written in plain English. Edit that file on github.com to change them.
+- `PAUSED=true` stops everything until you set it back.
+- `POST_HOURS` sets when posts go out (every 2 hours by default).
+- `BATCH_SIZE` and `IMAGE_QUALITY` are the cost levers.
+- `TIMEZONE` sets the clock for all the hours.
+
+**The captions' voice and the hashtag lists** are in `src/style.mjs`, written in plain English.
 
 **When the prompt generator changes,** replace `generator/generator.html` with the new page and the bot picks up every change automatically. It drives the real generator, so prompts come out exactly as the page writes them. The bot skips anything the generator flags with a warning, and never uses the early digital camera finish.
 
@@ -97,11 +79,13 @@ Set spending limits on both services and nothing can run away.
 
 GitHub emails you when a run fails. The run's log (Actions tab → the red run) says what happened in plain words. Common ones:
 
-- **"Missing secret(s)":** a secret name is misspelled or missing (step 4).
+- **"Missing secret(s)":** a secret name is misspelled or missing (step 3).
 - **X 401/403:** the Access Token was made before the app was switched to Read and write. Regenerate it and update the two secrets.
 - **X 402 or a credits message:** the X credit balance is empty.
 - **OpenAI 401 / quota / billing:** the key is wrong, or the budget is used up.
 - **"verification":** OpenAI wants the organization verification from step 2.
-- **Model not found:** OpenAI retired a model name. Set `IMAGE_MODEL` or `CAPTION_MODEL` to the current one.
+- **Model not found:** OpenAI retired a model name. Change `IMAGE_MODEL` or `CAPTION_MODEL` in `settings.txt` to the current one.
 
 To run anything by hand: **Actions → Arcadia After Hours → Run workflow** and pick `generate`, `post`, or `preview` (prints sample prompts, costs nothing).
+
+- **Missing secret(s)** only shows up on hand-started runs; the hourly run waits quietly instead.

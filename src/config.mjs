@@ -1,7 +1,22 @@
-// Settings. Every one of these can be changed without touching code:
-// GitHub repo → Settings → Secrets and variables → Actions → Variables tab.
+// Settings come from settings.txt in the repo root (easy to edit on github.com).
+// A GitHub Actions repo variable with the same name overrides the file.
 
-const v = (k, d) => (process.env[k] ?? '').trim() || d;
+import fs from 'node:fs';
+
+function readSettings() {
+  try {
+    const txt = fs.readFileSync(new URL('../settings.txt', import.meta.url), 'utf8');
+    const out = {};
+    for (const line of txt.split(/\r?\n/)) {
+      const m = line.match(/^\s*([A-Z0-9_]+)\s*=\s*(.*?)\s*$/);
+      if (m) out[m[1]] = m[2];
+    }
+    return out;
+  } catch { return {}; }
+}
+const FILE = readSettings();
+
+const v = (k, d) => (process.env[k] ?? '').trim() || (FILE[k] ?? '').trim() || d;
 
 // "7-17" → [7..17], "23-6" wraps past midnight, "8,12,20" and "0-23" work too.
 export function parseHours(s) {
