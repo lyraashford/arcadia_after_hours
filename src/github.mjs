@@ -52,6 +52,11 @@ export async function releaseByTag(tag) {
   catch (e) { if (e.status === 404) return null; throw e; }
 }
 
+export async function anyBatchRelease() {
+  const rels = await gh(`${R()}/releases?per_page=20`);
+  return rels.some(r => r.tag_name.startsWith('batch-'));
+}
+
 export async function uploadAsset(release, name, buf, type) {
   const url = release.upload_url.replace(/\{.*$/, '') + `?name=${encodeURIComponent(name)}`;
   return gh(url, { method: 'POST', raw: buf, headers: { 'Content-Type': type, 'Content-Length': String(buf.length) } });

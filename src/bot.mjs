@@ -95,8 +95,9 @@ export async function generate(now = new Date()) {
 
 async function batchDueToday(now) {
   const lp = localParts(now);
-  if (lp.hour < cfg.batchHour) return false;
-  return !(await gh.releaseByTag(`batch-${lp.date}`));
+  if (await gh.releaseByTag(`batch-${lp.date}`)) return false;
+  if (lp.hour >= cfg.batchHour) return true;
+  return !(await gh.anyBatchRelease()); // the very first batch doesn't wait for morning
 }
 
 // Picks the next approved, unposted image. Prefers the level that owns this hour.
