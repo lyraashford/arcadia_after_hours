@@ -95,12 +95,18 @@ export async function generate(now = new Date()) {
   return issue;
 }
 
+// A batch is due when none has been finished since the most recent BATCH_HOUR
+// (7 AM by default). The very first batch doesn't wait for morning.
+function lastBatchHour(now) {
+  const hourMs = 36e5, top = Math.floor(now.getTime() / hourMs) * hourMs;
+  for (let k = 0; k < 48; k++) { const t = top - k * hourMs; if (localParts(new Date(t)).hour === cfg.batchHour) return t; }
+  return top;
+}
+
 async function batchDueToday(now) {
-  const lp = localParts(now);
-  const today = await gh.releaseByTag(`batch-${lp.date}`);
-  if (today && today.assets.some(a => a.name === 'batch.json')) return false; // a half-made batch doesn't count
-  if (lp.hour >= cfg.batchHour) return true;
-  return !(await gh.anyBatchRelease()); // the very first batch doesn't wait for morning
+  if (await gh.finishedBatchSince(lastBatchHour(now))) return false;
+  if (localParts(now).hour >= cfg.batchHour) return true;
+  return !(await gh.anyBatchRelease());
 }
 
 // GitHub often runs scheduled jobs late (an hour isn't unusual), so posting goes by

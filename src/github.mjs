@@ -58,6 +58,13 @@ export async function releaseByTag(tag) {
   catch (e) { if (e.status === 404) return null; throw e; }
 }
 
+// Has a finished batch (one with batch.json) been published at or after this time?
+export async function finishedBatchSince(ms) {
+  const rels = await gh(`${R()}/releases?per_page=30`);
+  return rels.some(r => r.tag_name.startsWith('batch-') && r.assets.some(a => a.name === 'batch.json')
+    && Date.parse(r.published_at || r.created_at) >= ms);
+}
+
 export async function anyBatchRelease() {
   const rels = await gh(`${R()}/releases?per_page=20`);
   return rels.some(r => r.tag_name.startsWith('batch-') && r.assets.some(a => a.name === 'batch.json'));
