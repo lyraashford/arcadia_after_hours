@@ -3,7 +3,7 @@
 # Changes apply at the next hourly run. Lines starting with # are notes for you; the bot ignores them.
 
 # Practice mode. true = everything runs, but nothing is actually posted to X.
-DRY_RUN=true
+DRY_RUN=false
 
 # true = stop everything (no batches, no posts) until you set it back to false.
 PAUSED=false
