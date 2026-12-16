@@ -1,6 +1,8 @@
-// Posting to X through the official API (OAuth 1.0a user tokens for the bot account).
+// Posting to X through the official API. New X apps sign in with OAuth 2.0 (see xauth.mjs);
+// the older OAuth 1.0a tokens still work for apps that have them, until X retires them.
 import crypto from 'node:crypto';
 import { secrets } from './config.mjs';
+import { usesOAuth2, accessToken } from './xauth.mjs';
 
 const API = 'https://api.x.com/2';
 const enc = s => encodeURIComponent(s).replace(/[!'()*]/g, c => '%' + c.charCodeAt(0).toString(16).toUpperCase());
@@ -27,7 +29,7 @@ export function oauthHeader(method, url, keys = secrets, fixed = {}) {
 
 async function x(method, path, { json, form } = {}) {
   const url = API + path;
-  const headers = { Authorization: oauthHeader(method, url) };
+  const headers = { Authorization: usesOAuth2() ? `Bearer ${await accessToken()}` : oauthHeader(method, url) };
   let body;
   if (json) { headers['Content-Type'] = 'application/json'; body = JSON.stringify(json); }
   if (form) body = form;
@@ -40,6 +42,12 @@ async function x(method, path, { json, form } = {}) {
 }
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+// Who the bot is signed in as (used for the practice-mode check).
+export async function whoAmI() {
+  const j = await x('GET', '/users/me');
+  return j.data?.username || '';
+}
 
 export async function postImage({ text, buf, type, alt }) {
   const form = new FormData();

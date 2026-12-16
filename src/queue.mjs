@@ -60,7 +60,7 @@ export function markPosted(body, n, note, { dryRun = false } = {}) {
   const lines = body.replace(/\r\n/g, '\n').split('\n');
   for (let i = 0; i < lines.length; i++) {
     const m = lines[i].match(ITEM_RE);
-    if (m && m[2] === n && !done.test(m[3])) { lines[i] = lines[i].replace(/ · 🧪[^·]*$/, '') + ` · ${note}`; break; }
+    if (m && m[2] === n && !done.test(m[3])) { lines[i] = lines[i].replace(/ · 🧪.*$/, '') + ` · ${note}`; break; }
   }
   return lines.join('\n');
 }

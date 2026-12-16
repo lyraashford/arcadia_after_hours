@@ -101,3 +101,30 @@ export async function heartbeat(now = new Date()) {
   } });
   return true;
 }
+
+// Private state for the bot (the X sign-in), kept as an encrypted file on a
+// draft release. Drafts are invisible to the public.
+const STATE = 'x-auth-state';
+
+async function stateRelease(create = false) {
+  const rels = await gh(`${R()}/releases?per_page=100`);
+  let rel = rels.find(r => r.draft && r.name === STATE);
+  if (!rel && create) rel = await gh(`${R()}/releases`, { method: 'POST', json: { tag_name: STATE, name: STATE, draft: true, body: 'Private bot state. Leave this alone.' } });
+  return rel || null;
+}
+
+export async function readState() {
+  const rel = await stateRelease();
+  const assets = (rel?.assets || []).filter(a => a.name.startsWith('state-')).sort((a, b) => b.name.localeCompare(a.name));
+  return assets.length ? downloadAsset(assets[0]) : null;
+}
+
+// Writes the new state first, then removes older copies, so there's never a moment with none.
+export async function writeState(buf) {
+  const rel = await stateRelease(true);
+  const name = `state-${String(Date.now()).padStart(15, '0')}.bin`;
+  await uploadAsset(rel, name, buf, 'application/octet-stream');
+  for (const a of rel.assets || []) if (a.name !== name) {
+    try { await gh(`${R()}/releases/assets/${a.id}`, { method: 'DELETE' }); } catch {}
+  }
+}

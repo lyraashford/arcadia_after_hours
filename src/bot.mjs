@@ -7,7 +7,8 @@
 import { cfg, secrets, localParts, prettyTime, levelForHour } from './config.mjs';
 import { roll } from './roll.mjs';
 import { makeImage, writePost, plainCaption, isRefusal } from './openai.mjs';
-import { postImage, postText } from './x.mjs';
+import { postImage, postText, whoAmI } from './x.mjs';
+import { usesOAuth2, accessToken } from './xauth.mjs';
 import * as gh from './github.mjs';
 import { formatBatch, parseBatch, markPosted, isBatch, tagOf, restoreImages } from './queue.mjs';
 import { TAGS, FINISH_TAGS, XMAS_TAG } from './style.mjs';
@@ -15,6 +16,7 @@ import { TAGS, FINISH_TAGS, XMAS_TAG } from './style.mjs';
 const log = (...a) => console.log(...a);
 const X_KEYS = ['X_API_KEY', 'X_API_SECRET', 'X_ACCESS_TOKEN', 'X_ACCESS_SECRET'];
 const has = names => names.every(n => process.env[n]);
+const hasX = () => usesOAuth2() || has(X_KEYS);
 
 function need(...names) {
   const missing = names.filter(n => !process.env[n]);
@@ -153,7 +155,7 @@ export async function post(now = new Date(), { force = false } = {}) {
     const fixed = restoreImages(b.body);
     if (fixed !== b.body) { await gh.updateIssue(b.number, { body: fixed }); b.body = fixed; log(`Restored the pictures in batch #${b.number}.`); }
   }
-  if (!force && !cfg.dryRun && !has(X_KEYS)) {
+  if (!force && !cfg.dryRun && !hasX()) {
     log('Waiting for the X keys to be added (or set DRY_RUN=true in settings.txt). Not posting yet.');
   } else {
     let due = force, slotHour = lp.hour;
@@ -182,9 +184,17 @@ export async function post(now = new Date(), { force = false } = {}) {
       const text = postText(it.caption || m.caption || '', it.tags);
       let note;
       const stamp = ` <!-- at:${now.toISOString()} -->`;
-      if (cfg.dryRun) { note = `🧪 dry run ${prettyTime(now)}${stamp}`; log(`[dry run] Would post #${it.n}:\n${text}`); }
+      if (cfg.dryRun) {
+        // If the X keys are in, practice runs also check the sign-in, and say so on the line.
+        let check = '';
+        if (hasX()) {
+          try { if (usesOAuth2()) await accessToken(); const who = await whoAmI().catch(() => ''); check = ` · X sign-in OK${who ? ` as @${who}` : ''}`; }
+          catch (e) { check = ` · X sign-in failed: ${e.message.slice(0, 160)}`; }
+        }
+        note = `🧪 dry run ${prettyTime(now)}${check}${stamp}`; log(`[dry run] Would post #${it.n}:\n${text}${check}`);
+      }
       else {
-        need(...X_KEYS);
+        if (!hasX()) throw new Error('The X keys are missing. Add X_CLIENT_ID, X_CLIENT_SECRET and X_REFRESH_TOKEN under Settings → Secrets and variables → Actions.');
         const res = await postImage({ text, buf, type, alt: m.alt });
         note = `✅ [posted ${prettyTime(now)}](${res.url})${stamp}`;
         log(`Posted #${it.n}: ${res.url}`);

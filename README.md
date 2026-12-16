@@ -22,7 +22,7 @@ You only do this once. Never paste a key into a chat or a file: keys go only in 
 1. Make a new X account for the bot.
 2. Signed in **as the bot account**, go to **console.x.com**, create an app, and buy a small amount of credits ($5–10 lasts a while). Set a monthly spending limit there too.
 3. In the app's settings, set the app permissions to **Read and write**.
-4. Generate and save four values: **API Key**, **API Key Secret**, **Access Token** and **Access Token Secret**. Generate the Access Token *after* switching to Read and write. If you generated it earlier, regenerate it, or posting will be refused.
+4. Save the app's **Client ID** and **Client Secret**. Then generate a user access token for the bot account with posts set to **Read and write** (plus media write and users read if offered) and **Include refresh token** ticked. Save the **Refresh Token**; the access token itself expires in 2 hours, and the bot makes its own from the refresh token. (New X apps don't get the older Access Token + Secret pair; the bot still supports it for apps that have it.)
 5. X's automation rules require two things on the bot's profile:
    - **The Automated label:** in the bot account's settings, find Automation under your account information, and pick the human account that manages it. This links the bot to that account publicly, so if you'd rather not tie it to your personal account, make a separate "manager" account first.
    - **A bio that says it's a bot and who runs it.** Something like: *"Soft, faded Victorian scenes, from pretty to quietly wrong. AI-generated, hand-picked, automated posting."*
@@ -35,21 +35,22 @@ You only do this once. Never paste a key into a chat or a file: keys go only in 
 
 ### 3. Secrets (where the keys go)
 
-Repo → **Settings → Secrets and variables → Actions → New repository secret.** Add five:
+Repo → **Settings → Secrets and variables → Actions → New repository secret.** Add these:
 
 | Name | Value |
 |---|---|
 | `OPENAI_API_KEY` | your OpenAI key |
-| `X_API_KEY` | X API Key |
-| `X_API_SECRET` | X API Key Secret |
-| `X_ACCESS_TOKEN` | X Access Token |
-| `X_ACCESS_SECRET` | X Access Token Secret |
+| `X_CLIENT_ID` | X Client ID |
+| `X_CLIENT_SECRET` | X Client Secret |
+| `X_REFRESH_TOKEN` | X Refresh Token |
+
+X hands out a new refresh token every time the bot uses one, so after the first run the bot keeps the newest one itself, encrypted, on a private draft release called `x-auth-state` (leave it alone). If you ever generate a new refresh token on X and update the `X_REFRESH_TOKEN` secret, the bot switches to it automatically.
 
 Until a key is added, the hourly run just waits for it, without errors.
 
 ### 4. Practice mode
 
-`settings.txt` starts with `DRY_RUN=true`: everything runs, but nothing goes to X. As soon as the OpenAI key is added, the next hourly run makes a batch (at any time of day, if today's batch hasn't been made yet). Tick a few, and at the next posting hour the line gets a 🧪 instead of a post. When it all looks right, change it to `DRY_RUN=false`.
+`settings.txt` starts with `DRY_RUN=true`: everything runs, but nothing goes to X. As soon as the OpenAI key is added, the next hourly run makes a batch (at any time of day, if today's batch hasn't been made yet). Tick a few, and at the next posting hour the line gets a 🧪 instead of a post. Once the X keys are in, the 🧪 line also says whether the X sign-in worked. When it all looks right, change it to `DRY_RUN=false`.
 
 ---
 
@@ -80,7 +81,8 @@ Set spending limits on both services and nothing can run away.
 GitHub emails you when a run fails. The run's log (Actions tab → the red run) says what happened in plain words. Common ones:
 
 - **"Missing secret(s)":** a secret name is misspelled or missing (step 3).
-- **X 401/403:** the Access Token was made before the app was switched to Read and write. Regenerate it and update the two secrets.
+- **"X sign-in failed":** the refresh token was rejected. Generate a new token on console.x.com with Include refresh token ticked, and put the new Refresh Token in `X_REFRESH_TOKEN`.
+- **X 401/403 when posting:** the token lacks write permission. Regenerate it with posts set to Read and write.
 - **X 402 or a credits message:** the X credit balance is empty.
 - **OpenAI 401 / quota / billing:** the key is wrong, or the budget is used up.
 - **"verification":** OpenAI wants the organization verification from step 2.
