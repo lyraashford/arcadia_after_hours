@@ -103,6 +103,24 @@ async function batchDueToday(now) {
   return !(await gh.anyBatchRelease()); // the very first batch doesn't wait for morning
 }
 
+// GitHub often runs scheduled jobs late (an hour isn't unusual), so posting goes by
+// slots, not by the clock hour: each posting hour opens a slot, and the first run
+// after it opens posts once. A late run still catches its slot; two runs can't double up.
+export function slotStart(now = new Date()) {
+  const hourMs = 36e5, top = Math.floor(now.getTime() / hourMs) * hourMs;
+  for (let k = 0; k < 48; k++) {
+    const t = new Date(top - k * hourMs);
+    if (cfg.postHours.includes(localParts(t).hour)) return t;
+  }
+  return null;
+}
+
+export function lastPostAt(issues) {
+  let last = 0;
+  for (const b of issues) for (const m of (b.body || '').matchAll(/<!-- at:(\S+) -->/g)) last = Math.max(last, Date.parse(m[1]) || 0);
+  return last;
+}
+
 // Picks the next approved, unposted image. Prefers the level that owns this hour.
 export function pickNext(batches, hour) {
   const want = levelForHour(hour);
@@ -121,8 +139,18 @@ export async function post(now = new Date(), { force = false } = {}) {
   }
   if (!force && !cfg.dryRun && !has(X_KEYS)) {
     log('Waiting for the X keys to be added (or set DRY_RUN=true in settings.txt). Not posting yet.');
-  } else if (force || cfg.postHours.includes(lp.hour)) {
-    const next = pickNext(batches, lp.hour);
+  } else {
+    let due = force, slotHour = lp.hour;
+    if (!force) {
+      const slot = slotStart(now);
+      if (slot) slotHour = localParts(slot).hour;
+      const last = lastPostAt(await gh.recentBatches());
+      due = !!slot && last < slot.getTime();
+      if (!due) log(slot ? `Already posted for the ${prettyTime(slot)} slot.` : 'No posting hours set.');
+      else if (!cfg.postHours.includes(lp.hour)) log(`Catching up the ${prettyTime(slot)} slot (GitHub ran this late).`);
+    }
+    if (due) {
+    const next = pickNext(batches, slotHour);
     if (!next) log('Nothing approved and waiting. Skipping this hour.');
     else {
       const { issue, it } = next;
@@ -137,18 +165,20 @@ export async function post(now = new Date(), { force = false } = {}) {
       const type = imgAsset.name.endsWith('.png') ? 'image/png' : 'image/jpeg';
       const text = postText(it.caption || m.caption || '', it.tags);
       let note;
-      if (cfg.dryRun) { note = `🧪 dry run ${prettyTime(now)}`; log(`[dry run] Would post #${it.n}:\n${text}`); }
+      const stamp = ` <!-- at:${now.toISOString()} -->`;
+      if (cfg.dryRun) { note = `🧪 dry run ${prettyTime(now)}${stamp}`; log(`[dry run] Would post #${it.n}:\n${text}`); }
       else {
         need(...X_KEYS);
         const res = await postImage({ text, buf, type, alt: m.alt });
-        note = `✅ [posted ${prettyTime(now)}](${res.url})`;
+        note = `✅ [posted ${prettyTime(now)}](${res.url})${stamp}`;
         log(`Posted #${it.n}: ${res.url}`);
       }
       const fresh = await gh.getIssue(issue.number); // re-read in case boxes were ticked meanwhile
       issue.body = markPosted(restoreImages(fresh.body), it.n, note, { dryRun: cfg.dryRun });
       await gh.updateIssue(issue.number, { body: issue.body });
     }
-  } else log(`${lp.hour}:00 isn't a posting hour.`);
+    }
+  }
 
   // Close batches that are done: old enough to have been reviewed, nothing approved left.
   // Never in practice mode, so practice runs can't use up a batch.

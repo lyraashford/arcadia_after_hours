@@ -39,6 +39,12 @@ export async function listBatches(state = 'open') {
   return items.filter(i => !i.pull_request);
 }
 
+// The most recently touched batches, open or closed (used to find the last post time).
+export async function recentBatches(n = 10) {
+  const items = await gh(`${R()}/issues?state=all&labels=${LABEL}&sort=updated&direction=desc&per_page=${n}`);
+  return items.filter(i => !i.pull_request);
+}
+
 export const getIssue = n => gh(`${R()}/issues/${n}`);
 export const updateIssue = (n, patch) => gh(`${R()}/issues/${n}`, { method: 'PATCH', json: patch });
 export const createIssue = (title, body) => gh(`${R()}/issues`, { method: 'POST', json: { title, body, labels: [LABEL] } });
