@@ -6,7 +6,7 @@ import crypto from 'node:crypto';
 import * as gh from './github.mjs';
 
 const env = k => (process.env[k] || '').trim();
-export const usesOAuth2 = () => !!(env('X_CLIENT_ID') && env('X_CLIENT_SECRET') && env('X_REFRESH_TOKEN'));
+export const usesOAuth2 = () => !!(env('X_CLIENT_ID') && env('X_CLIENT_SECRET') && (env('X_REFRESH_TOKEN') || process.env.X_ALLOW_NO_SEED));
 
 const key = () => crypto.createHash('sha256').update('arcadia-x-auth|' + env('X_CLIENT_SECRET')).digest();
 const hash = s => crypto.createHash('sha256').update(s).digest('hex').slice(0, 16);
@@ -48,3 +48,11 @@ export async function accessToken() {
   return cached.token;
 }
 export function _forget() { cached = null; } // for tests
+
+// Saves a refresh token that came from the connect flow, so it takes over from the
+// X_REFRESH_TOKEN secret (until that secret is changed to something new).
+export async function saveConnected(refreshToken, accessTok, expiresIn) {
+  await gh.writeState(seal({ seedHash: hash(env('X_REFRESH_TOKEN')), refresh: refreshToken, at: new Date().toISOString(), via: 'connect' }));
+  cached = { token: accessTok, exp: Date.now() + (expiresIn || 7200) * 1000 };
+}
+export const basicAuth = () => Buffer.from(`${env('X_CLIENT_ID')}:${env('X_CLIENT_SECRET')}`).toString('base64');

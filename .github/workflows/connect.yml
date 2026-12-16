@@ -1,0 +1,35 @@
+name: Connect X
+
+# Runs when you comment "connect" on the 🔑 Connect X issue.
+on:
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: arcadia-connect
+  cancel-in-progress: true
+
+jobs:
+  connect:
+    if: >-
+      contains(github.event.issue.labels.*.name, 'arcadia-connect') &&
+      github.event.comment.user.login == github.repository_owner &&
+      (startsWith(github.event.comment.body, 'connect') || startsWith(github.event.comment.body, 'Connect'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: node src/connect.mjs
+        env:
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          X_CLIENT_ID: ${{ secrets.X_CLIENT_ID }}
+          X_CLIENT_SECRET: ${{ secrets.X_CLIENT_SECRET }}
+          X_REFRESH_TOKEN: ${{ secrets.X_REFRESH_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
