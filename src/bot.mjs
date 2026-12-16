@@ -1,0 +1,167 @@
+// Arcadia After Hours: the hourly tick.
+//   node src/bot.mjs tick      post if this hour is a posting hour; make the day's batch if it's due
+//   node src/bot.mjs generate  make a batch right now
+//   node src/bot.mjs post      post the next approved image right now
+//   node src/bot.mjs preview   print a few prompts (no keys needed)
+
+import { cfg, secrets, localParts, prettyTime, levelForHour } from './config.mjs';
+import { roll } from './roll.mjs';
+import { makeImage, writePost, plainCaption, isRefusal } from './openai.mjs';
+import { postImage, postText } from './x.mjs';
+import * as gh from './github.mjs';
+import { formatBatch, parseBatch, markPosted, isBatch, tagOf } from './queue.mjs';
+import { TAGS } from './style.mjs';
+
+const log = (...a) => console.log(...a);
+
+function need(...names) {
+  const missing = names.filter(n => !process.env[n]);
+  if (missing.length) throw new Error(`Missing secret(s): ${missing.join(', ')}. Add them under Settings → Secrets and variables → Actions.`);
+}
+
+// How many of each level to make, in proportion to the posting hours each level owns.
+export function levelMix(size = cfg.batchSize) {
+  const counts = { 1: 0, 2: 0, 3: 0 };
+  for (const h of cfg.postHours) { const lv = levelForHour(h); if (lv) counts[lv]++; }
+  const total = counts[1] + counts[2] + counts[3];
+  if (!total) return Array.from({ length: size }, () => null);
+  const exact = [1, 2, 3].map(lv => ({ lv, x: size * counts[lv] / total }));
+  const out = exact.map(e => ({ lv: e.lv, n: Math.floor(e.x), r: e.x - Math.floor(e.x) }));
+  let left = size - out.reduce((s, o) => s + o.n, 0);
+  for (const o of [...out].sort((a, b) => b.r - a.r)) { if (left-- <= 0) break; o.n++; }
+  return out.flatMap(o => Array(o.n).fill(o.lv));
+}
+
+async function pool(tasks, n, fn) {
+  const results = new Array(tasks.length); let next = 0;
+  await Promise.all(Array.from({ length: Math.min(n, tasks.length) }, async () => {
+    while (next < tasks.length) { const i = next++; results[i] = await fn(tasks[i], i); }
+  }));
+  return results;
+}
+
+async function makeOne(level, i) {
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const p = roll({ level });
+    try {
+      const image = await makeImage(p.prompt, p.ar);
+      log(`  #${i + 1} Level ${p.level} · ${p.recipe} · ${p.finish} · ${p.ar} → ${image.size}`);
+      return { ...p, image };
+    } catch (e) {
+      if (isRefusal(e)) { log(`  #${i + 1} declined by the image model, rerolling`); continue; }
+      log(`  #${i + 1} failed: ${e.message}`);
+      if (/insufficient_quota|billing|401|403/.test(e.message)) throw e;
+      return null;
+    }
+  }
+  return null;
+}
+
+export async function generate(now = new Date()) {
+  need('OPENAI_API_KEY', 'GITHUB_TOKEN');
+  const lp = localParts(now);
+  const mix = levelMix();
+  log(`Making a batch of ${mix.length} for ${lp.date}…`);
+  const made = (await pool(mix, cfg.concurrency, makeOne)).filter(Boolean);
+  if (!made.length) throw new Error('No images came back from the image model. Check the OpenAI key, billing and model name.');
+  made.sort((a, b) => a.level - b.level);
+
+  await gh.ensureLabel();
+  const existing = await gh.releaseByTag(`batch-${lp.date}`);
+  const tag = existing ? `batch-${lp.date}-${now.getTime().toString(36)}` : `batch-${lp.date}`;
+  const release = await gh.createRelease(tag, `Batch ${lp.date}`, 'Images for the approval issue. Kept as an archive.');
+
+  const items = [];
+  for (let k = 0; k < made.length; k++) {
+    const m = made[k], n = String(k + 1).padStart(2, '0');
+    let post;
+    try { post = await writePost(m, m.image); }
+    catch (e) { log(`  #${n} caption fell back to the scene name (${e.message})`); post = { caption: plainCaption(m.prompt), tag: TAGS[m.level][0], alt: '' }; }
+    const asset = await gh.uploadAsset(release, `${n}.${m.image.ext}`, m.image.buf, m.image.type);
+    items.push({ n, level: m.level, recipe: m.recipe, finish: m.finish, ar: m.ar, prompt: m.prompt,
+      caption: post.caption, tags: [cfg.baseTag, post.tag], alt: post.alt, file: asset.name, url: asset.browser_download_url });
+  }
+  const meta = items.map(({ url, ...rest }) => rest);
+  await gh.uploadAsset(release, 'batch.json', Buffer.from(JSON.stringify(meta, null, 2)), 'application/json');
+
+  const dateLabel = new Intl.DateTimeFormat('en-US', { timeZone: cfg.tz, weekday: 'long', month: 'long', day: 'numeric' }).format(now);
+  const issue = await gh.createIssue(`☾ Batch · ${dateLabel}`, formatBatch({ tag, date: dateLabel, owner: secrets.owner, items }));
+  log(`Batch ready for approval: ${issue.html_url}`);
+  try { if (await gh.heartbeat(now)) log('Heartbeat committed.'); } catch (e) { log(`Heartbeat skipped: ${e.message}`); }
+  return issue;
+}
+
+async function batchDueToday(now) {
+  const lp = localParts(now);
+  if (lp.hour < cfg.batchHour) return false;
+  return !(await gh.releaseByTag(`batch-${lp.date}`));
+}
+
+// Picks the next approved, unposted image. Prefers the level that owns this hour.
+export function pickNext(batches, hour) {
+  const want = levelForHour(hour);
+  const queue = [];
+  for (const b of batches) for (const it of parseBatch(b.body)) if (it.approved && !it.posted) queue.push({ issue: b, it });
+  return queue.find(q => q.it.level === want) || queue[0] || null;
+}
+
+export async function post(now = new Date(), { force = false } = {}) {
+  need('GITHUB_TOKEN');
+  const lp = localParts(now);
+  const batches = (await gh.listBatches('open')).filter(b => isBatch(b.body));
+  if (force || cfg.postHours.includes(lp.hour)) {
+    const next = pickNext(batches, lp.hour);
+    if (!next) log('Nothing approved and waiting. Skipping this hour.');
+    else {
+      const { issue, it } = next;
+      const tag = tagOf(issue.body);
+      const rel = await gh.releaseByTag(tag);
+      if (!rel) throw new Error(`Release ${tag} is missing, so #${it.n} can't be posted`);
+      const metaAsset = rel.assets.find(a => a.name === 'batch.json');
+      const meta = metaAsset ? JSON.parse((await gh.downloadAsset(metaAsset)).toString('utf8')) : [];
+      const m = meta.find(x => x.n === it.n) || {};
+      const imgAsset = rel.assets.find(a => a.name === m.file) || rel.assets.find(a => a.name.startsWith(`${it.n}.`));
+      const buf = await gh.downloadAsset(imgAsset);
+      const type = imgAsset.name.endsWith('.png') ? 'image/png' : 'image/jpeg';
+      const text = postText(it.caption || m.caption || '', it.tags);
+      let note;
+      if (cfg.dryRun) { note = `🧪 dry run ${prettyTime(now)}`; log(`[dry run] Would post #${it.n}:\n${text}`); }
+      else {
+        need('X_API_KEY', 'X_API_SECRET', 'X_ACCESS_TOKEN', 'X_ACCESS_SECRET');
+        const res = await postImage({ text, buf, type, alt: m.alt });
+        note = `✅ [posted ${prettyTime(now)}](${res.url})`;
+        log(`Posted #${it.n}: ${res.url}`);
+      }
+      const fresh = await gh.getIssue(issue.number); // re-read in case boxes were ticked meanwhile
+      await gh.updateIssue(issue.number, { body: markPosted(fresh.body, it.n, note) });
+      issue.body = markPosted(fresh.body, it.n, note);
+    }
+  } else log(`${lp.hour}:00 isn't a posting hour.`);
+
+  // Close batches that are done: old enough to have been reviewed, nothing approved left.
+  for (const b of batches) {
+    const age = (now - Date.parse(b.created_at)) / 36e5;
+    const waiting = parseBatch(b.body).some(it => it.approved && !it.posted);
+    if (age >= cfg.batchLifeHours && !waiting) { await gh.updateIssue(b.number, { state: 'closed', state_reason: 'completed' }); log(`Closed batch #${b.number}.`); }
+  }
+}
+
+async function preview(n = 6) {
+  for (let i = 0; i < n; i++) { const p = roll({ level: (i % 3) + 1 }); log(`\nLevel ${p.level} · ${p.recipe} · ${p.finish} · ${p.ar}\n${p.prompt}`); }
+}
+
+export async function main(mode = 'tick', now = new Date()) {
+  if (cfg.paused && mode === 'tick') { log('Paused (PAUSED=true). Nothing to do.'); return; }
+  if (mode === 'preview') return preview();
+  if (mode === 'generate') { await generate(now); return; }
+  if (mode === 'post') { await post(now, { force: true }); return; }
+  // tick: post first (quick), then make the batch if it's due.
+  let failed = null;
+  try { await post(now); } catch (e) { failed = e; console.error(e.message); }
+  if (await batchDueToday(now)) await generate(now);
+  if (failed) throw failed;
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) {
+  main(process.argv[2] || 'tick').catch(e => { console.error(`\n✗ ${e.message}`); process.exit(1); });
+}

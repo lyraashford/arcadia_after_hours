@@ -1,0 +1,1177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drowned Arcadia prompt generator</title>
+<meta name="claude:search" content="An image prompt generator for a soft, faded Victorian and Pre-Raphaelite aesthetic with an optional layer of quiet unease. Pick a setting, a creep level, a season, an animal, a keepsake, a color recipe from swatch cards, an image finish and an aspect ratio, then copy or save a ready-made prompt for an image generator. A collage mood board banner sits over a cream and moss two-column form; recipe cards show an example painting and the named tint and shade colors, the prompt card shows an example image for each creep level, and notes flag words that tend to break the look. A short four-step how-to for first-time users sits above the form and folds away. A Format menu also writes mood board collages and grids of panels for desktop and phone wallpapers.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=EB+Garamond:ital@0;1&family=Alegreya+Sans:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#EEEADF,#1E2521);--paper:light-dark(#F9F5EA,#28302B);--ink:light-dark(#2F3730,#E7E0CC);--mut:light-dark(#686C5C,#AAA992);--line:light-dark(#D8CFB9,#3E4941);--moss:light-dark(#43573F,#9AAE88);--mossInk:light-dark(#F5F0E2,#1E2521);--hl:light-dark(#E6E8D6,#34403A);--gold:light-dark(#9A8150,#BCA36B)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Alegreya Sans","Gill Sans",Calibri,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Cormorant Garamond",Garamond,Georgia,serif;font-weight:500;margin:0;line-height:1.05}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{position:relative;overflow:hidden;min-height:clamp(220px,28vw,340px);display:flex;align-items:flex-end;border-bottom:2px solid #A8915C;background:#5E6A52}
+.scene{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 42%}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(32,42,31,.8),rgba(32,42,31,.38) 42%,rgba(32,42,31,0) 72%),linear-gradient(0deg,rgba(32,42,31,.5),rgba(32,42,31,0) 45%)}
+.hin{position:relative;z-index:1;width:100%;max-width:1240px;margin:0 auto;padding:28px max(16px,3vw);display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:16px}
+.hero h1{color:#F4EDDA;font-size:clamp(38px,5.4vw,56px);font-weight:600}
+.hero p{margin:8px 0 0;color:#D9D1B6;font-style:italic;font-size:17px}
+.hb{display:flex;gap:10px;flex-wrap:wrap}
+.gbtn{min-height:44px;padding:8px 16px;border-radius:8px;border:1px solid rgba(244,237,218,.4);background:rgba(30,40,30,.62);color:#F4EDDA}
+.gbtn:hover{background:rgba(30,40,30,.8);border-color:rgba(244,237,218,.7)}
+</style>
+<header class="hero">
+<img class="scene" src="img/banner.webp" alt="" fetchpriority="high">
+<div class="hin">
+  <div><h1>Drowned Arcadia</h1><p style="max-width:46ch">An image prompt generator for soft, faded Victorian and Pre-Raphaelite scenes, from pretty and romantic to quietly unsettling.</p></div>
+  <div class="hb">
+    <button class="gbtn" id="openSaved" type="button">Saved prompts <span id="savedN"></span></button>
+    <button class="gbtn" id="rollAll" type="button">Surprise me</button>
+  </div>
+</div>
+</header>
+
+<style>
+main{max-width:1240px;margin:0 auto;padding:28px max(16px,3vw) 48px;display:grid;gap:32px}
+@media(min-width:980px){main{grid-template-columns:minmax(0,1fr) minmax(0,.92fr);align-items:start}#out{position:sticky;top:16px}}
+.fld{display:flex;flex-direction:column;gap:6px;margin-bottom:20px}
+.fld>label:not(.chk),.lb,.lh label{font-size:20px;font-family:"Cormorant Garamond",Georgia,serif;font-weight:600}
+.lh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.lk{background:none;border:0;padding:6px 0;min-height:36px;color:var(--mut);font-size:15px;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+.lk:hover{color:var(--ink);text-decoration-color:var(--gold)}
+.hint{margin:0;color:var(--mut);font-size:15px;font-style:italic}
+.g2{display:grid;gap:0 16px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+select,input[type=text],textarea{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:9px 12px;font-size:16px;min-height:46px;width:100%}
+select:hover,textarea:hover,input[type=text]:hover{border-color:var(--gold)}
+select:disabled{opacity:.55;cursor:not-allowed}
+textarea{min-height:96px;resize:vertical;line-height:1.45}
+@supports (appearance:base-select){
+ select,::picker(select){appearance:base-select}
+ select{display:flex;align-items:center;justify-content:space-between}
+ select::picker-icon{color:var(--mut)}
+ ::picker(select){background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:5px;max-height:360px;box-shadow:0 14px 32px -12px rgba(30,40,30,.4)}
+ option{padding:8px 12px;border-radius:6px;font-size:16px}
+ option::checkmark{display:none}
+ option:hover,option:focus-visible{background:var(--hl);outline:none}
+ option:checked{background:var(--moss);color:var(--mossInk)}
+ optgroup legend{padding:8px 12px 2px;font-size:14px;color:var(--mut);font-style:italic}
+}
+.chk{display:flex;gap:9px;align-items:center;min-height:40px;font-size:16px}
+.chk input{width:18px;height:18px;accent-color:var(--moss)}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.lvb{border:1px solid var(--line);background:var(--paper);border-radius:8px;min-height:60px;padding:8px 10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;line-height:1.2;text-align:center}
+.lvb small{font-size:13px;color:var(--mut)}
+.lvb span{font-size:17px}
+.lvb:hover{border-color:var(--gold)}
+.lvb[aria-pressed=true]{background:var(--moss);border-color:var(--moss);color:var(--mossInk)}
+.lvb[aria-pressed=true] small{color:inherit;opacity:.8}
+.pal{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.pc{border:1px solid var(--line);background:var(--paper);border-radius:8px;padding:0 0 7px;display:flex;flex-direction:column;gap:6px;font-size:15px;text-align:center;overflow:hidden}
+.pc img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:var(--hl)}
+.pc .sw{height:9px;border-radius:0;margin-top:-6px}
+.cg{display:flex;gap:6px 10px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.cg>b{font-weight:400;font-size:14px;color:var(--mut);width:52px}
+.cols{display:flex;flex-wrap:wrap;gap:6px 8px}
+.cc{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:3px 12px 3px 4px;font-size:15px}
+.cc i{width:22px;height:22px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.14)}
+.cc small{color:var(--mut);font-size:13px}
+.pc:hover{border-color:var(--gold)}
+.pc[aria-pressed=true]{border:2px solid var(--moss);padding:0 0 6px;background:var(--hl)}
+.sw{display:flex;height:22px;border-radius:3px;overflow:hidden}
+.sw i{flex:1}
+details.more{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:4px 0;margin:4px 0 22px}
+details.more summary{min-height:48px;display:flex;align-items:center;gap:8px;cursor:pointer;font-family:"Cormorant Garamond",Georgia,serif;font-size:20px;font-weight:600;list-style:none}
+details.more summary::-webkit-details-marker{display:none}
+details.more summary::before{content:"";width:0;height:0;border-left:7px solid var(--mut);border-top:5px solid transparent;border-bottom:5px solid transparent;transition:transform .15s}
+details.more[open] summary::before{transform:rotate(90deg)}
+details.more summary small{font-family:"Alegreya Sans",sans-serif;font-size:14px;font-weight:400;color:var(--mut)}
+.inner{padding:4px 0 4px}
+.xr{display:flex;flex-wrap:wrap;gap:0 18px}
+.foot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:var(--paper);border-radius:8px;padding:9px 16px;min-height:46px}
+.btn:hover{border-color:var(--gold)}
+.btn.main{background:var(--moss);border-color:var(--moss);color:var(--mossInk)}
+</style>
+<main>
+<style>
+.hw{grid-column:1/-1;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:0 20px}
+.hw summary{min-height:52px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;cursor:pointer;list-style:none;font-family:"Cormorant Garamond",Georgia,serif;font-size:22px;font-weight:600}
+.hw summary::-webkit-details-marker{display:none}
+.hw summary::before{content:"";width:0;height:0;border-left:7px solid var(--mut);border-top:5px solid transparent;border-bottom:5px solid transparent;transition:transform .15s}
+.hw[open] summary::before{transform:rotate(90deg)}
+.hw summary small{font-family:"Alegreya Sans",sans-serif;font-size:14px;font-weight:400;color:var(--mut)}
+.hw-steps{list-style:none;margin:0;padding:4px 0 8px;display:grid;gap:16px 24px;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));counter-reset:hw}
+.hw-steps li{counter-increment:hw;display:grid;grid-template-columns:30px minmax(0,1fr);gap:2px 10px;font-size:15.5px;line-height:1.45}
+.hw-steps li::before{content:counter(hw);grid-row:span 2;width:30px;height:30px;border-radius:50%;background:var(--moss);color:var(--mossInk);display:flex;align-items:center;justify-content:center;font:600 19px/1 "Cormorant Garamond",Georgia,serif}
+.hw-steps b{font-weight:500}
+.hw-steps span{color:var(--mut)}
+.hw-tip{margin:6px 0 16px;font-size:14.5px;color:var(--mut);font-style:italic}
+</style>
+<details class="hw" id="howto" open>
+  <summary>New here? How to use it <small>Four steps. Click to fold this away.</small></summary>
+  <ol class="hw-steps">
+    <li><b>Pick a scene</b><span>Choose a setting, or type your own subject. Stuck? Press Surprise me at the top.</span></li>
+    <li><b>Choose a creep level</b><span>1 is pretty and romantic. 2 is an empty room someone left behind. 3 puts something not quite right in the frame.</span></li>
+    <li><b>Set the look</b><span>Pick a color recipe and an image finish (oil painting, VHS, trail camera and more). Scene details are optional extras.</span></li>
+    <li><b>Copy and paste</b><span>Copy the prompt into your image generator. Check the Notes under it for anything that might spoil the look.</span></li>
+  </ol>
+  <p class="hw-tip">Tip: Variation rewrites the same scene. All three levels writes it as Level 1, 2 and 3, like a before and after.</p>
+</details>
+<script>{const d=document.getElementById('howto');try{if(localStorage.getItem('da-howto')==='closed')d.open=false}catch(e){}d.addEventListener('toggle',()=>{try{localStorage.setItem('da-howto',d.open?'open':'closed')}catch(e){}})}</script>
+<div id="controls">
+  <div class="g2">
+    <div class="fld">
+      <div class="lh"><label for="set">Setting</label><button class="lk" id="randSet" type="button">Random setting</button></div>
+      <select id="set"></select>
+      <p class="hint">Pick a place, or describe your own below.</p>
+    </div>
+    <div class="fld">
+      <div class="lh"><label for="ar">Aspect ratio</label></div>
+      <select id="ar" data-s="ar"></select>
+      <label class="chk"><input type="checkbox" id="arIn"> Write it into the prompt</label>
+    </div>
+  </div>
+
+  <div class="fld">
+    <div class="lh"><label for="mb">Format</label></div>
+    <select id="mb" data-s="mb"></select>
+    <div id="mbOpt"></div>
+    <p class="hint" id="mbHint"></p>
+  </div>
+
+  <div class="fld">
+    <div class="lh"><label for="sub">Subject or theme</label><button class="lk" id="clear" type="button">Clear</button></div>
+    <textarea id="sub" placeholder="e.g. a library window seat, rain on the glass, a raccoon asleep on a stack of books"></textarea>
+  </div>
+
+  <div class="fld">
+    <span class="lb" id="lvLab">Creep level</span>
+    <div class="seg" id="levels" role="group" aria-labelledby="lvLab"></div>
+    <p class="hint" id="lvHint"></p>
+  </div>
+
+  <details class="more" id="sceneD" open>
+    <summary>Scene details <small id="sceneSum"></small></summary>
+    <div class="inner">
+      <div class="g2">
+        <div class="fld"><label for="who" id="whoLab">Figure</label><select id="who"></select></div>
+        <div class="fld" id="hairF"><label for="hair" id="hairLab">Hair</label><select id="hair" data-s="hair"></select></div>
+        <div class="fld" id="hair2F"><label for="hair2">His hair</label><select id="hair2" data-s="hair2"></select></div>
+        <div class="fld" id="cmoodF"><label for="cmood">Couple’s mood</label><select id="cmood" data-s="cmood"></select><p class="hint">Romantic and dramatic suit oil paintings.</p></div>
+        <div class="fld"><label for="decay">Age and decay</label><select id="decay" data-s="decay"></select><p class="hint" id="decayHint">Level 1 starts with none. Levels 2 and 3 always age.</p></div>
+        <div class="fld" id="faeF"><label for="fae">Fae</label><select id="fae" data-s="fae"></select></div>
+        <div class="fld"><label for="lim">Liminal framing</label><select id="lim" data-s="lim"></select><p class="hint" id="limHint">Levels 2 and 3 only.</p></div>
+        <div class="fld"><label for="season">Season</label><select id="season" data-s="season"></select></div>
+        <div class="fld"><label for="nat">Nature and animals</label><select id="nat" data-s="nat"></select></div>
+        <div class="fld"><label for="keep">Keepsake</label><select id="keep" data-s="keep"></select></div>
+      </div>
+      <label class="chk"><input type="checkbox" id="weave"> Weave these into the prompt</label>
+    </div>
+  </details>
+
+  <div class="fld">
+    <span class="lb">Color recipe</span>
+    <div class="pal" id="pal"></div>
+    <div id="palOpt"></div>
+  </div>
+
+  <div class="fld">
+    <label for="fin">Image finish</label>
+    <select id="fin" data-s="fin"></select>
+    <div id="finOpt"></div>
+    <p class="hint">Whatever the medium adds (VHS magenta, light leaks, foxing, timestamps) is exempt from the palette rule.</p>
+  </div>
+
+  <div class="foot">
+    <button class="lk" id="reset" type="button">Reset everything</button>
+  </div>
+</div>
+
+<style>
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 14px 34px -22px rgba(35,45,32,.45)}
+.wash{position:relative;height:clamp(190px,22vw,240px);background:#C9C2A6}
+.wash img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .35s}
+.wash img.on{opacity:1}
+.wash::after{content:"";position:absolute;inset:10px 10px 18px;border:1px solid rgba(250,246,232,.55);border-radius:3px;z-index:1}
+.strip{position:absolute;left:0;right:0;bottom:0;height:8px;display:flex;z-index:2}
+.strip i{flex:1}
+.ch{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:18px 22px 0}
+.ch h2{font-size:32px}
+.orn{display:flex;align-items:center;gap:12px;padding:8px 22px 6px;color:var(--gold)}
+.orn::before,.orn::after{content:"";flex:1;height:1px;background:var(--line)}
+#prompt{padding:4px 22px 0;margin:0;font:18px/1.65 "EB Garamond",Garamond,Georgia,serif;white-space:pre-wrap}
+.meta{display:flex;flex-wrap:wrap;gap:6px;padding:14px 22px 0}
+.meta span{font-size:13px;color:var(--mut);border:1px solid var(--line);border-radius:999px;padding:2px 10px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;padding:16px 22px 20px}
+.acts .main{flex:1 1 160px}
+.tri{padding:0 22px}
+.tri:empty{display:none}
+.tri h3{font-size:24px;margin:4px 0 6px}
+.tri .m{font-size:14px;color:var(--mut);margin-top:12px}
+.tri .tp{font:16px/1.6 "EB Garamond",Georgia,serif;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:4px 0 8px}
+.tri p.m{margin-bottom:18px}
+.notes{background:var(--hl);border-top:1px solid var(--line);padding:16px 22px 18px}
+.notes h3{font-size:22px;margin-bottom:6px}
+.notes ul{margin:0;padding-left:20px}
+.notes li{margin:6px 0;font-size:15.5px}
+.notes li b{font-weight:500}
+.notes li.warn::marker{color:var(--gold)}
+.notes .ok{color:var(--mut);font-style:italic;margin:0;font-size:15.5px}
+.bar{position:fixed;left:0;right:0;bottom:0;display:flex;gap:10px;padding:10px 16px;background:var(--paper);border-top:1px solid var(--line);z-index:5}
+.bar .btn{flex:1;display:flex;align-items:center;justify-content:center;text-decoration:none}.bar a.btn{color:inherit}
+@media(min-width:980px){.bar{display:none}}
+@media(max-width:979px){body{padding-bottom:72px}}
+</style>
+<div id="out">
+  <div class="card">
+    <div class="wash" id="wash" aria-hidden="true"><img src="img/l1.webp" alt="" data-l="1" class="on" style="object-position:50% 32%"><img src="img/l2.webp" alt="" data-l="2" style="object-position:50% 40%"><img src="img/l3.webp" alt="" data-l="3" style="object-position:50% 12%"><div class="strip" id="strip"></div></div>
+    <div class="ch"><h2>Your prompt</h2><button class="lk" id="reroll" type="button">Variation</button></div>
+    <div class="orn" aria-hidden="true">❧</div>
+    <p id="prompt" aria-live="polite"></p>
+    <div class="meta" id="meta"></div>
+    <div class="acts">
+      <button class="btn main" id="copy" type="button">Copy prompt</button>
+      <button class="btn" id="save" type="button">Save</button>
+      <button class="btn" id="triBtn" type="button">All three levels</button>
+    </div>
+    <div class="tri" id="triOut"></div>
+    <div class="notes">
+      <h3>Notes</h3>
+      <div id="notes"></div>
+    </div>
+  </div>
+</div>
+</main>
+<div class="bar"><button class="btn main" id="copy2" type="button">Copy prompt</button><a class="btn" href="#out">See prompt</a></div>
+
+<style>
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--paper);color:var(--ink);padding:0;width:min(640px,calc(100vw - 32px));max-height:min(80vh,760px)}
+dialog::backdrop{background:rgba(28,36,28,.5)}
+.dh{display:flex;justify-content:space-between;align-items:center;padding:18px 22px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--paper)}
+.dh h2{font-size:28px}
+#hist{list-style:none;margin:0;padding:4px 22px 18px}
+#hist li{border-bottom:1px solid var(--line);padding:12px 0}
+#hist .m{font-size:13px;color:var(--mut)}
+#hist p{margin:4px 0 8px;font:16px/1.55 "EB Garamond",Georgia,serif}
+#hist .b{display:flex;gap:8px}
+#hist .b .btn{min-height:40px;padding:4px 14px;font-size:15px}
+</style>
+<dialog id="savedDlg" aria-labelledby="savedTitle">
+  <div class="dh"><h2 id="savedTitle">Saved prompts</h2><button class="btn" id="closeSaved" type="button">Close</button></div>
+  <ol id="hist"></ol>
+</dialog>
+
+<script>
+{
+const CN={cream:'Cream',alabaster:'Alabaster',almond:'Almond',khaki:'Khaki',taupe:'Taupe',sage:'Sage',moss:'Moss',paleolive:'Pale olive',olive:'Olive',teal:'Deep teal',slate:'Slate',ink:'Ink',mahogany:'Mahogany',gold:'Tarnished gold',mauve:'Mauve bark',dbm:'Dusty brown-mauve'};
+const C={dbm:'#7D6A5E',cream:'#E5D0AD',alabaster:'#D7CDB3',almond:'#CEB994',khaki:'#BEAC86',taupe:'#B0A188',sage:'#ABAC8E',moss:'#9D9F76',paleolive:'#BFBB8E',olive:'#676841',teal:'#3E5752',slate:'#515A5B',ink:'#3C4346',mahogany:'#5B3F31',gold:'#896C3D',mauve:'#796260'};
+
+const LEVELS=[
+ {v:1,n:'1 · Pretty',s:'Pretty',h:'Atmosphere and gentle age. If anyone looks at you, the look has a feeling behind it.'},
+ {v:2,n:'2 · Previous Occupant',s:'Previous Occupant',h:'Their things are still here, with a clock showing how long they’ve been gone. Nobody in the frame.'},
+ {v:3,n:"3 · Someone's Here",s:'Someone’s Here',h:'From a distance it passes for Level 1. The closer you look, the more is wrong.'}];
+
+const PAL=[
+ {id:'pewter',n:'Pewter Morning',s:['alabaster','taupe','paleolive','slate','ink'],o:'Alabaster, taupe and pale olive tones, cool overcast daylight, silver-grey haze, soft muted highlights.',sh:'Slate and ink pooling low in the shadows.',d:'Cool, grey-green and overcast. Best for water, mirrors, rainy windows, misty woods and the fae.'},
+ {id:'under',n:'Undergrowth',s:['moss','sage','paleolive','olive','teal'],o:'Moss, sage and pale olive tones, soft daylight filtered through leaves, damp haze.',sh:'Olive and deep teal pooling low in the shadows.',d:'Green and leafy. Best for gardens, glasshouses, forests and anything overgrown.'},
+ {id:'bruise',n:'Bruise',s:['taupe','khaki','alabaster','slate','mauve'],o:'Taupe, khaki and alabaster tones, dull overcast daylight, dusty haze.',sh:'Slate and mauve bark only in the deepest shadows.',d:'Dusty, dull and a little melancholy. Best for overcast fields, faded rooms and quiet unease.'},
+ {id:'dry',n:'Dry Grass',s:['khaki','paleolive','almond','olive','gold'],o:'Khaki, pale olive and almond tones, flat late-summer daylight, dusty pale haze.',sh:'Olive and tarnished gold in the shadows.',d:'Warm and sun-dried. Best for meadows, picnics, orchards and golden afternoons.'},
+ {id:'honey',n:'Honeycomb',s:['almond','khaki','cream','mahogany','gold'],o:'Almond, khaki and cream tones, muted, desaturated amber daylight, soft honey-colored haze.',sh:'Mahogany and dull tarnished gold in the deeper tones.',d:'Warm amber and honey. Best for kitchens, apiaries, libraries and cozy rooms.'},
+ {id:'foxed',n:'Foxed Page',s:['almond','taupe','cream','ink','mahogany'],o:'Almond, taupe and cream tones, soft north-window daylight, dust-veiled haze.',sh:'Ink and mahogany in the shadows.',d:'Paper, ink and old wood. Best for letters, studies, botanical plates and anything bookish.'},
+ {id:'dust',n:'Dust Sheet',s:['alabaster','taupe','sage','slate','mahogany'],o:'Alabaster, taupe and sage tones, soft, dusty daylight slanting through a tall window, dust motes glowing in the slanting light.',sh:'Slate and mahogany pooling in the corners.',d:'Dim rooms with light slanting through the dust. Best for closed-up houses, still lifes and things left behind.'},
+ {id:'orig',n:'The original',s:['cream','almond','sage','teal','ink'],o:'Cream, almond and sage tones, soft hazy daylight, ivory haze, bleached highlights.',sh:'Deep teal and ink pooling low in the shadows.',d:'Soft, creamy and luminous. Best for dreamy portraits, romantic scenes and anything gentle.'}];
+
+const FIN=[
+ {id:'story',g:1,n:'Storybook illustration',t:'an early 1900s storybook illustration in soft watercolor and fine pen-and-ink line, on foxed, slightly yellowed paper with worn edges'},
+ {id:'bot',g:1,n:'Botanical plate',t:"a hand-colored botanical engraving from an old natural history book, fine copperplate linework, muted watercolor wash, on foxed cream paper, with a small handwritten label in faded brown ink reading '{label}'",x:[{id:'wash',l:'Sage-green wash on the leaves',t:'a faded sage-green wash on the leaves',d:1}]},
+ {id:'oil',g:1,n:'Oil painting',t:'a Pre-Raphaelite oil painting, fine detail, soft glazed layers, aged varnish with fine craquelure',x:[{id:'gilt',l:'Gilt frame as the border',t:'framed as a portrait in a worn gilt frame that forms the image border',d:0}]},
+ {id:'auto',g:1,n:'Autochrome',t:'an early 1910s autochrome photograph, soft grainy pointillist texture, muted dreamy color, slightly soft focus'},
+ {id:'s70',g:1,n:'Faded 1970s photo',t:'faded 1970s photograph',x:[{id:'round',l:'Rounded-corner print',t:'a print with soft rounded corners',d:0}]},
+ {id:'vhs',g:1,n:'VHS still',t:'grainy VHS still from a Victorian period drama',x:[{id:'neut',l:'Keep it from going rosy',t:'neutral warm VHS tones',d:0},{id:'win',l:'Soft overcast window light',t:'soft overcast light through the window',d:0}]},
+ {id:'cam',g:2,n:'Camcorder home video',t:'a frame from a 1990s Hi8 home video, soft focus, slight motion blur, a faint pale timestamp in the corner',x:[{id:'hip',l:'Held at hip height, crooked',t:'held at hip height and slightly crooked',d:'far3'}]},
+ {id:'disp',g:2,n:'Disposable camera',t:'shot on a cheap disposable camera in daylight, no flash, soft grain, slightly overexposed, washed-out highlights, a faint light leak at one edge',x:[{id:'stamp',l:'Amber date stamp',t:'a faded amber date stamp',d:0}]},
+ {id:'crt',g:2,n:'Photo of a CRT screen',t:'photographed off an old CRT television screen, faint scanlines, slight moiré, gentle glow',x:[{id:'chair',l:'Empty armchair reflected in the glass',t:'a faint reflection of an empty armchair facing the screen',d:1}]},
+ {id:'dig',g:2,n:'Early digital camera',t:'an old 3-megapixel point-and-shoot photo, dull muddy colors, noisy grain in the shadows, blocky compression, slightly out of focus, overcast daylight'},
+ {id:'trail',g:2,n:'Trail camera',t:'a daytime trail camera photo, washed-out color, slight motion blur, faint timestamp text along the bottom',x:[{id:'tree',l:'Taken from low on a tree',t:'taken from low on a tree',d:1}]}];
+const MODERN={auto:1,s70:1,vhs:1,cam:1,disp:1,crt:1,dig:1,trail:1};
+const NOPPL=['c:stag','c:hare','c:statue','c:angel','c:bust','c:nymph'];
+const PPL_RE=/\b(man|men|woman|women|girl|boy|lady|ladies|gentleman|gentlemen|child|children|figure|people|couple|bride|person|he|she)\b/i;
+function eraLine(L){if(!MODERN[S.fin])return'';const ppl=(S.weave&&((S.level===1&&L.fig)||(S.level===3&&L.cast&&!NOPPL.includes(L.key))))||PPL_RE.test(S.sub);return ppl?'Everyone in the scene wears authentic late-Victorian clothing from the 1880s, and every object in it is Victorian.':'Every object in the scene is Victorian, from around the 1880s.'}
+const REC={1:['story','bot','oil','auto','s70','vhs'],2:['cam','disp','crt','trail','s70','vhs','dig'],3:['trail','cam','crt','disp','vhs']};
+const BEST3=['trail','cam'];
+
+const AR=[{v:'1:1',n:'1:1 · Square',t:'Square 1:1 composition.'},{v:'2:3',n:'2:3 · Portrait',t:'Vertical 2:3 composition.'},{v:'3:2',n:'3:2 · Landscape',t:'Horizontal 3:2 composition.'},{v:'4:3',n:'4:3 · Old TV',t:'4:3 frame.'},{v:'16:9',n:'16:9 · Wide',t:'Wide 16:9 composition.'},{v:'9:16',n:'9:16 · Tall',t:'Tall 9:16 composition.'}];
+
+const DECAY={
+ water:{n:'Water damage',p:[['a faint tide line stained across everything at the same height','b'],['silt dusting every surface','b'],['waterlogged lace hanging heavy and still','i'],['swollen, warped mahogany','i'],['a thin sheet of still water over the floorboards','i'],['the near edge sunk under glassy, still water','o']]},
+ over:{n:'Overgrowth',p:[['moss furring every edge','b'],['lichen spreading across the stone','o'],['ivy pushing in through a cracked window','i'],['ferns growing up between the floorboards','i'],['brambles grown over the path','o']]},
+ dust:{n:'Dust',p:[['a soft veil of dust over everything','b'],['dust settled thick on every ledge','b'],['dust motes hanging still in the air','i'],['peeling plaster and dust sheets over the furniture','i']]},
+ sun:{n:'Sun-bleached',p:[['everything sun-bleached to pale khaki','b'],['paint flaking and silvered by years of sun','b'],['grass grown tall and gone to seed','o']]},
+ tarn:{n:'Tarnish and verdigris',p:[['brass and silver gone dull with tarnish','b'],['copper gone green with verdigris','b',['kitchen','glass','garden','shop','park','observatory','spa','bath','water']],['the brass candle brackets on the piano gone dark with tarnish','i',['music']],['gilt frames dulled and flaking','i',['gallery','parlor','house','hotel']],['brass door handles and sconces gone dark with tarnish','i']]},
+ fog:{n:'Fog',p:[['a soft fog blurring the far distance','o'],['fog drifting low through the room','i'],['low fog hanging between the trees','o']]}};
+const DKEYS=Object.keys(DECAY);
+const DN1={water:'Dew and damp air',over:'Ivy and soft moss',dust:'Dust motes and patina',sun:'Sun-faded',tarn:'Warm patina',fog:'Morning mist'};
+const DECAY1={
+ water:[['dew beading on every surface','b'],['a soft, damp haze in the air','b'],['lace curtains stirring in the damp air','i'],['rain-darkened stone and glistening leaves','o'],['still, glassy water reflecting everything','o']],
+ over:[['ivy climbing gracefully around the window frames','i'],['potted ferns and trailing ivy everywhere','i'],['soft moss on old stone','o'],['wildflowers grown up softly around the edges','o']],
+ dust:[['a soft, hazy glow in the air','b'],['dust motes glowing in the window light','i'],['the gentle patina of a well-loved old house','i'],['pollen drifting golden in the light','o']],
+ sun:[['colors softly faded by years of sun','b'],['sun-warmed, gently faded fabrics','i'],['grass gone soft and golden at the tips','o']],
+ tarn:[['brass and silver with a soft, warm patina','b'],['copper polished to a warm, soft glow','b',['kitchen','glass','garden','shop','park','observatory','spa','bath','water']],['the brass candle brackets on the piano with a soft, warm patina','i',['music']],['gilt frames softened by a warm old glow','i',['gallery','parlor','house','hotel']]],
+ fog:[['a soft morning mist in the distance','o'],['a gentle haze softening the light','i'],['low mist hanging between the trees','o']]};
+
+const SET=[
+ {t:'A Victorian parlor',p:'parlor',i:1,dc:['water','over','dust','tarn','fog'],d:['a marble bust on a mahogany side table','a Persian rug in faded olive and tan','lace curtains hanging still','cream wallpaper with a faded sage-green pattern of leaves and vines','a settee in moss-green velvet','two plain cream teacups on a lace-covered tea table']},
+ {t:'A private library with a rolling ladder',p:'library',i:1,dc:['dust','over','water','fog'],d:['shelves of foxed, sun-bleached books','a wingback leather chair','a brass inkwell and a pressed fern on an open book','tone-on-tone cream damask wallpaper','a globe with a brass meridian','a spiral staircase up to the gallery shelves']},
+ {t:'A music room',p:'music',i:1,dc:['dust','over','tarn'],d:['an upright piano with yellowed keys','a lyre resting on a linen-draped chair','foxed sheet music on the stand','sage damask wallpaper','tall windows of old wavy glass','a square piano under a linen cloth']},
+ {t:'A Victorian glasshouse',p:'glass',i:1,dc:['over','water','fog'],d:['tall panes of old wavy glass','rows of mossy terracotta pots','ferns in raised beds along the tiled floor','a copper watering can','ivy, ferns and pale cream climbing roses on the ironwork']},
+ {k:'tw',t:'A silvered wooden boathouse on a still pond',p:'water',i:0,dc:['water','over','fog'],d:['a wooden rowboat tied to the dock','lily pads drifting beside the dock','reeds and cattails at the waterline','a weathered dock reaching into the haze']},
+ {k:'t',t:'A walled kitchen garden of old brick',p:'garden',i:0,dc:['over','sun','fog'],d:['an espaliered pear tree with hanging pears','a mossy stone birdbath','pale cream foxgloves along a gravel path','a lichen-covered bench','a wooden gate gone silver with age','a mossy sundial among the herbs']},
+ {k:'t',t:'The edge of a misty beech wood',p:'woods',i:0,dc:['fog','over'],d:['pale grey trunks fading into the haze','a carpet of copper-brown leaves','ferns and moss-furred roots','soft shafts of daylight']},
+ {k:'gt',t:'An open meadow',p:'meadow',i:0,dc:['sun','fog','over'],d:['tall khaki grasses and seedheads','a dry-stone wall furred with moss','a lone oak','a footpath worn into the grass']},
+ {t:'A farmhouse kitchen',p:'kitchen',i:1,dc:['tarn','dust','over'],d:['copper pans hanging over a scrubbed oak table','bundles of dried herbs from the beams','jars of preserves in muted amber','a stone sink under a small window']},
+ {t:'An attic sewing room under a sloped ceiling',p:'attic',i:1,dc:['dust','over','sun'],d:['a dress form in pinned muslin','a treadle sewing machine in dark walnut','wooden spools of cream and sage thread','a rag rug in faded olive and tan']},
+ {t:'A Victorian bedroom',p:'bedroom',i:1,dc:['water','dust','over','tarn'],d:['a mahogany wardrobe with its door ajar','a brass bed with a cream lace coverlet','a washstand with an ironstone jug and basin','muted olive and cream fern-and-leaf wallpaper']},
+ {k:'tw',t:'A mossy stone footbridge over a slow stream',p:'water woods',i:0,dc:['over','fog','water'],d:['an old oak arching overhead','a grey heron in the shallows','ferns along the banks','smooth stepping stones under clear water']},
+ {k:'t',t:'A forgotten statue garden',p:'garden',i:0,dc:['over','sun','fog'],d:['marble figures streaked with lichen','a clipped yew hedge','a stone fountain basin','a gravel path softened by moss']},
+ {k:'t',t:'A woodland village of moss-roofed half-timbered cottages',p:'village woods',i:0,dc:['fog','over'],d:['a stone footbridge over a stream','pale cream foxgloves along the lanes','a church tower in the haze','smoke rising straight up from one chimney']},
+ {t:'A long enfilade of open doorways through a country house',p:'house',i:1,dc:['dust','over'],d:['sage-green door frames receding one after another','gilt chairs set along the walls','pale parquet floors','tall windows letting in flat daylight']},
+ {k:'g',t:'A picnic cloth spread on a grassy hillside',p:'meadow',i:0,dc:['sun','over'],d:['a wicker hamper','plates of bread and pale cheese','cream teacups with sage-green rims','a straw hat with a sage ribbon']},
+ {k:'g',t:'A roofless chapel ruin',p:'ruin',i:0,dc:['over','fog'],d:['ivy over the empty window tracery','ferns growing from the walls','a worn stone font','grass where the aisle used to be']},
+ {t:'A wood-paneled study',p:'library house',i:1,dc:['dust','tarn','over'],d:['a mahogany desk with a green leather top','a brass desk lamp','a globe on a carved stand','framed botanical prints in a row','a leather armchair worn pale at the arms']},
+ {t:'A small writing room with a window seat',p:'library house',i:1,dc:['dust','water','over','sun'],d:['a slant-top writing desk','a window seat with faded sage cushions','letters tied with string','a brass inkwell and a dip pen','muted olive and cream fern-and-leaf wallpaper']},
+ {t:'A Victorian dressing room',p:'bedroom',i:1,dc:['dust','water','tarn'],d:['a mahogany vanity with a tilting mirror','a dress form in cream silk','hatboxes stacked in the corner','a folding screen of faded linen','cut-glass bottles on a silver tray']},
+ {k:'gt',t:'An old apple orchard',p:'garden',i:0,dc:['over','fog','sun'],d:['gnarled apple trees with lichen-crusted bark','windfall apples in muted gold and green','a wooden ladder leaning in a tree','long grass under the branches','a wicker basket half full']},
+ {k:'tw',t:'A misty lakeshore with a pebble beach',p:'water',i:0,dc:['fog','water','over'],d:['a jetty of silvered planks','a rowboat pulled up on the pebbles','reeds bending at the waterline','a stone boathouse across the water','willows trailing into the shallows']},
+ {t:'A small Victorian railway station',p:'station',i:0,dc:['over','fog','tarn','dust'],d:['a wrought-iron canopy over the platform','a station clock with a brass face','wooden benches worn smooth','a stack of leather trunks and hatboxes','a timetable board with faded painted lettering','rails disappearing into the haze','a waiting room with cane seats']},
+ {t:'A natural history museum gallery',p:'museum',i:1,dc:['dust','over','sun'],d:['glass display cases of pale pinned moths','a stuffed grey heron under a bell jar','a whale skeleton hanging from the vaulted ceiling','mahogany cabinets with brass label plates','a marble floor in cream and taupe']},
+ {t:'A faded seaside hotel',p:'hotel',i:1,dc:['water','dust','sun','fog'],d:['a long veranda with wicker chairs','tall windows looking out on a pale grey sea','a grand staircase with a worn olive runner','a potted palm in a brass planter','a reception desk with a brass bell and a key rack']},
+ {k:'gt',t:'An outdoor amphitheater of weathered stone',p:'amphi',i:0,dc:['over','fog','sun'],d:['tiers of stone seats softened by moss','a semicircular stage of worn flagstones','grass growing between the steps','a broken column at the back of the stage','a ring of tall cypress trees']},
+ {t:'A rural astronomical observatory',p:'observatory',i:1,dc:['dust','tarn','over'],d:['a domed roof with its shutter half open to a pale daytime sky','a long brass telescope on an iron mount','star charts pinned to the curved walls','a wooden ladder on a rail','an armillary sphere on a desk']},
+ {t:'A millinery shop floor',p:'millinery',i:1,dc:['dust','sun','water'],d:['hat blocks in rows on the shelves','straw and felt hats on stands in cream, taupe and sage','spools of ribbon in muted olive and cream','a long cutting table scattered with silk flowers in cream and ivory','a tall mirror in a gilt frame']},
+ {k:'w',t:'An old European mineral spa',p:'spa water',i:1,dc:['water','over','tarn','fog'],d:['a colonnaded pump room with a marble fountain','a long bathing pool of pale green mineral water','tiled walls in cream and sage','wicker bath chairs','steam drifting low over the water']},
+ {t:'A village apothecary',p:'shop',i:1,dc:['dust','tarn','over'],d:['walls of wooden drawers with brass label holders','glass bottles in pale green and amber','a brass scale on the counter','bundles of dried herbs hanging from the beams','a mortar and pestle of cream stoneware']},
+ {k:'g',t:'An old hedge maze',p:'garden',i:0,dc:['over','fog','sun'],d:['tall yew walls clipped into arches','a gravel path softened by moss','a stone bench at a dead end','a sundial at the center','a weathered stone urn at a turning']},
+ {k:'gt',t:'A bandstand in a public park',p:'park',i:0,dc:['over','sun','fog','tarn'],d:['an octagonal bandstand with a pale painted roof','rows of folding wooden chairs on the lawn','a gravel promenade lined with lime trees','a music stand on the bandstand steps','a cast-iron railing wound with ivy']},
+ {t:'A Victorian portrait photography studio',p:'photo attic',i:1,dc:['dust','sun','over'],d:['a wooden bellows camera on a tripod','a painted backdrop of a misty garden','a posing chair with a brass head brace','glass plate negatives stacked in a rack','a skylight letting in flat daylight']},
+ {t:'A small country chapel with worn oak pews',p:'chapel',i:1,dc:['dust','over','fog','sun'],d:['worn oak pews in rows','a side door open onto the churchyard','plain leaded windows of pale wavy glass','a worn stone font','a brass lectern with a heavy open Bible']},
+ {t:'The back stairs of a manor house',p:'house',i:1,dc:['dust','water','over'],d:['a narrow service window','a row of brass servants’ bells on the wall','worn stone steps curving up out of sight','a plain cream-painted handrail','a candle sconce on the landing']},
+ {t:'A Victorian fernery under an iron-and-glass roof',p:'glass',i:1,dc:['over','water','fog'],d:['tree ferns arching over a narrow path','a rockwork wall green with moss and maidenhair ferns','a small stone pool','tall panes of old wavy glass','an iron bench painted sage']},
+ {k:'g',t:'The broken cloister of an old abbey',p:'ruin',i:0,dc:['over','fog','sun'],d:['a ring of worn stone arches around a square of grass','sheep tracks across the lawn','ferns growing from the walls','a stone trough','ivy over the empty window tracery']},
+ {t:'A woodland cottage kitchen with a low casement window',p:'kitchen village',i:1,dc:['over','dust','tarn','fog'],d:['a stone sink under the casement window','a dresser of cream stoneware plates','bundles of dried herbs from the beams','a scrubbed pine table','a copper kettle on the hob']},
+ {k:'tw',t:'A lily pond at the end of a gravel walk',p:'water garden',i:0,dc:['over','fog','water','sun'],d:['white water lilies on still water','a stone edge softened by moss','reeds and pale cream irises','a weeping willow trailing into the water','a gravel walk half lost under the grass']},
+ {k:'tw',t:'A narrow woodland waterfall',p:'water woods',i:0,dc:['over','fog','water'],d:['a rough stone path behind the falling water','ferns and moss on the wet rocks','a still pool at the foot of the fall','beech trees leaning over the gorge']},
+ {k:'gt',t:'A beech clearing with a ring of pale mushrooms',p:'woods',i:0,dc:['fog','over','sun'],d:['a half circle of pale mushrooms in the thin grass','smooth grey beech trunks all around','copper-brown leaves on the ground','soft shafts of daylight']},
+ {k:'t',t:'A woodland court of pale stone benches',p:'woods ruin',i:0,dc:['over','fog'],d:['branches grown together into a vaulted canopy overhead','pale stone benches set in a ring','a carpet of moss and fallen leaves','one stone seat larger than the rest']},
+ {k:'tw',t:'A marble fountain at the end of a yew walk',p:'garden',i:0,dc:['over','sun','fog'],d:['a worn marble angel on the fountain’s column','clipped yew hedges on both sides','a gravel walk softened by moss','a stone basin of still water with a few fallen leaves']},
+ {k:'gt',t:'A country churchyard with an old family mausoleum',p:'yard',i:0,dc:['over','fog','sun'],d:['a small stone mausoleum framed by old yews','lichen-streaked headstones leaning in the grass','a lychgate of silvered oak','a stone angel on a plinth','a wrought-iron railing wound with ivy']},
+ {t:'A country-house bathing room',p:'bath',i:1,dc:['dust','water','tarn'],d:['a zinc slipper bath beneath a high frosted window','a washstand with an ironstone jug','linen towels on a wooden rail','a cane chair','pale cream tiles to shoulder height']},
+ {t:'A small village tea room',p:'tearoom',i:1,dc:['dust','sun','tarn'],d:['round tables with lace cloths','a window looking out on a nursery garden','a glass-domed cake stand on the counter','plain cream teacups with sage-green rims','a brass bell above the door']},
+ {t:'The back room of a village bakery',p:'kitchen',i:1,dc:['dust','tarn','sun'],d:['a brick bread oven','a worn pine worktop dusted with flour','wooden peels hanging on the wall','cooling loaves on a rack','sacks of flour stacked by the door']},
+ {t:'An upstairs embroidery workroom',p:'workroom',i:1,dc:['dust','sun','over'],d:['a low chair in a deep window recess','an embroidery frame with half-finished sage-green leaves','skeins of cream and olive silk in a basket','a pincushion and a silver thimble','pattern drawings pinned to the wall']},
+ {k:'g',t:'An old apiary at the edge of a meadow',p:'meadow garden',i:0,dc:['sun','over','fog'],d:['straw skeps on a weathered wooden bench','tall grasses and seed heads','a dry-stone wall','a wooden hive painted pale sage']},
+ {k:'gt',t:'A garden folly above a woodland village',p:'garden ruin',i:0,dc:['over','fog','sun'],d:['a small domed temple of pale stone columns','a view down to moss-roofed cottages in the haze','a stone bench inside the colonnade','ivy climbing one column']},
+ {k:'tw',t:'A willow-hung river with an old punt moored at the bank',p:'water',i:0,dc:['fog','over','water','sun'],d:['a weeping willow trailing into the water','a wooden punt with a faded sage cushion in the stern','reeds and cattails along the bank','a punt pole leaning against the willow','still green water']},
+ {k:'g',t:'A croquet lawn behind a country house',p:'garden',i:0,dc:['over','sun','fog'],d:['wooden croquet mallets left on the grass','croquet balls in faded cream and sage','a stone terrace with wicker chairs','the back of a pale stone house','clipped yew hedges']},
+ {t:'A village dressmaker’s fitting room',p:'workroom millinery',i:1,dc:['dust','sun','tarn'],d:['a dress form in pinned cream muslin','a tall cheval mirror','a fitting stool','bolts of cream, sage and taupe fabric on shelves','a pincushion on a ribbon']},
+ {t:'A long gallery hung with oval portraits',p:'gallery house',i:1,dc:['dust','tarn','sun'],d:['oval portraits in gilt frames down one long wall','tall windows opposite','a long runner in faded olive','a marble bust on a plinth','pale parquet floors']},
+ {t:'An attic nursery under the eaves',p:'nursery attic',i:1,dc:['dust','sun','over'],d:['a dapple-grey rocking horse','a small iron bed with a cream coverlet','a shelf of cloth dolls in faded cream dresses','a slate and chalk on a little desk','a dormer window with a window seat and faded sage cushions','a rag rug in faded olive and tan']},
+ {t:'A potting shed lined with bell jars',p:'glass garden',i:1,dc:['over','dust','sun'],d:['a potting bench lined with hand-blown bell jars','terracotta pots stacked in towers','garden tools hung on nails','seed packets in faded brown paper','a small window onto the garden']}];
+const AGED={
+ 'A Victorian parlor':['a cracked marble bust lying on its side on the rug','one lace curtain torn half off its rod','a settee cushion split open, its stuffing spilling out'],
+ 'A private library with a rolling ladder':['books fallen from the shelves and splayed open on the floor','the rolling ladder slipped off its rail and leaning crooked','a shelf collapsed at one end, its books slid into a heap'],
+ 'A music room':['a music stand knocked over, sheet music scattered across the floor','the linen cloth slid half off the square piano','a chair overturned beside the piano'],
+ 'A Victorian glasshouse':['panes cracked or missing from the roof','terracotta pots tipped over and broken on the tiles','the ironwork bowed where a pane has fallen in'],
+ 'A silvered wooden boathouse on a still pond':['planks missing from the dock','the boathouse doors hanging off their hinges','a broken oar floating beside the dock'],
+ 'A walled kitchen garden of old brick':['a section of the brick wall collapsed into the beds','the wooden gate hanging from one hinge','the birdbath bowl fallen from its pedestal and cracked'],
+ 'The edge of a misty beech wood':['a fallen beech lying across the path','a broken wooden stile half buried in leaves','a split, hollow trunk leaning against its neighbor'],
+ 'An open meadow':['a gap tumbled in the dry-stone wall','a split oak limb lying in the grass','a broken fence post leaning at an angle'],
+ 'A farmhouse kitchen':['a chair tipped over by the table','cracked crockery on the dresser shelves','a cupboard door hanging open on one hinge'],
+ 'An attic sewing room under a sloped ceiling':['the dress form toppled against the wall','spools spilled and scattered across the floorboards','a broken pane in the dormer window'],
+ 'A Victorian bedroom':['the bed curtains torn and hanging in strips','a cracked washstand jug','a wardrobe door hanging off one hinge'],
+ 'A mossy stone footbridge over a slow stream':['stones fallen from the bridge parapet into the stream','a broken handrail trailing in the water','a gap broken out of the parapet'],
+ 'A forgotten statue garden':['a statue fallen from its plinth and lying broken in the grass','a statue missing its head','the fountain basin cracked across'],
+ 'A woodland village of moss-roofed half-timbered cottages':['one cottage roof fallen in','shutters hanging loose from their hinges','a broken cart wheel leaning against a wall'],
+ 'A long enfilade of open doorways through a country house':['a gilt chair overturned in the middle of the floor','a door hanging crooked off one hinge','parquet blocks lifted and scattered'],
+ 'A picnic cloth spread on a grassy hillside':['the hamper tipped over, its plates broken in the grass','a teacup smashed beside the cloth','the cloth torn and half blown away'],
+ 'A roofless chapel ruin':['fallen masonry heaped in the aisle','the font cracked in two','a broken stone cross lying in the grass'],
+ 'A wood-paneled study':['papers spilled from the desk across the floor','the glass cracked on one of the botanical prints','the desk lamp knocked over'],
+ 'A small writing room with a window seat':['letters scattered across the floor','an overturned inkwell beside a dried stain','a cracked pane in the window'],
+ 'A Victorian dressing room':['hatboxes toppled and spilled open','the vanity mirror cracked across','the folding screen collapsed on the floor'],
+ 'An old apple orchard':['a fallen apple tree lying in the grass','the ladder fallen and half hidden in the grass','the basket tipped over and empty'],
+ 'A misty lakeshore with a pebble beach':['planks missing from the jetty','the rowboat hull split open on the pebbles','the boathouse roof caved in'],
+ 'A small Victorian railway station':['the station clock stopped, its glass cracked','a trunk burst open on the platform','broken panes in the canopy roof'],
+ 'A natural history museum gallery':['a display case with its glass broken, pinned moths spilled across the floor','bones fallen from the whale skeleton and scattered across the marble floor','a bell jar cracked over a stuffed heron, shed feathers around its base','a mahogany cabinet tipped forward, its drawers spilled open'],
+ 'A faded seaside hotel':['wicker chairs overturned on the veranda','keys fallen from the rack and scattered across the desk','a broken window pane facing the sea'],
+ 'An outdoor amphitheater of weathered stone':['stone seats cracked and tumbled out of their rows','pieces of a fallen column scattered across the stage','a collapsed section of the upper tiers'],
+ 'A rural astronomical observatory':['the dome shutter jammed half open and buckled','star charts torn and fallen from the walls','the armillary sphere knocked over, its rings bent'],
+ 'A millinery shop floor':['hats fallen from their stands across the floor','the tall mirror cracked in its frame','ribbons unspooled and trailing across the floor'],
+ 'An old European mineral spa':['tiles fallen from the walls and broken','the marble fountain cracked across','wicker bath chairs collapsed and splitting'],
+ 'A village apothecary':['bottles fallen and broken on the floor','drawers pulled out and left hanging open','the brass scale tipped on its side'],
+ 'An old hedge maze':['a gap torn through one of the yew walls','the stone urn fallen and cracked','the sundial tipped off its pedestal'],
+ 'A bandstand in a public park':['folding chairs collapsed and scattered across the lawn','the bandstand railing broken in places','the music stand fallen on the steps'],
+ 'A Victorian portrait photography studio':['the painted backdrop torn and sagging','glass plates fallen from the rack and shattered','the camera tripod collapsed on one leg'],
+ 'A small country chapel with worn oak pews':['a pew tipped onto its back','the Bible fallen from the lectern, its pages loose','a broken pane in one of the windows'],
+ 'The back stairs of a manor house':['a missing step in the stairs','the handrail broken away from the wall','a servant bell fallen from its row onto the steps'],
+ 'A Victorian fernery under an iron-and-glass roof':['broken panes in the roof','a tree fern collapsed across the path','the iron bench sagging on a broken leg'],
+ 'The broken cloister of an old abbey':['a fallen arch lying in pieces on the grass','the stone trough cracked in two','toppled masonry heaped against the wall'],
+ 'A woodland cottage kitchen with a low casement window':['the casement window hanging open on a broken hinge','cracked plates on the dresser','a chair overturned by the table'],
+ 'A lily pond at the end of a gravel walk':['the stone edge cracked and tumbled into the water','a broken bench beside the pond','a toppled stone urn at the end of the walk'],
+ 'A narrow woodland waterfall':['a fallen tree wedged across the gorge','the stone path crumbled away in places','a broken wooden railing hanging over the pool'],
+ 'A beech clearing with a ring of pale mushrooms':['a fallen beech across the edge of the clearing','a broken lantern lying in the grass','a torn ribbon caught on a low branch'],
+ 'A woodland court of pale stone benches':['a stone bench cracked in two','fallen branches across the ring','one bench tipped onto its side'],
+ 'A marble fountain at the end of a yew walk':['the marble angel missing one wing','the fountain basin cracked across','a fallen urn beside the walk'],
+ 'A country churchyard with an old family mausoleum':['the mausoleum door standing ajar','headstones toppled in the grass','the lychgate roof partly fallen in'],
+ 'A country-house bathing room':['cracked tiles fallen from the wall','the frosted window broken','the cane chair split and sagging'],
+ 'A small village tea room':['chairs toppled in a corner','the glass cake dome cracked','teacups broken on the floor'],
+ 'The back room of a village bakery':['flour sacks split open across the floor','a bread peel fallen from the wall','the oven door hanging open'],
+ 'An upstairs embroidery workroom':['the embroidery frame tipped over','skeins of silk spilled from the basket','pattern drawings fallen from the wall'],
+ 'An old apiary at the edge of a meadow':['straw skeps tipped over and broken open','the wooden bench collapsed at one end','the painted hive split open'],
+ 'A garden folly above a woodland village':['a fallen column lying in pieces','a crack running through the dome','the stone bench broken in two'],
+ 'A willow-hung river with an old punt moored at the bank':['the punt cracked and listing at its mooring','a broken punt pole in the reeds','the mooring post leaning out over the water'],
+ 'A croquet lawn behind a country house':['croquet hoops bent and scattered','wicker chairs overturned on the terrace','a broken window at the back of the house'],
+ 'A village dressmaker’s fitting room':['the cheval mirror cracked across','bolts of fabric fallen and unrolled across the floor','the dress form toppled'],
+ 'A long gallery hung with oval portraits':['a portrait fallen from the wall, its glass cracked','the bust toppled from its plinth','an empty hook where a portrait used to hang'],
+ 'An attic nursery under the eaves':['the rocking horse tipped on its side','a doll fallen from the shelf onto the floor','the little desk overturned'],
+ 'A potting shed lined with bell jars':['bell jars cracked and broken on the bench','towers of pots toppled and smashed','tools fallen from their nails']};
+for(const s of SET)if(AGED[s.t])s.a=AGED[s.t];
+
+const SPEC=[
+ {l:'Fatsia japonica',t:'one glossy, toothed, palmate fatsia leaf with a branching panicle of cream umbels'},
+ {l:'Polystichum setiferum',t:'a soft shield fern frond beside an unfurling fiddlehead studied separately'},
+ {l:'Hedera helix',t:'a trailing ivy stem with clusters of olive-green berries'},
+ {l:'Lunaria annua',t:'a stem of honesty seedpods, translucent pale silver discs'},
+ {l:'Quercus robur',t:'an oak sprig with lobed leaves and two acorns in their cups'},
+ {l:'Digitalis purpurea',t:'a foxglove spike with pale cream bells'},
+ {l:'Osmunda regalis',t:'a royal fern frond with its tan fertile tips'},
+ {l:'Usnea barbata',t:'a hanging tuft of beard lichen on a twig'},
+ {l:'Fagus sylvatica',t:'a beech sprig with copper-brown leaves and split beechnut husks'}];
+
+const FIGS=['a young man with {C} hair in a long olive greatcoat','a young woman with {C} hair in a cream lace dress and a straw hat','a scholar with {C} hair in wire spectacles and a taupe waistcoat','a young woman with {C} hair in a sage hooded cloak','a gentleman with {C} hair in a cream poet shirt','a young man with tousled {C} curls in a moss-green waistcoat','a melancholy heroine in a loose cream gown with her long {C} hair unbound,','a bride with {C} hair in a cream lace gown with a veil of flowering stems,','a young couple, a woman with {C} hair in a cream lace gown and a man with {M} hair in a taupe frock coat,','a small child with {C} hair in a cream pinafore','an aristocrat with {C} hair in a tailored dove-grey frock coat'];
+const HAIR=[['ash','Ash brown','ash-brown',3],['light','Light brown','light-brown',3],['dark','Dark brown','dark-brown',3],['chestnut','Chestnut','chestnut-brown',2],['honey','Honey blond','honey-blond',2],['ashb','Ash blond','ash-blond',2],['auburn','Auburn','auburn',1],['black','Near-black','near-black',0],['grey','Silver-grey','silver-grey',0]];
+const hairPick=v=>{if(v&&v!=='surprise'){const x=HAIR.find(x=>x[0]===v);if(x)return x[2]}const pool=HAIR.flatMap(x=>Array(x[3]).fill(x[2]));return pick(pool)};
+const fillFig=i=>FIGS[i].replace('{C}',hairPick(S.hair)).replace('{M}',hairPick(S.hair2));
+const FIGN=['A young man in a greatcoat','A lady in cream lace','A scholar','A young woman in a hooded cloak','A gentleman in a poet shirt','A curly-haired young man','A melancholy heroine','A bride','A couple','A child','An aristocrat'];
+const FIGG=[,,,,,,['gazing out of frame, melancholy','looking at the viewer with soft, tired sadness','glancing at the viewer through loose strands of hair, wistful'],,['both glancing at the viewer with amused smiles','too wrapped up in each other to notice the viewer','one of them catching the viewer’s eye with a sheepish smile'],['peeking shyly at the viewer','giggling at the viewer','looking up at the viewer with wide, curious eyes']];
+const ACTS=[['holding a brass lantern','b'],['with a book open on one knee','b'],['carrying a basket of ferns and pale mushrooms','b'],['with a plain cream teacup in hand','b'],['resting chin on one hand','b'],['leaning against the doorframe','i'],['leaning against an old stone wall','o'],['writing a letter at a small desk','i'],['embroidering at a small hoop','b'],['sketching in a sketchbook','b'],['playing the piano','i',['music','parlor','hotel','chapel','tearoom']],['kneading bread dough','i',['kitchen']],['tending the flower beds with a trowel','o',['garden','glass','meadow']]];
+const FIGACT={8:[['walking arm in arm','b'],['sharing a plain cream teacup','b'],['dancing slowly','b'],['standing close beneath a lace parasol','o'],['sitting side by side on an old stone wall','o']]};
+const COUPLE={
+ tender:[['standing forehead to forehead with their eyes closed, her hands resting on his chest','b'],['sitting close on a window seat, her head on his shoulder, his cheek resting against her hair','i'],['holding hands across a small table, gazing at each other with soft smiles','b'],['walking slowly side by side, fingers just touching, smiling at each other','o'],['with him tucking a loose strand of hair behind her ear as she smiles up at him','b']],
+ romantic:[['in a slow dance, cheek to cheek, eyes half closed','b'],['with him raising her hand to his lips while she watches him with a soft smile','b'],['caught a moment before a kiss, his hand at her waist and hers on his cheek','b'],['embracing beneath the trees, lost in each other’s eyes','o'],['with him reading to her from a small book of poems as she leans into his arm, gazing up at him','b'],['standing close, her glancing back at the viewer with a secret smile as he kisses her temple','b']],
+ dramatic:[['locked in a passionate embrace, her head tipped back as he holds her close','b'],['with him catching her in his arms mid-swoon, her hair tumbling loose','b'],['sharing a stolen kiss in a doorway, his hand braced on the frame','i'],['clinging to each other as the wind whips her hair and skirts','o'],['with him kneeling at her feet and clasping her hands, gazing up at her with desperate devotion','b'],['with her turning away, one hand pressed to his chest, while he holds her other wrist, both breathless','b']],
+ bitter:[['in a last embrace before a journey, a leather trunk waiting by the door','i'],['parting, her hand slipping from his, both looking back at each other','b'],['with her pressing a folded letter into his hands, her eyes shining with tears','b'],['standing close but not touching, looking at each other with quiet longing','b'],['with him holding her tightly while she gazes over his shoulder into the distance','b']]};
+const CMOODS=[['surprise','Surprise me'],['playful','Playful'],['tender','Tender'],['romantic','Romantic'],['dramatic','Dramatic'],['bitter','Bittersweet']];
+const actsFor=(F,P)=>ACTS.filter(a=>fits(a[1],F)&&(!a[2]||a[2].some(x=>P.includes(x))));
+const GAZE=['smirking at the viewer','glancing back at the viewer over one shoulder with an inviting look','giving the viewer a sheepish sidelong glance','looking up with a bored half-smile','gazing out of frame, melancholy','posed for a portrait, calm and direct','flirting at the camera'];
+
+const SIT=[
+ ["a young woman who has just fallen into a lily pond, standing knee-deep and wringing pond water from her soaked lace hem, a sprig of duckweed in her hair and her straw hat floating behind her, giving the viewer a sheepish, mildly embarrassed smile",'w','o:water'],
+ ["a young woman caught mid-laugh as the wind steals her straw hat, one hand reaching after it, glancing back at the viewer",'o','c:walk'],
+ ["a gentleman holding out his hand to help the viewer over a stile, with a warm, slightly shy smile",'o','c:fae'],
+ ["a young woman reading under a tree with a guilty little smile at being caught, a stack of novels hidden beside her",'t','o:reader'],
+ ["a young man asleep in a wingback chair with a book open on his chest and his spectacles slipping down his nose",'i','o:poet'],
+ ["a dark-haired gentleman at a piano, looking up from the keys at the viewer with a slow smirk, mid-song",'i','o:pianist'],
+ ["a young woman on tiptoe reaching for a book on a high shelf, glancing down at the viewer for help",'i','o:reader']];
+const FIGW=['a young man','a young woman','a scholar','a young woman','a dark-haired gentleman','a young man with tousled curls','a melancholy young woman','a bride','a young couple','a child','an aristocrat'];
+const FIGX=[['a long olive greatcoat left folded','a brass lantern gone cold','a walking stick leaning where he left it'],['a straw hat with a sage ribbon','a lace fan left half open','a cream lace shawl draped over a chair'],['wire spectacles folded on a book','a stack of annotated books bristling with paper slips','a pocket notebook filled with tiny handwriting'],['a sage hooded cloak left folded','a basket of dried ferns','a pair of worn cream boots'],['a cream poet shirt left folded','a quill and a page of half-finished verse','a signet ring on a silver tray'],['a moss-green waistcoat left folded','a pocket watch on a worn chain','a fishing rod leaning in a corner'],['a loose cream gown draped over a chair','a lock of hair tied with a faded ribbon','a diary left open to its last entry'],['a veil of dried flowering stems','a bouquet of dried cream flowers','a single cream satin slipper'],['two pairs of gloves left side by side'],['a cloth doll in a faded cream dress','a wooden hoop leaning against the wall','a slate with a chalk drawing of a bird'],['a dove-grey frock coat left folded','calling cards engraved with a faded crest','a silver-topped walking cane']];
+const COUPLEX={playful:['two pairs of gloves left side by side','two plain cream teacups with sage-green rims, side by side','a lace parasol and a walking cane leaning together','a dance card with the same name written on every line'],tender:['two pairs of gloves left side by side','her lace shawl still draped over his coat on a chair','a lock of hair tied with a sage ribbon','a pressed flower between two folded notes'],romantic:['a small book of poems left open, one line underlined in pencil','a dance card with the same name written on every line','two empty glasses side by side','a single cream glove beside a dried cream rose'],dramatic:['a broken string of pearls scattered across the floor','a dropped hairpin and a torn length of lace','a chair knocked over beside a single cream glove','a letter torn in two'],bitter:['a packed leather trunk that never left','a sealed letter addressed in his hand','a railway ticket for one','a single cream glove left behind']};
+const ACTX={'holding a brass lantern':'a brass lantern gone cold','with a book open on one knee':'a book left open, its pages swollen','carrying a basket of ferns and pale mushrooms':'a basket of dried ferns and shriveled mushrooms','with a plain cream teacup in hand':'a plain cream teacup with a dried ring','writing a letter at a small desk':'an unfinished letter and a dry pen','embroidering at a small hoop':'an embroidery hoop with the needle still threaded','sketching in a sketchbook':'a sketchbook left open, its pages foxed','playing the piano':'the piano lid left open','kneading bread dough':'cracked, dried dough on the table','tending the flower beds with a trowel':'a trowel rusted into the soil'};
+const STORY={
+ 'c:hostess':{w:"the lady who used to pour the tea",x:["a moss-covered settee with its cushion still dented","a plain cream teacup with a sage-green rim, full of pond water","a teapot furred with mildew"],l1:"a young woman in a cream lace dress seated on a moss-green settee, holding a plain cream teacup with a sage-green rim, smiling at the viewer like a hostess welcoming a guest"},
+ 'c:host':{w:"a gentleman who loved to entertain",x:["a chair pulled out from a lace-covered table","a plain cream teacup with a sage-green rim, still full","a cream cravat folded beside the saucer"],l1:"a handsome gentleman in a cream Victorian frock coat and cravat, holding out a plain cream teacup to the viewer with a warm, slightly flirtatious smile"},
+ 'c:statue':{w:"a sculptor",x:["a chisel and mallet gone to rust","a half-finished marble hand","a canvas apron draped over a stone bench"],l1:"a serene marble statue of a seated figure on a stone bench, softly streaked with lichen, beautiful and perfectly ordinary"},
+ 'c:fae':{w:"someone who followed a stranger into the woods",x:["a ring of pale mushrooms in the grass","a single cream glove dropped inside it","a brass lantern gone cold"],l1:"a tall, graceful young man in a pale Victorian frock coat at the edge of the trees, glancing back at the viewer with a mischievous, inviting smile",in:{w:"someone who followed a stranger out of this room and never came back",x:["a ring of pale mushrooms grown up through the floorboards","a single cream glove dropped inside it","a candle burned down to a puddle"],l1:"a tall, graceful young man in a pale Victorian frock coat at the far end of the room, half turned toward the open door, glancing back at the viewer with a mischievous, inviting smile"}},
+ 'c:door':{w:"the young woman of the house",x:["a cream ribbon caught on a door latch","a pair of cream slippers at the threshold","a candle burned down to a puddle"],l1:"a young woman in a cream dress at the far end of the scene, glancing back at the viewer with a warm smile"},
+ 'c:bride':{w:"a bride",x:["a veil of dried flowering stems","a bouquet of dried cream flowers","a single cream satin slipper"],l1:"a bride in a cream lace gown with a veil of flowering stems pushed back from her face, laughing at the viewer"},
+ 'c:party':{w:"a gathering that never finished",x:["plain cream teacups with sage-green rims, some still full","a dropped lace fan","chairs pushed back as if everyone stood up at once"],l1:"a small gathering of friends in cream and taupe Victorian dress mid-conversation, one of them glancing over at the viewer with a smile"},
+ 'c:hunt':{w:"a hunting party",x:["a riding crop dropped in the grass","a veiled riding hat caught on a bramble","a brass hunting horn gone green with verdigris"],l1:"a hunting party of riders in veiled hats on pale horses with a pack of pale hounds, setting out at an easy walk, one rider glancing back at the viewer with a smile"},
+ 'c:stag':{w:"a huntsman who went looking for the white stag",x:["a tweed cap on the ground","a brass compass gone green with verdigris","hoofprints that stop in the middle of the grass"],l1:"a white stag grazing peacefully, its antlers hung with lichen and pale moths"},
+ 'c:scare':{w:"a young woman who used to walk here",x:["a lace parasol stuck upright in the ground","a straw hat with a sage ribbon","loose straw scattered where someone stood"],l1:"a young woman in a cream lace dress and straw hat holding a lace parasol, grey-brown rooks pecking in the grass around her, smiling at the viewer"},
+ 'c:walk':{w:"a woman who walked into the fog",x:["a cream fringed lace shawl draped over a mossy stone wall","a folded lace parasol","a straw hat with a sage ribbon"],l1:"a woman in a cream dress strolling along a narrow path into the soft fog, glancing back at the viewer over one shoulder with an inviting smile"},
+ 'c:mirror':{w:"a young woman who dressed here every morning",x:["a tall standing mirror in a tarnished gilt frame","a hairbrush with long hair still caught in it","a cream lace glove at the mirror's foot"],l1:"a young woman in a cream dress fixing her hair in a tall gilt standing mirror, catching the viewer's eye in the reflection with a small smile"},
+ 'o:botanist':{l1:"a botanist in shirtsleeves and leather gardening gloves labeling pots of seedlings, looking up at the viewer with a distracted smile",l3:"a botanist in a long apron standing perfectly still among the pots, ivy grown up his legs and through the fingers of his leather gloves, a fern unfurling from his breast pocket, his face turned toward the viewer with a flat, unblinking stare"},
+ 'o:violin':{l1:"a violinist mid-song, eyes on the viewer over the strings with a slow smirk",l3:"a violinist frozen in playing position with the bow resting on snapped, curling strings, his head turned toward the viewer a little too far, eyes flat and unblinking, dust lying undisturbed on his shoulders"},
+ 'o:letter':{l1:"a young woman writing a letter, looking up from the page with a soft, melancholy smile",l3:"a young woman in a cream dress standing perfectly still beside the desk, holding the unfinished letter out toward the viewer, the ink on the page still wet and glossy while everything around her is furred with dust, her eyes flat and unblinking"},
+ 'o:seam':{l1:"a seamstress pinning muslin on a dress form, pins between her lips, glancing at the viewer with amused eyes",l3:"a seamstress standing perfectly still beside a dress form, pins held between her lips, a measuring tape around her neck, her head and the dress form both turned toward the viewer at exactly the same angle, her eyes flat and unblinking"},
+ 'o:moth':{l1:"a naturalist with a butterfly net and a field notebook, grinning at the viewer over a pale moth he has just caught",l3:"a naturalist with a butterfly net standing perfectly still, pale moths resting undisturbed all over his coat, his hands and his cheeks, his eyes flat and unblinking above them"},
+ 'o:bee':{l1:"a beekeeper in a veiled hat lifting a straw skep, smiling at the viewer through the veil",l3:"a beekeeper in a veiled hat standing perfectly still among the straw skeps, the veil empty where a face should be, bees walking calmly across the empty space behind the netting"},
+ 'o:baker':{l1:"a baker kneading dough with flour on her cheek, laughing at the viewer",l3:"a baker in a floury apron standing perfectly still at the table, her hands sunk wrist-deep in dough that has cracked and dried around them, smiling at the viewer with a smile that doesn't reach her flat, unblinking eyes"},
+ 'o:painter':{l1:"a painter at an easel, brush in hand, glancing over his shoulder at the viewer with a bored half-smile",l3:"a painter standing perfectly still beside the easel, facing the viewer instead of the canvas with a flat, unblinking stare; the half-finished painting on the easel shows this exact scene, with a small figure of the viewer already painted into it"},
+ 'o:poet':{l1:"a poet reclining with handwritten pages in his lap, gazing out of frame, melancholy",l3:"a poet in a dark coat standing perfectly still, handwritten pages drifted around his feet like fallen leaves, every page filled with the same single line written over and over, his eyes flat and unblinking on the viewer"},
+ 'o:vanity':{l1:"a young woman pinning up her hair for an evening out, pearls in hand, catching the viewer's eye with a smirk",l3:"a young woman in an evening dress standing perfectly still, pearls unclasped in her hand, half her hair pinned up and the rest hanging loose and impossibly long, trailing across the floor behind her, her eyes flat and unblinking"},
+ 'o:water':{l1:"a young woman who has just fallen into a lily pond, standing knee-deep and wringing pond water from her soaked lace hem, a sprig of duckweed in her hair and her straw hat floating behind her, giving the viewer a sheepish, mildly embarrassed smile",l3:"a young woman in a cream dress standing perfectly still and barefoot at the edge of the water, her dress and hair soaked and dripping though the water behind her is glassy and still, a sprig of duckweed in her hair, her eyes flat and unblinking"},
+ 'o:chem':{l1:"the lady of the house in a cream lace dressing gown, a copper locket at her throat, glancing at the viewer with a sheepish smile",l3:"the lady of the house in a waterlogged lace chemise standing perfectly still, a copper locket green with verdigris at her throat, a faint tide line stained across her chemise at the same height as the one on the walls, her eyes flat and unblinking"},
+ 'o:reader':{l1:"a young woman curled up reading with a guilty little smile at being caught, a stack of novels hidden beside her",l3:"a young woman in a cream dress sitting perfectly still with a book still held up to read, its pages swollen and sprouting moss, her face turned toward the viewer over the top of it with flat, unblinking eyes, moss grown up over her shoes and the hem of her dress as if she hasn't moved in years"},
+ 'o:pianist':{l1:"a dark-haired gentleman at a piano, looking up from the keys at the viewer with a slow smirk, mid-song",l3:"a dark-haired gentleman seated perfectly still at a piano, fingers a knuckle too long resting on the yellowed keys, his head turned toward the viewer with a flat, unblinking stare, dust lying undisturbed on his shoulders"},
+ 'o:travel':{l1:"a young woman in a sage traveling cloak sitting on her trunk with a ticket in her gloved hand, glancing up at the viewer with a bored half-smile",l3:"a traveler in a sage traveling cloak sitting perfectly still on a leather trunk, holding a ticket out toward the viewer, cobwebs strung between her gloved hand and the trunk handle, her eyes flat and unblinking"},
+ 'o:astro':{l1:"an astronomer in shirtsleeves adjusting a brass telescope, looking over his shoulder at the viewer with a distracted smile",l3:"an astronomer standing perfectly still at a brass telescope that has been turned away from the sky and aimed at the viewer, his eye still pressed to the eyepiece, dust lying undisturbed on his shoulders"},
+ 'o:hat':{l1:"a milliner trimming a straw hat on a hat block, a ribbon held between her teeth, grinning at the viewer",l3:"a milliner standing perfectly still behind the cutting table, every hat on every stand around her turned to face the viewer, her eyes flat and unblinking"},
+ 'o:photo':{l1:"a photographer ducking out from under the focusing cloth of a bellows camera to grin at the viewer",l3:"a photographer standing perfectly still beneath the focusing cloth of a bellows camera with the lens pointed at the viewer, and on the table beside him a glass plate negative already showing the viewer's portrait"},
+ 'o:lace':{l1:"a young woman working bobbin lace at a lace pillow by the window, bobbins in both hands, glancing up at the viewer with a small, amused smile",l3:"a lace maker sitting perfectly still at her lace pillow with the bobbins still in her hands, the strip of cream lace grown so long it pools across the floor and trails out of sight, her eyes flat and unblinking on the viewer"},
+ 'o:birder':{l1:"a young man in a tweed coat lowering a pair of brass field glasses to grin at the viewer, a field notebook tucked under one arm",l3:"a bird watcher standing perfectly still with brass field glasses raised, aimed not at the trees but at the viewer, grey-brown rooks in slate and mauve-grey tones perched undisturbed along his arms and shoulders"},
+ 'o:watch':{l1:"a watchmaker in shirtsleeves and a waistcoat bent over an open pocket watch, a jeweler's loupe pushed up on his forehead, looking up at the viewer with a bored half-smile",l3:"a watchmaker sitting perfectly still at his bench with a jeweler's loupe in one eye, the loupe turned toward the viewer, every clock on the wall behind him stopped at the same minute, dust lying undisturbed on his shoulders"}};
+const OCC=[
+ {id:'botanist',pl:['glass','garden','museum','shop'],n:'A botanist',w:'a botanist',x:['curled leather gardening gloves','pots of dead stems with handwritten Latin labels in faded brown ink','a hand lens on a frayed cord']},
+ {id:'violin',pl:['music','parlor','house','hotel','amphi','park'],n:'A violinist',w:'a violinist',x:['a violin with snapped, curling strings','a bow resting on foxed sheet music','a cake of rosin worn to a groove']},
+ {id:'letter',pl:['parlor','library','bedroom','house','hotel','station','spa'],n:'A letter-writer',w:'someone waiting to hear from someone',x:['an unfinished letter in brown script','a fountain pen laid across the page','a candle burned down to a puddle']},
+ {id:'seam',pl:['attic','bedroom','millinery'],n:'A seamstress',w:'a seamstress',x:['a pinned muslin bodice on a dress form','a measuring tape over a chair back','open scissors beside wooden spools']},
+ {id:'moth',pl:['woods','meadow','garden','library','museum'],n:'A moth collector',w:'a naturalist who collected moths',x:['a glass-topped case of pale pinned moths','a butterfly net propped up nearby','a field notebook of pencil sketches']},
+ {id:'bee',pl:['garden','meadow'],n:'A beekeeper',w:'a beekeeper',x:['a straw skep','a veiled hat on a peg','a jar of crystallized honey']},
+ {id:'baker',pl:['kitchen'],n:'A baker',w:'a baker',x:['a wooden spoon standing in cracked dough','an apron hung on a hook','a floury rolling pin']},
+ {id:'painter',pl:['attic','garden','meadow','water','village','ruin','park','amphi'],n:'A painter',w:'a painter',x:['an easel with a half-finished landscape in muted greens','brushes gone stiff in a jar','a paint-crusted palette']},
+ {id:'poet',pl:['library','parlor','meadow','ruin','woods','house','village','amphi','park','hotel'],n:'A poet',w:'a poet',x:['handwritten pages tied with string','a quill and a dry inkwell','spectacles folded on an open book']},
+ {id:'vanity',pl:['bedroom','hotel','spa'],n:'A lady getting ready',w:'a young woman getting ready for an evening out',x:['a hairbrush with long hair still caught in it','an unclasped pearl necklace','a cut-glass perfume bottle with amber residue']},
+ {id:'water',pl:['water','spa'],n:'Someone who loved the water',w:'someone who loved the water',x:['cream lace-up boots paired neatly side by side','a folded lace parasol','a straw hat with a sage ribbon']},
+ {id:'chem',pl:['bedroom'],n:'The lady of the house',w:'the lady of the house',x:['a waterlogged lace chemise hanging from the wardrobe','a copper locket gone green with verdigris','a dried cream rose']},
+ {id:'reader',pl:['library','parlor','garden','meadow','woods','house','village','hotel','park','amphi','station','spa'],n:'A reader',w:'a young woman who read here every afternoon',x:['a stack of swollen novels','a faded ribbon bookmark','a straw hat with a sage ribbon']},
+ {id:'pianist',pl:['music','parlor','hotel'],n:'A pianist',w:'a pianist',x:['an upright piano with yellowed keys and the lid left open','foxed sheet music with one page marked in pencil','a glass with a dried amber ring']},
+ {id:'lace',pl:['parlor','bedroom','attic','house','millinery'],n:'A lace maker',w:'a lace maker',x:['a lace pillow stuck with brass pins, a half-finished strip of cream lace still pinned to it','dozens of wooden bobbins hanging in a tangle','a spool of cream linen thread']},
+ {id:'birder',pl:['woods','meadow','water','garden','ruin','village','museum','park','amphi'],n:'A bird watcher',w:'a bird watcher',x:['a pair of brass field glasses gone green with verdigris','a field notebook of pencil sketches of rooks and herons','a canvas satchel with a few grey feathers tucked into the strap']},
+ {id:'watch',pl:['house','library','attic','parlor','station','shop','observatory'],n:'A watchmaker',w:'a watchmaker',x:['a jeweler’s loupe on a leather tray','a pocket watch opened to its tarnished brass gears, tweezers laid beside it','a row of small clocks on the shelf, every one stopped at the same minute']},
+ {id:'travel',pl:['station','hotel'],n:'A traveler',w:'a traveler',x:['a leather trunk with faded shipping labels','a train ticket tucked into a cream glove','a folded map of the coast']},
+ {id:'astro',pl:['observatory','library','meadow'],n:'An astronomer',w:'an astronomer',x:['a star chart half-finished in pencil','a brass telescope eyepiece','a notebook of dated observations that stops mid-page']},
+ {id:'hat',pl:['millinery','attic','shop'],n:'A milliner',w:'a milliner',x:['a straw hat half-trimmed on a hat block','a pincushion bristling with hat pins','a box of silk flowers in cream and ivory']},
+ {id:'photo',pl:['photo','attic','garden','park'],n:'A photographer',w:'a photographer',x:['a bellows camera with its lens cap off','a box of glass plate negatives','a slate-grey focusing cloth']}];
+OCC.push(
+ {id:'architect',pl:['house','library','attic','gallery','ruin','garden'],n:'An architect',w:'an architect',x:['a drafting table with plans of this very house','brass compasses and a steel rule','pencil stubs in a tin']},
+ {id:'aristo',pl:['house','gallery','parlor','library','hotel','garden','station'],n:'An aristocrat',w:'the master of the house',x:['a signet ring on a silver tray','riding gloves folded on a hall table','calling cards engraved with a faded crest']},
+ {id:'collector',pl:['museum','library','house','gallery','attic'],n:'A collector',w:'a collector of curiosities',x:['a cabinet of labeled shells and birds’ eggs','a magnifying glass on a cord','a ledger of acquisitions in brown ink']},
+ {id:'embroid',pl:['parlor','bedroom','workroom','tearoom','attic','nursery'],n:'An embroiderer',w:'an embroiderer',x:['an embroidery hoop of half-finished sage-green leaves','skeins of cream and olive silk','a silver thimble']},
+ {id:'gardener',pl:['garden','glass','meadow'],n:'A gardener',w:'a gardener',x:['a trowel left standing in the soil','a wheelbarrow of dried weeds','a straw hat hung on a fork handle']},
+ {id:'governess',pl:['nursery','library','parlor','house','attic','garden'],n:'A governess or tutor',w:'a governess',x:['a child’s slate with an unfinished sum','a primer left open on a little desk','a pair of wire spectacles']},
+ {id:'maid',pl:['bedroom','bath','hotel','house','workroom'],n:'A lady’s maid',w:'a lady’s maid',x:['a starched cream cap on a hook','a hairbrush and hairpins laid out in a neat row','a pressed apron folded on a chair']},
+ {id:'mini',pl:['library','house','attic','workroom','gallery'],n:'A miniaturist',w:'a painter of portrait miniatures',x:['tiny oval ivory blanks in a row','brushes no thicker than an eyelash','a magnifying lens on a brass stand']},
+ {id:'doctor',pl:['bedroom','house','shop','library','spa','hotel'],n:'A physician',w:'a country physician',x:['a doctor’s bag left open','a brass stethoscope','brown glass bottles with handwritten labels']},
+ {id:'scholar',pl:['library','museum','observatory','house','ruin','chapel'],n:'A scholar',w:'a scholar',x:['a stack of annotated books bristling with paper slips','a magnifying glass on a cord','a candle stub in a brass holder']},
+ {id:'sculptor',pl:['garden','attic','gallery','workroom','ruin'],n:'A sculptor',w:'a sculptor',x:['a chisel and mallet','a half-finished marble hand','a canvas apron draped over a stone block']});
+{const PLX={violin:['chapel','gallery','tearoom'],letter:['tearoom'],seam:['workroom','nursery'],moth:['yard'],baker:['tearoom'],painter:['gallery','yard'],poet:['yard','chapel','gallery','tearoom'],vanity:['bath'],chem:['bath'],reader:['tearoom','chapel','nursery','gallery','yard'],pianist:['chapel','tearoom'],lace:['workroom','nursery'],birder:['yard'],watch:['gallery'],travel:['tearoom'],photo:['gallery','yard'],hat:['workroom']};for(const o of OCC)if(PLX[o.id])o.pl.push(...PLX[o.id])}
+Object.assign(STORY,{
+ 'o:architect':{l1:"an architect in shirtsleeves at a drafting table, a pencil behind his ear, glancing up at the viewer with a bored half-smile",l3:"an architect standing perfectly still at his drafting table, the plans on it showing this very room with a small figure drawn exactly where the viewer stands, his eyes flat and unblinking"},
+ 'o:aristo':{l1:"an aristocrat in a tailored dove-grey frock coat with one hand in his waistcoat pocket, regarding the viewer with a lazy, amused smile",l3:"an aristocrat in a dove-grey frock coat standing perfectly still, a calling card held out toward the viewer, its corners furred with mildew, his eyes flat and unblinking"},
+ 'o:collector':{l1:"a collector holding a shell up to the light with a magnifying glass, glancing at the viewer with a delighted smile",l3:"a collector standing perfectly still beside an empty glass display case with its door held open toward the viewer, a blank brown-ink label waiting inside it, his eyes flat and unblinking"},
+ 'o:embroid':{l1:"a young woman at an embroidery hoop by the window, needle raised, glancing up at the viewer with an amused smile",l3:"a young woman sitting perfectly still at her embroidery hoop, the stitched sage-green leaves grown off the linen and up her arms like real ivy, her eyes flat and unblinking on the viewer"},
+ 'o:gardener':{l1:"a gardener in shirtsleeves and a canvas apron kneeling among the beds, pushing back his straw hat to grin at the viewer",l3:"a gardener kneeling perfectly still among the beds, roots grown up over his hands and boots as if he hasn’t moved in years, his face turned toward the viewer with flat, unblinking eyes"},
+ 'o:governess':{l1:"a governess in a high-collared taupe dress holding a primer, raising one eyebrow at the viewer as if they’re late for lessons",l3:"a governess standing perfectly still with a pointer raised, a row of small empty chairs in front of her all turned toward the viewer, her eyes flat and unblinking"},
+ 'o:maid':{l1:"a lady’s maid in a cream cap and apron laying out a gown, glancing at the viewer with a shy smile",l3:"a lady’s maid standing perfectly still, holding a hairbrush out toward the viewer as if waiting to brush their hair, dust lying undisturbed on her cap, her eyes flat and unblinking"},
+ 'o:mini':{l1:"a miniaturist painting a tiny oval portrait under a magnifying lens, looking up at the viewer with a distracted smile",l3:"a miniaturist sitting perfectly still at a worktable covered in tiny oval portraits, every one of them the viewer’s face, each a little older than the last"},
+ 'o:doctor':{l1:"a young physician in a slate-grey frock coat checking his pocket watch, glancing at the viewer with a reassuring smile",l3:"a physician standing perfectly still at the foot of an empty, neatly made bed, holding a brass stethoscope out toward the viewer, his eyes flat and unblinking"},
+ 'o:scholar':{l1:"a scholar in wire spectacles looking over the top of a heavy book at the viewer, thoroughly unimpressed",l3:"a scholar standing perfectly still with an open book held out toward the viewer, its pages gone soft and green with moss, his finger still marking his place, his eyes flat and unblinking"},
+ 'o:sculptor':{l1:"a sculptor in a dusty shirt with his sleeves rolled up, chisel in hand beside a half-carved bust, grinning at the viewer",l3:"a sculptor standing perfectly still beside a freshly carved marble bust that has the viewer’s face, marble dust lying undisturbed on his shoulders"},
+ 'c:sitter':{w:"the woman in the portrait",x:["an empty oval gilt frame on the wall, its canvas gone","a cream lace sleeve-end caught on the frame’s corner","a fallen picture hook on the floor"],l1:"an oval gilt-framed portrait on the wall of a woman in a cream lace dress, painted with a soft, melancholy smile"},
+ 'c:beekeeper':{w:"a beekeeper",x:["a straw skep","a veiled hat on a peg","a jar of crystallized honey"],l1:"a beekeeper in a veiled hat lifting a straw skep, smiling at the viewer through the veil"},
+ 'c:masked':{w:"a masquerade that never ended",x:["a pale masquerade mask left on a chair","a dance card with every line filled in faded pencil","a cream evening glove"],l1:"a young woman in a cream evening gown lowering a pale masquerade mask to smile at the viewer"},
+ 'c:child':{w:"a child who used to play here",x:["a child’s slate with a half-finished sum","a wooden hoop leaning against the wall","a cloth doll in a faded cream dress"],l1:"a small child in a cream pinafore playing with a wooden hoop, giggling at the viewer"},
+ 'c:hare':{w:"someone who followed a white hare",x:["a dropped wicker basket","a cream shawl caught on a bramble","hare tracks circling a patch of flattened grass"],l1:"a white hare sitting up in the long grass, ears raised, perfectly ordinary"},
+ 'c:angel':{w:"someone who tended a family grave",x:["a dried posy of cream flowers on a stone ledge","a pair of gardening gloves","a watering can furred with moss"],l1:"a serene stone angel on a mossy plinth, head bowed, softly streaked with lichen"},
+ 'c:bust':{w:"a sculptor’s patron",x:["a marble bust under a linen dust sheet","a brass nameplate gone green","an empty plinth beside it"],l1:"a beautiful marble bust of a young man on a plinth, softly lit and serene"},
+ 'c:nymph':{w:"someone who used to sit by the fountain",x:["a book left open on the fountain’s rim","a straw hat floating in the basin","a single cream slipper on the stone step"],l1:"a marble nymph in a fountain basin pouring water from her cupped hands, lovely and serene"},
+ 'c:mourner':{w:"a widow who visited every day",x:["a posy of dried cream flowers","a dove-grey mourning veil caught on the railings","a folding stool beside the path"],l1:"a young widow in dove-grey half-mourning holding a posy of cream flowers, glancing at the viewer with a soft, melancholy smile"},
+ 'c:court':{w:"someone who was invited to the fae court",x:["an invitation card edged in pressed fern","a single cream glove on a stone bench","a ring of pale mushrooms around the benches"],l1:"a midsummer gathering of graceful young people in pale Victorian dress on stone benches beneath the trees, one of them beckoning the viewer to join"}});
+const OX={
+ botanist:['a pressing frame strapped tight around dried specimens','seed packets labeled in faded brown ink','a tin collecting case left open on the bench'],
+ violin:['an open violin case lined in faded sage','a music stand still holding the same page','a bow left on the chair, its loose hairs curling'],
+ letter:['a bundle of old letters tied with string','a blotter covered in backwards handwriting','a stick of sealing wax burned short'],
+ seam:['a pincushion bristling with pins','a paper pattern pinned to a length of cream cloth','a thimble left on the windowsill'],
+ moth:['a killing jar with a cork stopper','pinning boards with paper strips holding wings flat','a magnifying glass on a brass stand'],
+ bee:['a bee smoker gone cold','a wooden frame of empty comb','canvas gloves gone stiff in the shape of hands'],
+ baker:['a basket of shriveled loaves','a recipe card on the wall with a floury thumbprint','a bread tin left on the cooling rack'],
+ painter:['a paint smock hung on the easel','a jar of turpentine with a skin on top','a pencil sketch of the view pinned to the wall'],
+ poet:['a candle stub beside a page of crossed-out lines','a book of someone else’s poems, heavily underlined','a crumpled page tossed toward the fireplace'],
+ vanity:['a powder puff in an open compact','evening gloves draped over the mirror','a hair ribbon caught on the chair back'],
+ water:['a towel left folded on a bench','stockings rolled up and tucked inside a shoe','a wicker basket with a book and an apple core'],
+ chem:['a wedding photograph in a small oval frame','a nightgown laid out on the bed','a dressing gown hung on the door'],
+ reader:['a book face down on the arm of a chair','reading spectacles folded on a cushion','a library ticket long overdue'],
+ pianist:['a metronome stopped mid-swing','a candle stub in one of the piano’s brackets','a page of handwritten music with the last bar unfinished'],
+ lace:['a lace pattern pricked into card with pinholes','a basket of finished lace collars','a magnifying lens on a cord'],
+ birder:['a tin of birdseed with the lid off','a feather pressed in a notebook','a nesting box half built on the bench'],
+ watch:['a tray of tiny screws and springs','a mantel clock with its back open','a pocket watch engraved with initials'],
+ travel:['a hatbox with a faded hotel label','a carpet bag left open','a railway timetable with one train circled'],
+ astro:['an armillary sphere on the desk','a logbook open to the last clear night','an oil lamp with a red glass shade'],
+ hat:['a hat pin stuck upright in the counter','a roll of ribbon unspooled across the table','an order book with one name written in it'],
+ photo:['a portrait print curling at the corners','a posing chair with its brass head brace','developing trays stacked by the sink'],
+ architect:['a card model of a house with one wing unfinished','a roll of tracing paper','a set of wooden drafting triangles'],
+ aristo:['a decanter with a dried amber ring','a riding crop on the hall table','a gold-edged invitation never answered'],
+ collector:['an empty display case with a label but no specimen','a crate half unpacked, straw spilling out','an ammonite fossil used as a paperweight'],
+ embroid:['a sampler with an unfinished alphabet','a pair of stork-shaped embroidery scissors','a pattern book open to a fern design'],
+ gardener:['a pair of shears left open','seed trays of withered seedlings','a garden apron hung on a nail'],
+ governess:['a small globe on the schoolroom desk','a hand bell for calling the children','a book of French verbs'],
+ maid:['a feather duster leaning on the wall','a tray with a single teacup','a bunch of keys on an iron ring'],
+ mini:['a finished miniature of a stranger','a tray of tiny paint cakes','a lined case with one empty slot'],
+ doctor:['a prescription pad with the last page torn off','a pocket watch for taking a pulse','a glass vial of smelling salts'],
+ scholar:['a page of notes in Latin','a reading lamp left on','a letter from a university, unopened'],
+ sculptor:['a clay maquette under a damp cloth','a plaster cast of a hand','a measuring caliper on a stool']};
+for(const o of OCC)if(OX[o.id])o.x.push(...OX[o.id]);
+const SX={
+ 'c:hostess':['a lace-covered tea table set for two','a sugar bowl with silver tongs','a folded napkin at the empty place'],
+ 'c:host':['a pocket watch laid beside the saucer','a calling card with the name worn away','a top hat on the chair beside his'],
+ 'c:statue':['a sketchbook of studies of the statue','a sculptor’s turntable','a broken stone finger in the grass'],
+ 'c:fae':['a silver bell on a ribbon','a crown of woven fern and grass','small bare footprints that stop at the trees'],
+ 'c:door':['a candlestick on the threshold','a hair ribbon on the stairs','the key still in the front door lock'],
+ 'c:bride':['a wedding cake under a glass dome','a ring box, open and empty','a handwritten list of guests'],
+ 'c:party':['a gramophone with the needle on the last groove','a half-eaten cake on a stand','a dropped hair ribbon by the door'],
+ 'c:hunt':['a hip flask on a stone wall','a stirrup snapped from its leather','a hound’s collar with a brass name tag'],
+ 'c:stag':['a broken arrow in the grass','an empty game bag','a hunting map with one spot circled'],
+ 'c:scare':['a pair of lace gloves on a fence post','a book left on the stile','a basket of pressed wildflowers'],
+ 'c:walk':['a walking stick by the gate','a pair of field glasses on the wall','a hair ribbon caught on a bramble'],
+ 'c:mirror':['a powder compact left open','a hair ribbon on the floor','a jewelry box left open'],
+ 'c:sitter':['the painter’s easel with a blank canvas','a cream lace collar dropped on the floor','the frame’s brass name plate fallen to the floor'],
+ 'c:beekeeper':['a bee smoker gone cold','canvas gloves gone stiff in the shape of hands','a wooden frame of empty comb'],
+ 'c:masked':['a dropped feather from a headdress','a champagne coupe on its side','a mask ribbon caught on a door handle'],
+ 'c:child':['a spinning top on its side','a skipping rope coiled on the floor','a picture book open to a page of birds'],
+ 'c:hare':['a snapped snare wire','a lantern on its side','a ribbon tied around a branch'],
+ 'c:angel':['a trowel beside the plinth','an empty flower jar','a folded prayer card'],
+ 'c:bust':['a sculptor’s mallet on the plinth','a portrait sketch of the same face','a linen sheet slid to the floor'],
+ 'c:nymph':['a paper boat stranded on the fountain rim','a parasol propped against the basin','a coin purse spilled open on the step'],
+ 'c:mourner':['a mourning card edged in dove grey','a small wreath of dried everlastings','a prayer book with a ribbon marker'],
+ 'c:court':['a silver goblet tipped over on a bench','a crown of woven fern','a small harp missing its strings']};
+for(const k in SX)if(STORY[k]&&STORY[k].x)STORY[k].x=[...STORY[k].x,...SX[k]];
+if(STORY['c:fae'].in)STORY['c:fae'].in.x=[...STORY['c:fae'].in.x,'a crown of woven fern left on the table','a silver bell on a ribbon','a window standing open with its latch broken'];
+const castFits=(x,F)=>!(x.o&&F.has('i')&&!F.has('o'))&&!(x.ind&&F.has('o')&&!F.has('i'))&&!(x.w&&!F.has('w'));
+const preOf=c=>c.pre!=null?c.pre:c.mir?'':c.near?'In full view, close to the camera':'Small in the frame, far away';
+const castT=c=>c.id==='fae'&&S.fae!=='any'?c.t[S.fae==='f'?1:2]:Array.isArray(c.t)?pick(c.t):c.t;
+const SEA=[
+ {id:'spring',n:'Spring',o:'early spring, pale cream blossom on the branches and fresh green leaves',i:'early spring light, a jug of pale cream blossom on the sill'},
+ {id:'summer',n:'Late summer',o:'late summer, grasses gone to seed and the light soft and golden',i:'late-summer light, a window propped open to the warm air'},
+ {id:'autumn',n:'Autumn',o:'autumn, copper and tan leaves drifting down',i:'autumn light, a bowl of windfall apples in muted gold and green'},
+ {id:'winter',n:'Winter',o:'winter, a light dusting of old snow under a pale sky, bare grey branches',i:'winter, frost feathering the edges of the window panes'},
+ {id:'xmas',n:'Victorian Christmas',o:'Victorian Christmas, a wreath of evergreen and dark wine-red holly berries tied with a deep burgundy ribbon hung nearby, and a light dusting of snow',i:'Victorian Christmas, evergreen boughs along the mantel tied with deep burgundy ribbons, pale beeswax candles, a bowl of dried clove-studded oranges, their peel gone a dull amber-brown, and a small fir hung with cream paper ornaments and clusters of dark wine-red berries',o2:'a Christmas wreath gone brown and brittle, its faded, dusty burgundy ribbon frayed, left hanging for years',i2:'Christmas decorations still up years later: brittle brown evergreen boughs with faded, dusty burgundy ribbons, candles melted down to short stubs in their holders, a bowl of shrunken, darkened clove-studded oranges and a fir dropped to bare twigs'}];
+const NAT=[
+ {id:'rabbit',n:'Rabbit',a:1,o:'a grey-brown rabbit sitting up in the grass',i:'a grey-brown rabbit sitting in the middle of the floor'},
+ {id:'fox',n:'Fox',a:1,o:'a sandy grey-brown fox at the edge of the scene',i:'a sandy grey-brown fox curled asleep on a faded cushion'},
+ {id:'horse',n:'Horse',a:1,g:1,o:'a dapple-grey horse grazing nearby'},
+ {id:'swans',n:'Swans',a:1,w:1,o:'a pair of white swans gliding on the still water'},
+ {id:'heron',n:'Heron',a:1,w:1,o:'a grey heron standing in the shallows'},
+ {id:'owl',n:'Owl',a:1,o:'a pale barn owl on a low branch',i:'a pale barn owl perched high on a shelf'},
+ {id:'sheep',n:'Sheep',a:1,g:1,o:'a few cream sheep grazing'},
+ {id:'butter',n:'Butterflies',o:'pale cream butterflies drifting through the air',i1:'a pale cream butterfly resting on the windowsill'},
+ {id:'moths',n:'Moths',o:'pale moths resting on the bark and stone',i1:'a pale moth resting near the window'},
+ {id:'rooks',n:'Rooks',a:1,o:'grey-brown rooks in slate and mauve-grey tones perched along a wall',i:'grey-brown rooks in slate and mauve-grey tones perched along the curtain rail'},
+ {id:'ferns',n:'Ferns',o:'ferns crowding every edge',i1:'potted ferns on every sill',i:'ferns growing up through the floorboards'},
+ {id:'foxg',n:'Cream foxgloves',o:'tall pale cream foxgloves',i1:'pale cream foxgloves in a stoneware jug'},
+ {id:'moss',n:'Moss',o:'cushions of soft green moss on stone and roots',i:'moss spreading across the floor and up the furniture legs'}];
+const SEAX={winter:/foxglove|blossom|wildflower|seed ?heads?|windfall|hanging pears|lil(y|ies)|irises|pollen|dew|butterfl|golden at the tips|gone to seed|half full/i,spring:/windfall|seed ?heads?|copper-brown leaves|hanging pears|gone to seed|half full|snow|frost/i,summer:/windfall|copper-brown|blossom|snow|frost/i,autumn:/blossom|foxglove|irises|fresh green|snow|butterfl|wildflower|pollen/i};SEAX.xmas=SEAX.winter;
+const seaOk=(t,s)=>!t||!s||!SEAX[s]||!SEAX[s].test(t);
+const curSea=()=>(S.layer&&S.layer.seaId)||(S.season!=='none'&&S.season!=='random'?S.season:null);
+function natP(n,lv,F,sea){if(sea===undefined)sea=curSea();if(!seaOk(n.o,sea))return'';const ins=F.has('i')&&!F.has('o');let t;if(ins)t=lv===1?n.i1:(n.i||n.i1);else{if(n.w&&!F.has('w'))return'';if(n.g&&!F.has('g')&&F.has('o'))return'';t=n.o}if(!t)return'';return lv===3&&n.a?t+', watching the viewer without moving':t}
+function seaP(s,lv,F){const ins=F.has('i')&&!F.has('o');if(lv>=2&&s.o2)return ins?s.i2:s.o2;return ins?s.i:s.o}
+const KEEP=[
+ {id:'ferns',n:'Pressed ferns',l1:'pressed ferns laid between the pages of an open book',l2:'pressed ferns crumbling between the pages of a swollen book'},
+ {id:'watch',n:'A pocket watch',l1:'a pocket watch on a worn silk cord',l2:'a pocket watch on a frayed silk cord, stopped'},
+ {id:'letter',n:'An unopened letter',l1:'an unopened letter edged in faded olive',l2:'an unopened letter edged in faded olive, its seal never broken, its corners foxed'},
+ {id:'gloves',n:'Cream kid gloves',l1:'a pair of cream kid gloves',l2:'a pair of cream kid gloves gone stiff and curled with age'},
+ {id:'sketch',n:'A sketchbook of birds',l1:'a sketchbook of local birds left open',l2:'a sketchbook of local birds swollen with damp, the last page half drawn'},
+ {id:'buttons',n:'Mother-of-pearl buttons',l1:'a little box of mother-of-pearl buttons',l2:'a little box of mother-of-pearl buttons spilled and scattered'},
+ {id:'parasol',n:'A lace parasol',l1:'a lace parasol with a carved wooden handle',l2:'a lace parasol with a carved wooden handle, its lace yellowed and torn'},
+ {id:'locket',n:'A copper locket',l1:'a copper locket with a warm, soft patina',l2:'a copper locket gone green with verdigris'},
+ {id:'chemise',n:'A folded lace chemise',l1:'a neatly folded lace chemise',l2:'a yellowed lace chemise, folded long ago'},
+ {id:'mirror',n:'A hand mirror',l1:'a silver hand mirror',l2:'a cracked, desilvered hand mirror'},
+ {id:'camera',n:'A leather camera case',l1:'a worn leather camera case',l2:'a leather camera case furred with mildew'},
+ {id:'slate',n:'A child’s slate',l1:'a child’s slate with a chalk drawing of a bird',l2:'a child’s slate with a half-finished sum, the chalk faded'}];
+const keepP=(k,lv)=>lv===2?`Also left behind: ${k.l2}.`:lv===3?`Nearby, ${k.l2}.`:`Nearby, ${k.l1}.`;
+const CLOCK=[['a plant has grown up through the middle of it all','b',['over','water']],['moss creeping over everything they touched','b',['over']],['every brass and copper thing gone green with verdigris','b',['tarn']],['a dried ring where a cup once stood','b'],['a pale moth resting on it all','b'],['dust thick enough to hold a fingerprint','i',['dust']],['fallen leaves drifted over all of it','t',['over','sun','fog']],['a tide line stained across all of it at the same height','b',['water']],['all of it sun-bleached to the same pale khaki','b',['sun']],['a fine bloom of damp on everything they touched','b',['fog','water']]];
+const clockFor=(dt,F)=>{const ok=CLOCK.filter(c=>fits(c[1],F)&&(!dt||!c[2]||c[2].includes(dt))),ty=ok.filter(c=>c[2]);return cap(pick(dt&&ty.length?[...ty,...ty,...ok.filter(c=>!c[2])]:ok)[0])+'.'};
+const DUSTRE=/(marble )?dust lying undisturbed on (his|her|their) (shoulders|cap)/g;
+const AGEX={over:[[DUSTRE,(m,mb,a,b)=>mb?m:`moss grown over ${a} ${b}`]],water:[[DUSTRE,(m,mb,a,b)=>mb?m:`silt settled on ${a} ${b}`]],fog:[[DUSTRE,(m,mb,a,b)=>mb?m:`beads of damp settled on ${a} ${b}`]],dust:[[/moss grown up over (her|their) shoes/g,'dust lying thick on $1 shoes'],[/furred with moss/g,'furred with dust'],[/gone soft and green with moss/g,'gone grey with dust'],[/swollen and sprouting moss/g,'swollen and grey with dust'],[/moss settled on her shoulders/g,'dust settled on her shoulders']]};
+const ageMatch=(t,dt)=>(AGEX[dt]||[]).reduce((s,[re,r])=>s.replace(re,r),t||'');
+function wrong3(dt,F){const ins=F.has('i')&&!F.has('o'),W=[["standing perfectly still with a smile that doesn't reach their flat, unblinking eyes, their proportions a little too long"],[ins?'standing perfectly still while a draft stirs the curtains around them, a pale moth resting undisturbed on one cheek, eyes flat and unblinking':'standing perfectly still while the leaves and grass around them stir, a pale moth resting undisturbed on one cheek, eyes flat and unblinking'],["standing perfectly still, moss grown up over their shoes as if they haven't moved in years, eyes flat and unblinking",'over'],['standing perfectly still, dust lying undisturbed on their shoulders, head turned toward the viewer a little too far','dust'],['standing perfectly still, a faint tide line stained across their clothes at the same height as everything else, eyes flat and unblinking','water'],['standing perfectly still, their clothes sun-bleached to the same pale khaki as everything around them, eyes flat and unblinking','sun'],['standing perfectly still, every button and buckle gone green with verdigris, head turned toward the viewer a little too far','tarn'],['standing perfectly still, beads of damp from the fog settled on their hair and shoulders, eyes flat and unblinking','fog']],ty=W.filter(w=>w[1]&&w[1]===dt),nu=W.filter(w=>!w[1]);return pick(dt?[...ty,...ty,...nu]:W.filter(w=>!w[1]||w[1]==='over'||w[1]==='dust'))[0]}
+
+const CAST=[
+ {id:'hostess',ng:1,near:1,n:'The Hostess',t:'a faceless woman with holes for eyes, seated on a mildewed, moss-covered settee, holding a plain cream teacup with a sage-green rim full of pond water, ferns and mildew around her; the eye holes are the darkest thing in the frame'},
+ {id:'host',ng:1,near:1,n:'The Host',t:["a faceless gentleman with holes for eyes in a cream Victorian frock coat, waistcoat and cravat, holding a plain cream teacup and saucer with sage-green rims out toward the viewer at arm's length, his other hand behind his back; the eye holes are the darkest thing in the frame","a faceless gentleman with holes for eyes in a cream Victorian frock coat, waistcoat and cravat, one hand on the back of a moss-covered chair and the other gesturing for the viewer to sit, a plain cream teacup with a sage-green rim, full of pond water with floating duckweed, waiting on a lace-covered table beside it; the eye holes are the darkest thing in the frame"]},
+ {id:'statue',ng:1,n:'A living statue',t:'a lichen-streaked marble statue with its face worn smooth, sitting with its legs crossed on a stone bench and turned toward the viewer, moss growing only where a hand would rest'},
+ {id:'fae',n:'Victorian fae',t:['a tall, slender figure in a pale Victorian frock coat whose lace is lichen and whose buttons are seeds, symmetrical face, very still pale eyes, fingers a knuckle too long, standing perfectly still','a tall, slender woman in a pale Victorian gown whose lace is lichen and whose buttons are seeds, symmetrical face, very still pale eyes, fingers a knuckle too long, standing perfectly still','a tall, slender man in a pale Victorian frock coat whose lace is lichen and whose buttons are seeds, symmetrical face, very still pale eyes, fingers a knuckle too long, standing perfectly still']},
+ {id:'door',n:'The one in the doorway',t:'a woman in a cream dress standing at the farthest point of the scene, facing the camera, perfectly still'},
+ {id:'bride',ng:1,n:'The bride',t:'a bride whose veil of flowering stems covers her face, moss settled on her shoulders, standing very still'},
+ {id:'party',n:'The whole party',t:'a small gathering of figures in cream and taupe Victorian dress, every one of them turned toward the viewer at once with flat, unblinking expressions'},
+ {id:'hunt',o:1,n:'The Hunting Party',t:'a hunting party of veiled riders on pale horses in a loose receiving line, with a pack of unusually long-bodied pale hounds, every rider and every hound turned to face the viewer'},
+ {id:'stag',ng:1,o:1,n:'The White Stag',t:'a white stag with antlers of oak branches hung with lichen, usnea and pale moths, its eyes set at the front of its face like a predator’s, calm and staring at the viewer'},
+ {id:'scare',o:1,n:'The Scarecrow Lady',t:'a scarecrow lady of straw in a cream lace dress, holding a lace parasol, her straw face just visible under a straw hat, grey-brown rooks in slate and mauve-grey tones perched around her, every one facing the viewer'},
+ {id:'walk',nt:1,o:1,n:'The one walking away',t:['a woman in a cream dress walking away into the fog along a narrow path, her back to the viewer; in the foreground, a cream fringed lace shawl left draped over a mossy stone wall','a woman in a cream dress walking away into the fog along a narrow path, her back to the viewer; in the foreground, her folded lace parasol left lying in the grass','a woman in a cream dress walking away into the fog along a narrow path, her back to the viewer; in the foreground, her straw hat with a sage ribbon left hanging on a gatepost']},
+ {id:'mirror',mir:1,nt:1,n:'The Mirror',t:'a tall standing mirror in a worn, tarnished gilt frame facing the viewer; the scene itself is empty, but in the reflection only, a woman in a cream dress stands just behind where the viewer would be'}];
+CAST.push(
+ {id:'sitter',ind:1,nt:1,pre:'',n:'The Sitter',t:'an oval gilt portrait frame on the wall with a woman in a cream lace dress leaning out of it, one arm resting over the edge of the frame and her lace sleeve spilling down the wallpaper, looking down at the viewer'},
+ {id:'beekeeper',ng:1,o:1,n:'The Beekeeper',t:'a beekeeper in a veiled hat standing among straw skeps, the veil empty where a face should be, bees walking calmly across the empty space behind the netting'},
+ {id:'masked',ng:1,n:'The masked figure',t:'a figure in a pale masquerade mask and a cream evening cloak, standing perfectly still, the mask’s painted smile turned toward the viewer'},
+ {id:'child',n:'The solitary child',t:'a small child in a cream pinafore standing perfectly still with a child’s slate held against her chest, facing the viewer'},
+ {id:'hare',ng:1,o:1,n:'The White Hare',t:'a white hare sitting up perfectly still in the grass, its eyes set at the front of its face like a predator’s, staring at the viewer'},
+ {id:'angel',ng:1,o:1,n:'The stone angel',t:'a lichen-streaked stone angel with moss-furred wings on a plinth, its head turned toward the viewer and one hand reaching out, a pose no carved angel would hold'},
+ {id:'bust',ng:1,nt:1,pre:'In full view',n:'The living bust',t:'a marble bust on a plinth with its face worn smooth except for the eyes, which are carved open and turned toward the viewer, the head angled a little too far on its neck'},
+ {id:'nymph',o:1,w:1,n:'The fountain nymph',t:'a marble nymph standing in a fountain basin, water still running from her cupped hands, her head turned toward the viewer with very still pale eyes, lily pads gathered around her ankles'},
+ {id:'mourner',n:'The mourner',t:'a veiled mourner in faded dove-grey mourning crepe holding a posy of dried cream flowers, standing perfectly still, her veil turned toward the viewer'},
+ {id:'court',o:1,n:'The forest court',t:'a fae court: tall, slender figures in pale Victorian dress trimmed with lichen and seeds, seated in a ring on pale stone benches, every one of them turned toward the viewer with very still pale eyes, one bench left empty for the viewer'});
+const TELL=[['Their proportions are a little too long.','b'],['A flat, unblinking gaze with predator-set eyes.','b',1],['Moss has grown in a ring around where they stand.','b'],['No footprints in the dew on the grass around them.','g'],['Wind-blurred grass in the foreground while they stay perfectly still.','g'],['The leaves around them stir in the wind while they stay perfectly still.','t'],['The dust on the floor around them is undisturbed, with no footprints.','i'],['A draft stirs the curtains while they stay perfectly still.','i']];
+
+const LIM={none:'None',acc:'Shot by accident',thr:'Through a doorway',on:'Something left on',nob:'The photo nobody would take'};
+const LIMT={acc:{b:'Shot by accident from hip height, slightly crooked, the subject a little off-center.'},thr:{i:'Seen through the open doorway of the next room.',o:'Seen through an open garden gate.',b:'Seen from a threshold, through an open doorway or gate.'},on:{i:'A lamp left lit in broad daylight.',o:'A lantern left lit in broad daylight.',b:'A lamp left lit in broad daylight.'},nob:{i:'An unremarkable angle on the space, like a corner or the back of a settee.',o:'An unremarkable angle on the place, like a patch of ground or the back of a bench.',b:'An unremarkable angle nobody would choose to photograph.'}};
+
+const $=id=>document.getElementById(id);
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuf=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]);
+const cap=s=>s?s[0].toUpperCase()+s.slice(1):s;
+const list=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const opt=(v,n,on)=>`<option value="${esc(v)}"${on?' selected':''}>${esc(n)}</option>`;
+
+const KEY='da-prompt-gen-v1',HKEY='da-prompt-gen-hist-v1';
+const DEF={level:1,sub:'',setId:null,indoor:null,weave:true,decay:'random',lim:'none',fig:'surprise',occ:'random',cast:'random',pal:'under',bruise:'keep',fin:'story',ex:{},label:'',ar:'2:3',arIn:true,layer:null,dmig:1,cmood:'surprise',hair:'surprise',hair2:'surprise',decay1:'none',season:'none',nat:'none',keep:'none',fae:'any',mb:'off',mbStyle:'pinned',mbSw:true,mbIcons:false,grid:'men'};
+let S=JSON.parse(JSON.stringify(DEF));
+let H=[];
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s){if(!s.dmig){s.decay1='none';s.decay='random';s.dmig=1;s.layer=null}S=Object.assign(S,s)}}catch(e){}
+try{H=JSON.parse(localStorage.getItem(HKEY)||'[]')||[]}catch(e){H=[]}
+const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const storeH=()=>{try{localStorage.setItem(HKEY,JSON.stringify(H))}catch(e){}};
+
+const IN_RE=/\b(room|parlou?r|library|hall|hallway|kitchen|attic|bedroom|house|study|corridor|staircase|interior|indoors|window seat|conservatory|glasshouse|greenhouse|chapel|cottage interior)\b/i;
+const OUT_RE=/\b(garden|meadow|field|woods?|forest|pond|lake|river|stream|hill|hillside|lane|village|outdoors|orchard|moor|bridge|shore|clearing|grove|ruin|churchyard|graveyard|cemetery|waterfall|lawn|cloister)\b/i;
+function feats(){
+  const f=new Set(['b']),t=S.sub,set=S.setId!=null?SET[S.setId]:null;
+  if(set){f.add(set.i?'i':'o');for(const c of set.k||'')f.add(c);return f}
+  if(IN_RE.test(t))f.add('i');
+  if(OUT_RE.test(t))f.add('o');
+  if(/\b(grass|grassy|meadow|lawn|field|dew|hillside)\b/i.test(t))f.add('g');
+  if(/\b(pond|lake|stream|river|brook|water|lily|lilies|shore|boathouse|dock)\b/i.test(t))f.add('w');
+  if(/\b(trees?|woods?|woodland|forest|oak trees?|beech trees?|grove|orchard|willows?|birch(?:es)?)\b/i.test(t))f.add('t');
+  return f;
+}
+const fits=(tag,f)=>f.has(tag);
+const PLRE={parlor:/\b(parlou?r|drawing room|sitting room|salon)\b/i,library:/\b(library|study|bookshel(f|ves)|books?)\b/i,music:/\b(music room|piano|pianoforte|harp|lyre|violin)\b/i,glass:/\b(glasshouse|greenhouse|conservatory|orangery)\b/i,kitchen:/\b(kitchen|pantry|scullery|bakery)\b/i,attic:/\b(attic|sewing|studio|garret)\b/i,bedroom:/\b(bedroom|bedchamber|boudoir|dressing room|vanity|wardrobe)\b/i,house:/\b(house|hall|hallway|corridor|staircase|enfilade|landing|room)\b/i,water:/\b(pond|lake|stream|river|brook|boathouse|dock|shore|lily|lilies)\b/i,garden:/\b(garden|orchard|courtyard|statues?)\b/i,meadow:/\b(meadow|field|hillside|lawn|picnic|grassy)\b/i,woods:/\b(woods?|forest|woodland|grove|clearing|trees)\b/i,ruin:/\b(ruin|ruins|chapel|abbey|church)\b/i,village:/\b(village|cottages?|lane)\b/i,station:/\b(railway|station|platform|train)\b/i,museum:/\b(museum|gallery|specimens?|taxidermy)\b/i,hotel:/\b(hotel|inn|veranda|lobby)\b/i,amphi:/\b(amphitheat(er|re)|theat(er|re)|stage)\b/i,observatory:/\b(observatory|telescope|planetarium)\b/i,millinery:/\b(millinery|milliner|hat ?shop|hats)\b/i,spa:/\b(spa|bath ?house|baths|pump room|springs?)\b/i,shop:/\b(shop|apothecary|chemist)\b/i,park:/\b(park|bandstand|promenade)\b/i,photo:/\b(photograph(er|y)? studio|darkroom|bellows camera)\b/i,chapel:/\b(chapel|pews?)\b/i,bath:/\b(bath(ing)? ?room|slipper bath|bathtub)\b/i,tearoom:/\b(tea ?room|tea ?shop)\b/i,workroom:/\b(workroom|fitting room|dressmaker|embroidery room)\b/i,gallery:/\b(long gallery|portrait gallery)\b/i,nursery:/\b(nursery|playroom|schoolroom)\b/i,yard:/\b(churchyard|graveyard|cemetery|mausoleum|headstones?|graves?)\b/i};
+const PL_IN=['parlor','library','music','glass','kitchen','attic','bedroom','house','museum','hotel','observatory','millinery','spa','shop','photo','chapel','bath','tearoom','workroom','gallery','nursery'];
+function places(){const set=S.setId!=null?SET[S.setId]:null;if(set&&set.p)return set.p.split(' ');return Object.keys(PLRE).filter(k=>PLRE[k].test(S.sub))}
+function occFits(o,P,F){if(!o||!o.pl)return true;if(P.length)return o.pl.some(p=>P.includes(p));if(F.has('i')&&!F.has('o'))return o.pl.some(p=>PL_IN.includes(p));if(F.has('o')&&!F.has('i'))return o.pl.some(p=>!PL_IN.includes(p));return true}
+function occPool(F){const P=places(),ok=OCC.filter(o=>occFits(o,P,F));return ok.length?ok:OCC}
+function decayPhrase(type,lv,sea){
+  const f=feats(),P=places(),ok=(lv===1?DECAY1[type]:DECAY[type].p).filter(p=>fits(p[1],f)&&seaOk(p[0],sea)&&!(S.pal==='dust'&&/dust motes/.test(p[0]))&&(!p[2]||p[2].some(x=>P.includes(x))));
+  return ok.length?pick(ok)[0]:'';
+}
+function genLayer(){
+  const L={},F=feats();
+  if(S.fin==='bot'){S.layer=L;return}
+  if(S.season!=='none')L.seaId=S.season==='random'?pick(SEA).id:S.season;
+  if(S.setId!=null&&L.seaId){const st=SET[S.setId];if(S.sub.startsWith(st.t)&&!seaOk(S.sub.slice(st.t.length),L.seaId)){const ok=st.d.filter(d=>seaOk(d,L.seaId));S.sub=`${st.t}: ${list(shuf(ok).slice(0,3))}.`;$('sub').value=S.sub}}
+  const dk=S.level===1?S.decay1:S.decay;
+  if(dk!=='none'){
+    const set=S.setId!=null?SET[S.setId]:null;
+    const type=dk==='random'?pick(set?set.dc:DKEYS):dk;
+    L.dtype=type;L.decay=decayPhrase(type,S.level,L.seaId);
+    if(!L.decay&&dk==='random')for(const k of shuf(DKEYS)){L.decay=decayPhrase(k,S.level,L.seaId);if(L.decay){L.dtype=k;break}}
+  }
+  {const st=S.setId!=null?SET[S.setId]:null;if(S.level>=2&&st&&st.a&&S.sub.startsWith(st.t))L.aged=pick(st.a)}
+  if(S.level===1){
+    const P=places(),fx=/^f\d+$/.test(S.fig)?+S.fig.slice(1):null,on=fx!=null||S.fig==='yes'||S.fig==='sit'||(S.fig==='surprise'&&Math.random()<.5);
+    const sits=SIT.filter(s=>fits(s[1],F)&&(!s[2].startsWith('o:')||occFits(OCC.find(o=>'o:'+o.id===s[2]),P,F)));
+    const useSit=fx==null&&sits.length&&(S.fig==='sit'||(S.fig==='surprise'&&Math.random()<.4));
+    if(on&&useSit){const s=pick(sits);L.fig=s[0];L.link=s[2]}
+    else if(on){L.fi=fx!=null?fx:Math.floor(Math.random()*FIGS.length);L.figT=fillFig(L.fi);const mood=L.fi===8?(S.cmood==='surprise'?pick(['playful','tender','romantic','dramatic','bitter']):S.cmood):'playful';if(mood!=='playful'){const ok=COUPLE[mood].filter(x=>fits(x[1],F)),c=pick(ok.length?ok:COUPLE[mood].filter(x=>x[1]==='b'));L.ai=-1;L.mood=mood;L.fig=`${L.figT} ${c[0]}`}else{const ap=FIGACT[L.fi]?FIGACT[L.fi].filter(x=>fits(x[1],F)):actsFor(F,P),a=pick(ap.length?ap:actsFor(F,P));L.ai=ACTS.indexOf(a);L.fig=`${L.figT} ${a[0]}, ${pick(FIGG[L.fi]||GAZE)}`}}
+  }
+  if(S.level===2){
+    const o=S.occ==='random'?pick(occPool(F)):OCC.find(x=>x.id===S.occ);L.key='o:'+o.id;
+    L.occ=`Left behind by ${o.w}: ${ageMatch(list(shuf(o.x).slice(0,3)),L.dtype)}. ${clockFor(L.dtype,F)}`;
+  }
+  if(S.level===3){
+    const pool=CAST.filter(x=>castFits(x,F));
+    const c=S.cast==='random'?pick(pool):CAST.find(x=>x.id===S.cast);L.key='c:'+c.id;
+    const ct=castT(c);L.near=!!c.near;L.mir=!!c.mir;
+    const pre=preOf(c);
+    L.cast=(pre?`${pre}: ${ct}.`:cap(ct)+'.')+(c.nt?'':' '+frosty(pick(TELL.filter(x=>fits(x[1],F)&&!(c.ng&&x[2])))[0],L.seaId));
+  }
+  if(S.nat!=='none'){const ok=NAT.filter(n=>natP(n,S.level,F,L.seaId||null));L.natId=S.nat==='random'?(ok.length?pick(ok).id:null):S.nat}
+  if(S.keep!=='none')L.keepId=S.keep==='random'?pick(KEEP).id:S.keep;
+  S.layer=L;genBoard();
+}
+
+function useSetting(i){
+  const st=SET[i];S.setId=i;S.indoor=!!st.i;
+  S.sub=`${st.t}: ${list(shuf(st.d).slice(0,3))}.`;
+  $('sub').value=S.sub;genLayer();
+}
+function surprise(){
+  if(S.fin==='bot'){
+    const sp=pick(SPEC);S.setId=null;S.indoor=null;S.label=sp.l;
+    S.sub=`A single specimen study of ${sp.t}, centered on the page.`;
+    $('sub').value=S.sub;genLayer();
+  }else useSetting(Math.floor(Math.random()*SET.length));
+}
+
+function shades(p){if(p.id==='bruise'&&S.bruise==='brown')return['slate','dbm'];if(p.id==='bruise'&&S.bruise==='drop')return['slate','mahogany'];return p.s.slice(3)}
+const cols=p=>[...p.s.slice(0,3),...shades(p)];
+const tip=p=>`${p.n}\nTints: ${p.s.slice(0,3).map(c=>CN[c]).join(', ')}\nShades: ${shades(p).map(c=>CN[c]).join(', ')}\n${p.d}`;
+const chips=a=>a.map(c=>`<span class="cc"><i style="background:${C[c]}"></i>${esc(CN[c])} <small>${C[c]}</small></span>`).join('');
+function exOn(fid,x){const k=fid+'.'+x.id;if(k in S.ex)return S.ex[k];if(x.d==='far3'){const L=S.layer||{};return S.level===3&&!L.near&&!L.mir&&!['c:bust','c:sitter'].includes(L.key)}return!!x.d}
+
+function renderControls(){
+  const F=feats(),P=places(),inOnly=F.has('i')&&!F.has('o');
+  const sn=s=>cap(s.t.replace(/^(an?|the) /i,''));
+  $('set').innerHTML=opt('','From your subject',S.setId==null)+[['Indoors',1],['Outdoors',0]].map(([g,v])=>`<optgroup label="${g}">${SET.map((s,i)=>[s,i]).filter(([s])=>!!s.i===!!v).sort((a,b)=>sn(a[0]).localeCompare(sn(b[0]))).map(([s,i])=>opt(i,sn(s),S.setId===i)).join('')}</optgroup>`).join('');
+  $('set').disabled=S.fin==='bot';
+  $('ar').innerHTML=AR.map(a=>opt(a.v,a.n,S.ar===a.v)).join('');
+  $('levels').innerHTML=LEVELS.map(l=>`<button type="button" class="lvb" data-k="level" data-v="${l.v}" aria-pressed="${S.level===l.v}"><small>Level ${l.v}</small><span>${esc(l.s)}</span></button>`).join('');
+  $('lvHint').textContent=LEVELS[S.level-1].h;
+  const w=$('who');
+  if(S.level===1){$('whoLab').textContent='Figure';w.dataset.s='fig';w.innerHTML=[['surprise','Surprise me'],['no','Nobody'],['yes','Anyone, with a natural gaze'],['sit','A little situation'],...FIGN.map((n,i)=>['f'+i,n])].map(([v,n])=>opt(v,n,S.fig===v)).join('')}
+  if(S.level===2){$('whoLab').textContent='Whose things';w.dataset.s='occ';w.innerHTML=opt('random','Surprise me (someone who fits)',S.occ==='random')+OCC.map(o=>opt(o.id,o.n+(occFits(o,P,F)?'':' · doesn’t fit here'),S.occ===o.id)).join('')}
+  if(S.level===3){$('whoLab').textContent='Who’s here';w.dataset.s='cast';w.innerHTML=opt('random','Surprise me',S.cast==='random')+CAST.map(c=>opt(c.id,c.n+(c.o&&inOnly?' · outdoors only':c.ind&&F.has('o')&&!F.has('i')?' · indoors only':c.w&&!F.has('w')?' · needs water':''),S.cast===c.id)).join('')}
+  w.disabled=S.fin==='bot';
+  const dn=S.level===1?DN1:Object.fromEntries(DKEYS.map(k=>[k,DECAY[k].n]));
+  const dv=S.level===1?S.decay1:S.decay;$('decay').dataset.s=S.level===1?'decay1':'decay';
+  $('decay').innerHTML=opt('none','None',dv==='none')+opt('random','Surprise me',dv==='random')+DKEYS.map(k=>opt(k,dn[k],dv===k)).join('');
+  $('lim').innerHTML=Object.entries(LIM).map(([k,n])=>opt(k,n,S.lim===k)).join('');
+  {const showH=S.level===1&&S.fin!=='bot'&&!['no','sit'].includes(S.fig),cp=S.fig==='f8',ho=v=>opt('surprise','Surprise me',v==='surprise')+HAIR.map(x=>opt(x[0],x[1],v===x[0])).join('');
+   $('hairF').style.display=showH?'':'none';$('hair2F').style.display=showH&&cp?'':'none';$('hairLab').textContent=cp?'Her hair':'Hair';
+   $('hair').innerHTML=ho(S.hair);$('hair2').innerHTML=ho(S.hair2)}
+  $('cmoodF').style.display=S.level===1&&S.fig==='f8'&&S.fin!=='bot'?'':'none';
+  $('cmood').innerHTML=CMOODS.map(([v,n])=>opt(v,n,S.cmood===v)).join('');
+  $('faeF').style.display=S.level===3&&S.cast==='fae'?'':'none';
+  $('fae').innerHTML=[['any','Any'],['f','Female'],['m','Male']].map(([v,n])=>opt(v,n,S.fae===v)).join('');
+  $('season').innerHTML=opt('none','None',S.season==='none')+opt('random','Surprise me',S.season==='random')+SEA.map(s=>opt(s.id,s.n,S.season===s.id)).join('');
+  $('nat').innerHTML=opt('none','None',S.nat==='none')+opt('random','Surprise me (fits the scene)',S.nat==='random')+NAT.map(n=>opt(n.id,n.n+(natP(n,S.level,F)?'':' · doesn’t fit here'),S.nat===n.id)).join('');
+  $('keep').innerHTML=opt('none','None',S.keep==='none')+opt('random','Surprise me',S.keep==='random')+KEEP.map(k=>opt(k.id,k.n,S.keep===k.id)).join('');
+  for(const id of ['season','nat','keep'])$(id).disabled=S.fin==='bot';
+  $('decayHint').style.display=S.level===1?'':'none';
+  $('lim').disabled=S.level<2;$('limHint').style.display=S.level<2?'':'none';
+  $('sceneSum').textContent=S.weave?'':'· off';
+  $('pal').innerHTML=PAL.map(p=>`<button type="button" class="pc" data-k="pal" data-v="${p.id}" aria-pressed="${S.pal===p.id}" title="${esc(tip(p))}"><img src="img/r-${p.id}.webp" alt="" loading="lazy"${p.id==='honey'?' style="object-position:50% 30%"':p.id==='dust'?' style="object-position:50% 55%"':''}><span class="sw">${cols(p).map(c=>`<i style="background:${C[c]}"></i>`).join('')}</span>${esc(p.n)}</button>`).join('');
+  const pp=PAL.find(x=>x.id===S.pal);
+  $('palOpt').innerHTML=`<p class="hint" style="margin-top:10px">${esc(pp.n)}: ${esc(pp.d)}</p><div class="cg"><b>Tints</b><div class="cols">${chips(pp.s.slice(0,3))}</div></div><div class="cg"><b>Shades</b><div class="cols">${chips(shades(pp))}</div></div>`+(S.pal==='bruise'?`<div class="fld" style="margin:10px 0 0"><label for="bruise">The mauve</label><select id="bruise" data-s="bruise">${[['keep','Keep mauve bark'],['brown','Swap for dusty brown-mauve'],['drop','Drop it']].map(([v,n])=>opt(v,n,S.bruise===v)).join('')}</select></div>`:'');
+  const rec=REC[S.level],fl=f=>opt(f.id,f.n+(S.level===3&&BEST3.includes(f.id)?' · best for Level 3':rec.includes(f.id)?' · fits this level':''),S.fin===f.id);
+  $('fin').innerHTML=`<optgroup label="Level 1 media">${FIN.filter(f=>f.g===1).map(fl).join('')}</optgroup><optgroup label="Level 2–3 media">${FIN.filter(f=>f.g===2).map(fl).join('')}</optgroup>`;
+  const f=FIN.find(x=>x.id===S.fin);
+  let fo='';
+  if(f.id==='bot')fo+=`<div class="fld" style="margin:10px 0 0"><label for="label">Label text</label><input type="text" id="label" value="${esc(S.label)}" placeholder="e.g. Fatsia japonica"></div>`;
+  if(f.x)fo+=`<div class="xr">${f.x.map(x=>`<label class="chk"><input type="checkbox" data-x="${f.id}.${x.id}" ${exOn(f.id,x)?'checked':''}> ${esc(x.l)}</label>`).join('')}</div>`;
+  $('finOpt').innerHTML=fo;
+  $('mb').innerHTML=[['off','Single image'],['collage','Mood board collage'],['grid','Grid of panels']].map(([v,n])=>opt(v,n,S.mb===v)).join('');$('mb').disabled=S.fin==='bot';
+  {let mo='';if(S.mb==='collage')mo=`<div class="fld" style="margin:10px 0 0"><label for="mbStyle">Board style</label><select id="mbStyle" data-s="mbStyle">${[['pinned','Pinned to linen'],['layered','Layered scrapbook, edge to edge']].map(([v,n])=>opt(v,n,S.mbStyle===v)).join('')}</select></div>${S.mbStyle!=='layered'?`<label class="chk"><input type="checkbox" id="mbIcons"${S.mbIcons?' checked':''}> Leave empty space for icons</label>`:''}<label class="chk"><input type="checkbox" id="mbSw"${S.mbSw?' checked':''}> Paint swatch strip in the recipe’s colors</label>`;if(S.mb==='grid')mo=`<div class="fld" style="margin:10px 0 0"><label for="grid">Grid of</label><select id="grid" data-s="grid">${GRIDK.map(([v,n])=>opt(v,n,S.grid===v)).join('')}</select></div>`;$('mbOpt').innerHTML=mo;
+   $('mbHint').textContent=S.fin==='bot'?'Not available with the botanical plate finish.':S.mb==='collage'?'Built from your setting, level, recipe and decay. At Level 3, only one picture is wrong.':S.mb==='grid'?`${dims().join(' × ')} panels at this aspect ratio. Level 2 shows what each one left behind; Level 3 makes one panel wrong.`:'Mood boards and grids make good wallpapers.'}
+  $('weave').checked=S.weave;$('arIn').checked=S.arIn;
+  if($('sub').value!==S.sub)$('sub').value=S.sub;
+}
+
+function build(){if(S.mb&&S.mb!=='off'&&S.fin!=='bot')return buildBoard();
+  const p=PAL.find(x=>x.id===S.pal),f=FIN.find(x=>x.id===S.fin),L=S.layer||{};
+  let op=p.o;const sz=L.seaId;
+  if(sz&&sz!=='summer')op=op.replace('flat late-summer daylight','flat daylight');
+  if(sz==='winter'||sz==='xmas')op=op.replace('filtered through leaves','filtered through bare branches');
+  {const F0=feats();if(p.id==='dust'&&!(F0.has('i')&&!F0.has('o')))op=op.replace('slanting through a tall window','slanting low through the haze')}
+  const out=[op];
+  let sub=S.sub.trim().replace(/\s+/g,' ');
+  if(sub){sub=cap(sub);if(!/[.!?"')]$/.test(sub))sub+='.';out.push(sub)}
+  if(S.weave){
+    const F=feats();
+    if(L.decay)out.push(cap(L.decay)+'.');
+    if(S.level>=2&&L.aged)out.push(cap(L.aged)+'.');
+    const se=L.seaId&&SEA.find(x=>x.id===L.seaId);if(se)out.push(cap(seaP(se,S.level,F))+'.');
+    const na=L.natId&&NAT.find(x=>x.id===L.natId),nt=na?natP(na,S.level,F,L.seaId||null):'';if(nt)out.push(cap(nt)+'.');
+    if(S.level===1&&L.fig)out.push(cap(L.fig)+'.');
+    if(S.level===2&&L.occ)out.push(L.occ);
+    if(S.level===3&&L.cast)out.push(L.cast);
+    const kp=L.keepId&&KEEP.find(x=>x.id===L.keepId);if(kp)out.push(keepP(kp,S.level));
+  }
+  if(S.level>=2&&S.lim!=='none'&&S.fin!=='bot'){const F=feats(),v=LIMT[S.lim];out.push(F.has('i')&&!F.has('o')&&v.i||F.has('o')&&!F.has('i')&&v.o||v.b)}
+  const era=eraLine(L);if(era)out.push(era);
+  let sh=p.sh;
+  if(p.id==='bruise'&&S.bruise==='brown')sh='Slate and dusty brown-mauve only in the deepest shadows.';
+  if(p.id==='bruise'&&S.bruise==='drop')sh='Slate and mahogany only in the deepest shadows.';
+  out.push(sh);
+  let ft=f.t.replace('{label}',(S.label||'Specimen').replace(/'/g,'’'));
+  const xs=(f.x||[]).filter(x=>exOn(f.id,x)).map(x=>x.t);
+  out.push('Low contrast, quiet, '+[ft,...xs].join(', ')+'.');
+  if(S.arIn)out.push(AR.find(a=>a.v===S.ar).t);
+  if(S.level===2)out.push('Empty, no people.');
+  if(/["“”]/.test(S.sub))out.push('No ink splatters or speckles.');
+  return out.join(' ');
+}
+
+const lc=s=>s?s[0].toLowerCase()+s.slice(1):s;
+const AGEW={water:{i:'with still water over the floor',o:'half sunk in still water'},over:{i:'overgrown with ivy and ferns',o:'swallowed by ivy and brambles'},dust:{i:'under dust sheets and a soft veil of dust',o:'gone dry and dusty'},sun:{i:'sun-bleached to pale khaki',o:'sun-bleached to pale khaki'},tarn:{i:'its brass and gilt gone dark with tarnish',o:'its ironwork gone green with verdigris'},fog:{i:'with fog drifting through it',o:'lost in low fog'}};
+const EDGE={water:'faint teal water stains creeping in from the edges of the pictures',over:'moss tucked under the corners of the pictures',dust:'a soft film of dust over the pictures',sun:'the pictures sun-faded at their edges',tarn:'the pins and frames gone dark with tarnish',fog:'a faint damp bloom across the pictures'};
+const M1=[['a raccoon peeking out through ivy'],['a single glossy fatsia leaf'],['a lichen-streaked marble statue of a woman'],['a cream lace blouse with bell sleeves on a dress form'],['old leather books between gilt Art Nouveau bookends'],['a misty hillside village with a bell tower'],['white water lilies on still green water'],['a grey heron in the shallows'],['a pale moth on a mossy stone'],['a Pre-Raphaelite woman in cream lace trailing her fingers through a lily pond'],['a weeping willow over still water'],['pale cream foxgloves against an old brick wall'],['a fern frond unfurling'],['a Persian rug in faded olive and tan']];
+const M2=[['a cream lace gown floating among lily pads',['water']],['mossy stone steps leading down into still water',['water','over']],['a dining table set for tea with plain cream teacups and a vase of dried cream flowers, the chairs pulled out'],['yellowed piano keys under fallen sheet music'],['a lace blouse lying in the moss',['over']],['a gown hanging from an open mahogany wardrobe'],['a chaise longue with a lace throw slipping off it'],['two teacups with sage-green rims, one still full'],['a handwritten letter with the ink run in places',['water']],['a statue head half sunk among reeds',['water','over']],['a room of furniture under dust sheets',['dust']],['an empty swing hanging from an oak'],['a flooded dining room with the tea things still on the table',['water']],['ivy grown in through a window over an empty bed',['over']],['a sun-bleached straw hat on an empty garden bench',['sun']],['a tarnished silver tea service on a sideboard',['tarn']],['a hallway lost in drifting fog',['fog']]];
+const M3=[['a portrait in a gilt frame with the face dissolved away'],['marble statues standing in tall reeds, their faces worn smooth, all turned toward the camera'],['a woman in cream standing waist-deep in a still lake under willows, her back turned',['water']],['a veiled woman seated perfectly still among dust-sheeted furniture',['dust']],['a figure in cream standing perfectly still at the far end of a long hallway, facing the camera'],['a figure standing perfectly still at the edge of the trees, small and far away'],['a woman in cream standing among the ferns with ivy grown up over her skirts',['over']]];
+const O1=[['a pressed fern'],['sprigs of dried cream flowers'],['a scrap of cream lace'],['a pale brown butterfly'],['a small brass bell'],['a cameo brooch'],['a sprig of ivy'],['a pressed fatsia leaf']];
+const O2=[['an open locket holding a lock of hair tied with a sage bow'],['a pocket watch'],['a silver hand mirror'],['a cameo brooch'],['a pressed fern'],['a lace doily'],['a dried cream rose'],['a skeleton key'],['a silver hand mirror resting on a cushion of moss',['over']],['a waterlogged letter',['water']],['a pair of spectacles furred with dust',['dust']]];
+const O3=[['a cameo with the face scratched away'],['a small animal jawbone on a brass dish'],['a pocket watch with no hands'],['a locket holding a photograph with the face rubbed out']];
+const SEAOBJ={spring:['pressed cream blossom'],summer:['pressed grass seed heads'],autumn:['pressed copper beech leaves'],winter:['a sprig of dried evergreen'],xmas:['a sprig of holly with dark wine-red berries','a length of deep burgundy ribbon']},SEAOBJ2={xmas:['a sprig of brittle brown holly','a length of faded, dusty burgundy ribbon']};
+const MEN=[['a young man with {C} curls in a dark coat and an open poet shirt, leaning on a piano with sheet music, chin on his hand','a piano with sheet music on the stand and a dark coat thrown over the bench'],['a young man with {C} hair in a loose cream shirt standing in a meadow of tall grass and cow parsley, face tipped up to the sky','a cream shirt left folded in the tall grass of a meadow'],['a young scholar with {C} hair in wire spectacles and a tweed coat reading among stacks of old books, an armillary sphere beside him','an open book and folded wire spectacles on a stack of old books beside an armillary sphere'],['a young man with {C} curls in shirtsleeves kneeling at the edge of a lily pond, trailing his fingers in the water among pale irises','a pair of boots left at the edge of a lily pond among the reeds'],['a young man with long {C} hair reclining in the long grass in an open cream shirt and a faded paisley shawl, a small book on his chest','a faded paisley shawl and a small book lying in the flattened grass'],['a gentleman with {C} hair in a moss-green frock coat and patterned waistcoat in a glasshouse of ferns and pale cream climbing roses','a moss-green frock coat over a stone urn in a glasshouse of ferns and pale cream roses'],['a young man with {C} hair in a cream brocade waistcoat by a lace-curtained window, chin resting on his hand, gazing out','an empty window seat, a cream brocade waistcoat over the arm of the chair'],['a young man with {C} hair in a dark hooded cloak holding a brass lantern in a misty wood','a brass lantern gone cold on a mossy root in a misty wood'],['a young man with {C} hair in a dark coat and cream cravat, a cream rose in his buttonhole, painted as an oval portrait in a gilt frame','an empty oval gilt frame, a dried cream rose on the ledge below it'],['a young man with {C} hair in a cream poet shirt playing a violin in an old orchard','a violin with snapped strings lying in the long grass of an orchard'],['a gentleman with {C} hair in a taupe frock coat writing a letter at a mahogany desk in soft window light','an unfinished letter and a pen on a mahogany desk'],['a young man with {C} hair in rolled shirtsleeves sketching on a mossy stone bridge over a stream','a sketchbook left open on the parapet of a mossy stone bridge']];
+const WOMEN=[['a young woman with {C} hair in a cream lace dress trailing her fingers through water lilies in a pond','a straw hat floating among the water lilies of a pond'],['a young woman with {C} hair in a sage hooded cloak crossing a mossy footbridge with a basket of ferns','a basket of ferns left on a mossy footbridge'],['a young woman with {C} hair reading on a window seat with faded sage cushions, lace curtains behind her','a book left open on a window seat with faded sage cushions'],['a young woman with long, unbound {C} hair in a loose cream gown lying in the long grass, gazing at the sky','a loose cream gown lying in the long grass'],['a young woman with {C} hair at a mahogany vanity, pinning up her hair, catching the viewer’s eye in the mirror','a hairbrush and unclasped pearls on a mahogany vanity'],['a young woman with {C} hair in a straw hat and cream dress holding a lace parasol in a walled garden of cream foxgloves','a lace parasol leaning against an old brick wall'],['a young woman with {C} hair playing an upright piano in a music room with sage damask wallpaper','an upright piano with the lid open and the bench pushed back'],['a young woman with {C} hair embroidering at a hoop by a window, glancing up with a small smile','an embroidery hoop with the needle still threaded on a chair by the window'],['a young woman with {C} hair in a cream gown, painted as an oval portrait in a gilt frame','an empty oval gilt frame on a damask wall'],['a young woman with {C} hair picking pears in an old orchard, a wicker basket on her arm','a wicker basket of pears left under an espaliered tree'],['a young woman with {C} hair in a cream lace dress in a glasshouse of ferns and pale cream climbing roses','a pair of lace gloves on a bench in a glasshouse of ferns']];
+const COUPLES=[['waltzing slowly in an empty ballroom with tall windows','an empty ballroom with two chairs pushed together by the tall windows'],['sharing a plain cream teacup at a lace-covered table in a parlor','two plain cream teacups side by side on a lace-covered table'],['walking arm in arm under a lace parasol through a meadow','a lace parasol lying open in a meadow'],['caught a moment before a kiss among the shelves of a library','a book of poems open on a library floor'],['in a punt on a willow-hung river, him at the pole and her trailing a hand in the water','an empty punt moored under a weeping willow, a straw hat on the cushion'],['sitting close on a mossy stone bench in a statue garden','two pairs of gloves on a mossy stone bench in a statue garden'],['dancing slowly in a music room, the piano behind them','a music room with the piano lid open and two pairs of gloves on the bench'],['saying goodbye on a railway platform, a leather trunk at her feet','a leather trunk left alone on a railway platform'],['reading together on a window seat, her head on his shoulder','a window seat with two cushions still dented']];
+const GRIDK=[['men','Gentlemen'],['women','Ladies'],['couples','Couples'],['rooms','Rooms'],['outdoors','Outdoor scenes'],['mixed','A mix']];
+const dims=()=>({'1:1':[3,3],'16:9':[4,2],'3:2':[3,2],'4:3':[3,2],'2:3':[2,3],'9:16':[2,4]})[S.ar]||[3,3];
+const tagOk=(tg,dt)=>!tg||(!!dt&&tg.includes(dt));
+function pickT(L,dt,n,sea){const ok=L.filter(x=>tagOk(x[1],dt)&&seaOk(x[0],sea)),ty=ok.filter(x=>x[1]),pool=shuf([...ty,...ty,...ok.filter(x=>!x[1])]),out=[];for(const x of pool){if(!out.includes(x[0]))out.push(x[0]);if(out.length>=n)break}return out}
+const WRP=[['{P} eyes flat and unblinking, staring straight out of the panel'],['with a smile that doesn’t reach {P} flat, unblinking eyes, {P} proportions a little too long'],['pale moths resting undisturbed on {P} face and hands, eyes flat and unblinking'],['moss grown up over {P} shoes as if no one has moved in years, eyes flat and unblinking',['over']],['dust lying undisturbed on {P} shoulders, head turned toward the viewer a little too far',['dust']],['{P} clothes soaked and dripping though nothing around is wet, eyes flat and unblinking',['water']]];
+const wrongP=(P,dt)=>pickT(WRP,dt,1)[0].replace(/\{P\}/g,P);
+const medP=t=>/^(shot on|photographed)/.test(t)?t:/^(an?|the) /i.test(t)?'is '+t:/^[aeiou]/i.test(t)?'is an '+t:'is a '+t;
+function genBoard(){
+ const st0=S.setId!=null?SET[S.setId]:null,sea=(S.layer&&S.layer.seaId)||null;
+ const dt=(S.layer&&S.layer.dtype)||(S.decay==='none'?null:S.decay==='random'?pick(st0?st0.dc:DKEYS):S.decay);
+ const sceneOf=st=>{const ds=st.d.filter(d=>seaOk(d,sea)),d0=ds.length?ds:st.d,aw=dt&&AGEW[dt]?' '+AGEW[dt][st.i?'i':'o']:'',b=`${lc(st.t)}${aw}, ${st.a?pick(st.a):pick(d0)}`;return{a:`${lc(st.t)}, ${pick(d0)}`,b,w:`${b}, ${st.i?'a figure in cream standing perfectly still in the far doorway, facing the camera':'a figure in cream standing perfectly still, small and far away, facing the camera'}`}};
+ const scenes=[...(st0?[st0]:[]),...shuf(SET.filter(s=>s!==st0))].slice(0,3).map(sceneOf);
+ const fx=/^f\d+$/.test(S.fig)?+S.fig.slice(1):Math.floor(Math.random()*FIGS.length);
+ const F=feats(),oc=(S.occ!=='random'&&OCC.find(x=>x.id===S.occ))||pick(occPool(F)),cc=S.cast!=='random'&&CAST.find(x=>x.id===S.cast);
+ const [c,r]=dims(),n=c*r,hr=()=>hairPick('surprise');
+ const person=(x,P,pre)=>{const a=pre?pre(x[0]):x[0].replace('{C}',hr());return{a,b:x[1],w:a+', '+wrongP(P,dt)}};
+ const cpl=x=>`a young couple, a woman with ${hr()} hair and a man with ${hr()} hair, ${x}`;
+ let tiles,base='a';
+ if(S.grid==='women')tiles=shuf(WOMEN).slice(0,n).map(x=>person(x,'her'));
+ else if(S.grid==='couples')tiles=shuf(COUPLES).slice(0,n).map(x=>person(x,'their',cpl));
+ else if(S.grid==='rooms'||S.grid==='outdoors'){base='b';tiles=shuf(SET.filter(s=>!!s.i===(S.grid==='rooms'))).slice(0,n).map(sceneOf)}
+ else if(S.grid==='mixed'){base='b';const m1=pickT(M1,null,3,sea),m2=pickT(M2,dt,3,sea);tiles=shuf([...shuf(MEN).slice(0,2).map(x=>person(x,'his')),person(pick(WOMEN),'her'),...shuf(SET).slice(0,3).map(sceneOf),...m1.map((m,i)=>({a:m,b:m2[i]||m,w:m2[i]||m}))]).slice(0,n)}
+ else tiles=shuf(MEN).slice(0,n).map(x=>person(x,'his'));
+ const wr=tiles.map((t,i)=>t.w!==t.b?i:-1).filter(i=>i>=0);
+ S.board={dt,sea,scenes,hero:`${fillFig(fx).replace(/,$/,'')}, ${pick(FIGG[fx]||GAZE)}`,occ:shuf(oc.x).slice(0,2).map(x=>'a close-up of '+x),m1:pickT(M1,null,3,sea),m2:pickT(M2,dt,2,sea),m3:cc?castT(cc):pickT(M3,dt,1,sea)[0],o1:pickT(O1,null,4),o2:pickT(O2,dt,3),o3:pickT(O3,dt,1)[0],grid:{k:S.grid,c,r,base,tiles,wi:wr.length?pick(wr):-1}};
+}
+function buildBoard(){
+ if(!S.board)genBoard();
+ {const [gc,gr]=dims();if(S.mb==='grid'&&(!S.board.grid||S.board.grid.k!==S.grid||S.board.grid.c!==gc||S.board.grid.r!==gr))genBoard()}
+ const B=S.board,p=PAL.find(x=>x.id===S.pal),f=FIN.find(x=>x.id===S.fin),lv=S.level,pin=S.mbStyle!=='layered',tall=['2:3','9:16'].includes(S.ar);
+ let op=p.o;if(B.sea&&B.sea!=='summer')op=op.replace('flat late-summer daylight','flat daylight');if(B.sea==='winter'||B.sea==='xmas')op=op.replace('filtered through leaves','filtered through bare branches');
+ const med=[f.t.replace('{label}','Specimen'),...(f.x||[]).filter(x=>!['hip','tree','chair'].includes(x.id)&&exOn(f.id,x)).map(x=>x.t)].join(', ');
+ const out=[op];
+ if(S.mb==='grid'){
+  const G=B.grid,base=lv===1?'a':lv===2?'b':G.base,t=G.tiles.map((x,i)=>lv===3&&i===G.wi?x.w:x[base]);
+  out.push(`A grid of ${t.length} matching panels, ${G.c} across and ${G.r} down, separated by thin cream borders. Every panel ${medP(med)}, with the same colors and light throughout.`);
+  t.forEach((x,i)=>out.push(`Panel ${i+1}: ${x}.`));
+ }else{
+  const own=S.setId==null&&S.sub.trim()?lc(S.sub.trim().replace(/[.]+$/,'')):null;
+  let pics=lv===1?[B.hero,...B.scenes.map(s=>s.a),...B.m1]:lv===2?[...B.scenes.map(s=>s.b),...B.occ,...B.m2]:[B.scenes[0].b,B.scenes[1].b,B.m3,B.scenes[2].b,B.occ[0],...B.m2];
+  if(own)pics=[own,...pics].slice(0,7);
+  const L=S.layer||{},kp=L.keepId&&KEEP.find(x=>x.id===L.keepId),so=(lv>=2&&SEAOBJ2[B.sea])||SEAOBJ[B.sea]||[];
+  const objs=[...(lv===1?B.o1:B.o2),...(lv===3&&B.o3?[B.o3]:[]),...so,...(kp?[lv===1?kp.l1:kp.l2]:[])];
+  out.push(pin?`A Drowned Arcadia mood board: ${pics.length} aged photographs with soft, foxed edges, pinned with small brass pins to a sheet of crumpled cream linen, loosely and unevenly arranged, overlapping each other, some tilted at different angles and some tucked half under others${S.mbIcons?`, with the ${tall?'top third':'left third'} of the linen left plain and empty`:', spread across the whole frame'}.`:`A Drowned Arcadia mood board: a layered scrapbook collage filling the whole frame edge to edge, ${pics.length} pictures with torn, foxed paper edges overlapping and layered at different angles on aged cream paper, with scraps of cream lace, pressed ferns and dried cream flowers tucked between them and gilt Art Nouveau corner ornaments of lilies and whiplash vines.`);
+  out.push(`The pictures show: ${pics.join('; ')}.`);
+  out.push(`Scattered among the pictures and overlapping them here and there: ${objs.join('; ')}.`);
+  if(lv>=2&&B.dt&&EDGE[B.dt])out.push(cap(EDGE[B.dt])+'.');
+  if(S.mbSw)out.push(`A torn strip of watercolor paint swatches tucked in among them in ${list(cols(p).map(c=>CN[c].toLowerCase()))}.`);
+  out.push(`Every picture ${medP(med)}.`);
+ }
+ if(MODERN[S.fin])out.push('Everything in the pictures is Victorian, from around the 1880s, and anyone in them wears authentic late-Victorian clothing.');
+ let sh=p.sh;if(p.id==='bruise'&&S.bruise==='brown')sh='Slate and dusty brown-mauve only in the deepest shadows.';if(p.id==='bruise'&&S.bruise==='drop')sh='Slate and mahogany only in the deepest shadows.';
+ out.push(sh);
+ out.push(S.mb==='grid'?'Low contrast, quiet, consistent color and light across every panel.':'Low contrast, quiet, an overhead flat-lay photograph of the whole board in soft, even daylight.');
+ if(S.arIn)out.push(AR.find(a=>a.v===S.ar).t);
+ if(lv===2)out.push(S.mb==='grid'?'No people in any panel.':'No people in any of the pictures.');
+ if(lv===3)out.push(S.mb==='grid'?'Only one panel is wrong; the rest are lovely and ordinary.':'Only one picture is wrong; everything else is lovely and ordinary.');
+ return out.join(' ');
+}
+function boardLint(){
+ const n=[],tall=['2:3','9:16'].includes(S.ar);
+ n.push(['i',S.mb==='grid'?'Grids sometimes repeat or merge panels. If two come out alike, regenerate.':'Mood boards pack many small pictures into one image, so a few details may get skipped. Regenerate until the ones you care about land.']);
+ if(S.mb==='collage'&&S.mbStyle!=='layered'&&S.mbIcons)n.push(['i',`The ${tall?'top':'left'} third is left empty for ${tall?'phone':'desktop'} icons. If the model fills it, regenerate.`]);
+ if(!['16:9','9:16'].includes(S.ar))n.push(['i','For wallpapers, pick 16:9 for a desktop or 9:16 for a phone.']);
+ if(S.level===3)n.push(['i',`Level 3: only one ${S.mb==='grid'?'panel':'picture'} is wrong. If the wrongness spreads to the others, regenerate.`]);
+ if(S.mb==='grid'&&S.level===2&&['men','women','couples'].includes(S.grid))n.push(['i','Level 2 shows the empty spot each one left behind, so there are no people in it.']);
+ if(S.mb==='grid'&&S.setId==null&&S.sub.trim())n.push(['i','Grids ignore the subject box. Pick what the grid is of instead.']);
+ return n;
+}
+const TL=[
+ [/\b(creepy|eerie|horror|horrifying|scary|spooky|sinister|haunted|terrifying)\b/i,w=>`<b>“${w}”</b>: generators read this as dark, high-contrast and red-accented, which breaks the low-contrast rule. Describe the wrong details concretely instead.`],
+ [/\buncanny\b/i,()=>`<b>“uncanny”</b> tends to drift dark. Name the specific wrong details instead.`],
+ [/liminal space/i,()=>`<b>“liminal space”</b> tends to summon the Backrooms (yellow walls, fluorescent tubes, wet carpet). Describe the emptiness instead, or use the liminal framing menu.`],
+ [/\b(floral|flowered) wallpaper\b/i,()=>`<b>Floral wallpaper</b> defaults to pink roses. Try “cream wallpaper with a faded sage-green botanical pattern of leaves and vines” or “William Morris-style wallpaper in sage, olive and cream.”`],
+ [/\bpink\b/i,()=>`<b>“pink”</b>: naming pink can summon it. Say what you want instead; if a negative is needed, put it at the very end.`],
+ [/\b(crows?|ravens?|blackbirds?)\b/i,w=>`<b>${w}</b> render pure black, the harshest thing in the frame. Try “grey-brown rooks in slate and mauve-grey tones” instead.`],
+ [/\bflash\b/i,()=>`<b>Flash</b> means hard shadows and black backgrounds. Leave it out and let daylight do the work.`],
+ [/\b(vintage|antique|old-fashioned)\b/i,w=>`<b>“${w}”</b> is vague. Match the decay instead: waterlogged, silted, moss-furred, mildewed, foxed, dust-veiled, sun-bleached, tarnished.`],
+ [/\b(black|jet)\b/i,()=>`<b>Black</b> becomes the harshest thing in the frame. Try ink, slate or deep teal.`],
+ [/\b(red|crimson|scarlet|ruby)\b/i,()=>curSea()==='xmas'?null:`<b>Red</b>: keep it small (wine, a wax seal, a pendant), or name it as burgundy or wine-red.`],
+ [/\b(bright|vivid|neon|saturated|colou?rful)\b/i,w=>`<b>“${w}”</b> is on the ick list. Try soft, muted or faded instead.`],
+ [/\b(lavender|purple|violet|magenta|lilac)\b/i,()=>`<b>Purples</b> pop on objects. Try mauve-grey or dusty brown-mauve, or keep purple in the shadows.`],
+ [/\bexcept\b/i,()=>`<b>“except”</b> logic gets fumbled. Describe the concrete objects you want instead.`],
+ [/\b(night|midnight|darkness|moonlit|candlelit)\b/i,w=>`<b>“${w}”</b>: dread comes from what's in the scene, never from darkness. Daylight keeps it low contrast.`],
+ [/\b(blood|bloody|gore|corpse|dead body)\b/i,()=>`<b>Gore</b>: the unease never comes from darkness or gore. A clock (verdigris, dust, plants grown through things) says “gone a long time” more quietly.`],
+ [/\b(stare|staring|unblinking|blank[- ]eyed|predator)\b/i,()=>S.level===1?`That gaze reads as <b>Level 3</b>. For Level 1, give the look an emotion: smirking, sheepish, bored, melancholy.`:null],
+ [/\b(bathing|bath|undress(?:ed|ing)?|nude|naked)\b/i,()=>`<b>Bathing and undressing</b> scenes tend to trip the image model's filter or come back as something you didn't ask for. A dressing table or a robe left on a chair tells the same story.`]];
+const PINKY=/((?:\b[\w-]+\s+){0,2})\b(roses?|blossoms?|chintz|cottage florals?|faded florals?|hydrangeas?|peon(?:y|ies)|carnations?)\b/gi;
+const SAFE=/\b(cream|ivory|white|pale|sage|green|olive|tan|khaki|dried|brown|grey|gray)\b/i;
+const PROPS=/((?:\b[\w-]+\s+){0,3})\b(teacups?|tea ?sets?|teapots?|saucers?|china|porcelain|embroidery|embroidered|cushions?|upholstery)\b/gi;
+const PSAFE=/\b(cream|ivory|white|pale|sage|green|olive|tan|khaki|brown|grey|gray|plain|silver|pewter|tarnished|copper|ironstone|creamware|undecorated|taupe|almond)\b/i;
+
+function lint(){
+  const n=[],t=S.sub,f=S.fin,L=S.layer||{};
+  for(const [re,fn] of TL){const m=t.match(re);if(m){const r=fn(m[1]||m[0]);if(r)n.push(['w',r])}}
+  let m;PINKY.lastIndex=0;
+  while((m=PINKY.exec(t))){if(!SAFE.test(m[1])){n.push(['w',`<b>${esc(m[2])}</b> will likely come out pink. Name the color, like “pale cream climbing roses.”`]);break}}
+  PROPS.lastIndex=0;
+  while((m=PROPS.exec(t))){if(!PSAFE.test(m[1])){n.push(['w',`<b>${esc(m[2])}</b>: small props like china and embroidery tend to come out with pink florals. Name the color and pattern, like “plain cream teacups with sage-green rims.”`]);break}}
+  const fn=FIN.find(x=>x.id===f).n;
+  if(S.level===1&&FIN.find(x=>x.id===f).g===2)n.push(['w',`<b>${fn}</b> is mostly a Level 2–3 medium. Level 1 leans on oil, storybook, botanical, early photos and VHS.`]);
+  if(S.level>=2&&['story','bot','oil','auto'].includes(f))n.push(['i',`<b>${fn}</b> is a Level 1 medium, so it softens the creep. For more unease, try camcorder, trail camera or disposable camera.`]);
+  if(S.level===3&&S.weave&&L.mir)n.push(['i',`<b>The Mirror</b>: if she shows up in the room instead of only in the reflection, regenerate.`]);
+  if(S.level===3&&!(S.weave&&(L.near||L.mir))&&!BEST3.includes(f))n.push(['i',`Figures tend to drift closer than asked. Trail camera or camcorder keeps them small and far away.`]);
+  if(S.level===3&&!S.weave&&!['hostess','host','mirror'].includes(S.cast)&&!/far away|distant|small in the frame/i.test(t))n.push(['w',`Level 3 needs <b>“small in the frame, far away”</b> said outright. Turn on the scene details, or add it yourself.`]);
+  if(S.level===2&&S.occ!=='random'){const o=OCC.find(x=>x.id===S.occ);if(o&&!occFits(o,places(),feats()))n.push(['w',`<b>${esc(o.n)}</b> doesn't really belong in this setting, so their things will look out of place. Pick someone who'd have lived or worked here, or leave it on Surprise me.`])}
+  if(S.level===2&&!S.weave)n.push(['i',`Level 2 works best with <b>whose things these are</b> and <b>a clock</b> showing how long they've been gone.`]);
+  if(S.pal==='bruise'&&S.bruise==='keep')n.push(['i',`If Bruise's mauve spreads into the haze, set <b>The mauve</b> to dusty brown-mauve or drop it.`]);
+  if(S.pal==='dust'&&!(S.weave&&L.decay)&&!/(peel|ivy|moss|crack|dust|fern|rot|flak)/i.test(t))n.push(['w',`Dust Sheet can look too clean on its own. Add some age from the Age and decay menu, or words like peeling plaster, ivy or moss.`]);
+  if(L.seaId==='xmas')n.push(['i',`If the Christmas colors come out bright red or orange, add “dusty” or “faded” in front of them.`]);
+  if(S.nat!=='none'&&S.nat!=='random'){const nn=NAT.find(x=>x.id===S.nat);if(nn&&!natP(nn,S.level,feats(),L.seaId||null))n.push(['w',`<b>${esc(nn.n)}</b> doesn't fit this scene, level or season, so it was left out. Try Surprise me to get one that fits.`])}
+  if(S.level===3&&S.weave&&L.key==='c:mourner')n.push(['i',`<b>The mourner</b>: if her dress comes out black, regenerate.`]);
+  if(S.pal==='dry'&&/\b(flowers?|blooms?|blossoms?|wildflowers?|poppy|poppies|daisy|daisies|roses?|foxgloves?)\b/i.test(t))n.push(['w',`Flowers can override Dry Grass. Leave them out, or name them in khaki and cream.`]);
+  if(f==='bot'&&!exOn('bot',{id:'wash',d:1}))n.push(['i',`Turn on the sage-green wash if you want green leaves; without it the plate goes sepia.`]);
+  {const L2=S.layer||{},hip=f==='cam'&&exOn('cam',{id:'hip',d:'far3'}),acc=S.level>=2&&S.lim==='acc';
+   if((hip||acc)&&(S.level===2||(S.level===1&&L2.fig)||(S.level===3&&(L2.near||L2.key==='c:bust'))))n.push(['i',`<b>${hip?'Hip height':'Shot by accident'}</b> aims the camera at nothing in particular, which fights a clear subject. Turn it off unless the figure is far away.`])}
+  if(f==='vhs')n.push(['i',`If VHS comes out rosy or the window blows out, turn on the two options under the finish.`]);
+  if((f==='vhs'||f==='crt')&&S.ar!=='4:3')n.push(['i',`VHS and CRT like a 4:3 frame. Pick 4:3 to avoid letterboxing.`]);
+  if(f==='oil'&&((L.fig&&S.weave&&!L.figT)||(/\b(man|woman|he|she|his|her|gentleman|lady|girl|boy|portrait)\b/i.test(t)&&!/\bhair\b/i.test(t))))n.push(['i',`Oil paintings warm up skin and hair. Name the hair color if it matters.`]);
+  if(/["“”]/.test(t))n.push(['i',`Text in quotes: describe the lettering's color, style and placement.`]);
+  return n;
+}
+
+function update(){
+  $('triOut').innerHTML='';
+  const pr=build();
+  $('prompt').textContent=pr;
+  const p=PAL.find(x=>x.id===S.pal),f=FIN.find(x=>x.id===S.fin).n;
+  for(const im of $('wash').querySelectorAll('img'))im.classList.toggle('on',+im.dataset.l===S.level);
+  $('strip').innerHTML=cols(p).map(c=>`<i style="background:${C[c]}"></i>`).join('');
+  $('meta').innerHTML=[`Level ${S.level}`,p.n,f,S.ar,`${pr.split(/\s+/).length} words`].map(x=>`<span>${esc(x)}</span>`).join('');
+  const n=S.mb&&S.mb!=='off'&&S.fin!=='bot'?boardLint():lint();
+  $('notes').innerHTML=n.length?`<ul>${n.map(([k,h])=>`<li class="${k==='w'?'warn':''}">${h}</li>`).join('')}</ul>`:`<p class="ok">Clean. Nothing to flag on this one.</p>`;
+  $('savedN').textContent=H.length?`(${H.length})`:'';
+  store();
+}
+function renderHist(){
+  $('hist').innerHTML=H.length?H.map((h,i)=>`<li><div class="m">${esc(h.m)} · ${esc(h.d)}</div><p>${esc(h.t)}</p><div class="b"><button class="btn" data-hc="${i}" type="button">Copy</button><button class="btn" data-hd="${i}" type="button">Remove</button></div></li>`).join(''):`<li class="m" style="border:0">Nothing saved yet. Hit Save on a prompt you like.</li>`;
+  $('savedN').textContent=H.length?`(${H.length})`:'';
+}
+
+async function copy(text,btn,el){
+  const old=btn.textContent;
+  try{await navigator.clipboard.writeText(text);btn.textContent='Copied'}
+  catch(e){const r=document.createRange();r.selectNodeContents(el||$('prompt'));const s=getSelection();s.removeAllRanges();s.addRange(r);btn.textContent='Selected, press copy'}
+  setTimeout(()=>btn.textContent=old,1600);
+}
+
+const LAYER_KEYS=['mb','grid','hair','hair2','cmood','level','decay','decay1','fig','occ','cast','fin','season','nat','keep','fae'];
+document.addEventListener('click',e=>{
+  const c=e.target.closest('[data-k]');
+  if(c){
+    const k=c.dataset.k;let v=c.dataset.v;if(k==='level')v=+v;
+    S[k]=v;
+    if(k==='level'&&!REC[v].includes(S.fin))S.fin=REC[v][0];
+    if(LAYER_KEYS.includes(k))genLayer();
+    renderControls();update();return;
+  }
+  const tc=e.target.closest('[data-tc]');if(tc){const el=$('tri'+tc.dataset.tc);copy(el.textContent,tc,el);return}
+  const hc=e.target.closest('[data-hc]');if(hc){copy(H[+hc.dataset.hc].t,hc);return}
+  const hd=e.target.closest('[data-hd]');if(hd){H.splice(+hd.dataset.hd,1);storeH();renderHist();return}
+});
+document.addEventListener('change',e=>{
+  const s=e.target.dataset.s;
+  if(s){
+    S[s]=e.target.value;
+    if(s==='fin'&&S.fin==='bot'){S.setId=null;S.indoor=null}
+    if(LAYER_KEYS.includes(s))genLayer();
+    renderControls();update();return;
+  }
+  const x=e.target.dataset.x;if(x){S.ex[x]=e.target.checked;update();return}
+});
+$('set').addEventListener('change',e=>{
+  const v=e.target.value;
+  if(v===''){S.setId=null;S.indoor=null;genLayer()}else useSetting(+v);
+  renderControls();update();
+});
+$('randSet').addEventListener('click',()=>{if(S.fin==='bot')return;useSetting(Math.floor(Math.random()*SET.length));renderControls();update()});
+$('sub').addEventListener('input',e=>{S.sub=e.target.value;if(!S.sub.trim()){S.setId=null;S.indoor=null}update()});
+function layerFits(){
+  const L=S.layer||{},txt=[L.decay,L.fig,L.occ,L.cast].filter(Boolean).join(' '),F=feats();
+  const tagged=[...ACTS,...CLOCK,...TELL,...SIT,...DKEYS.flatMap(k=>DECAY[k].p),...DKEYS.flatMap(k=>DECAY1[k])];
+  return tagged.every(([t,tag])=>!txt.includes(t.replace(/\.$/,''))||fits(tag,F));
+}
+$('sub').addEventListener('change',()=>{if(S.setId!=null&&!S.sub.startsWith(SET[S.setId].t)){S.setId=null;S.indoor=null}if(!layerFits())genLayer();renderControls();update()});
+document.addEventListener('input',e=>{if(e.target.id==='label'){S.label=e.target.value;update()}});
+$('weave').addEventListener('change',e=>{S.weave=e.target.checked;renderControls();update()});
+$('arIn').addEventListener('change',e=>{S.arIn=e.target.checked;update()});
+document.addEventListener('change',e=>{if(e.target.id==='mbSw'){S.mbSw=e.target.checked;update()}if(e.target.id==='mbIcons'){S.mbIcons=e.target.checked;update()}});
+$('clear').addEventListener('click',()=>{S.sub='';S.setId=null;S.indoor=null;genLayer();renderControls();update();$('sub').focus()});
+$('reroll').addEventListener('click',()=>{
+  if(S.setId!=null&&S.sub.startsWith(SET[S.setId].t))useSetting(S.setId);else genLayer();
+  renderControls();update();
+});
+$('reset').addEventListener('click',()=>{S=JSON.parse(JSON.stringify(DEF));surprise();renderControls();update()});
+$('copy').addEventListener('click',e=>copy($('prompt').textContent,e.currentTarget));
+$('copy2').addEventListener('click',e=>copy($('prompt').textContent,e.currentTarget));
+$('save').addEventListener('click',e=>{
+  const d=new Date(),p=PAL.find(x=>x.id===S.pal).n,f=FIN.find(x=>x.id===S.fin).n;
+  H.unshift({t:$('prompt').textContent,m:`Level ${S.level} · ${p} · ${f} · ${S.ar}`,d:d.toLocaleDateString(undefined,{month:'short',day:'numeric'})+' '+d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})});
+  H=H.slice(0,40);storeH();renderHist();
+  const b=e.currentTarget,o=b.textContent;b.textContent='Saved';setTimeout(()=>b.textContent=o,1400);
+});
+const dlg=$('savedDlg');
+$('openSaved').addEventListener('click',()=>{renderHist();if(dlg.showModal)dlg.showModal();else dlg.setAttribute('open','')});
+$('closeSaved').addEventListener('click',()=>{if(dlg.close)dlg.close();else dlg.removeAttribute('open')});
+dlg.addEventListener('click',e=>{if(e.target===dlg&&dlg.close)dlg.close()});
+
+const frosty=(t,s)=>s==='winter'||s==='xmas'?t.replace('in the dew','in the frost'):t;
+function tellFor(c,F){return frosty(pick(TELL.filter(x=>fits(x[1],F)&&!(c.ng&&x[2])))[0],(S.layer||{}).seaId)}
+function chainOf(key,F){
+  const [k,id]=key.split(':'),s0=STORY[key]||{};let st=s0.in&&F.has('i')&&!F.has('o')?Object.assign({},s0,s0.in):s0;
+  if(key==='c:fae'&&S.fae==='f')st=Object.assign({},st,{l1:st.l1.replace('young man','young woman').replace('frock coat','gown')});
+  if(k==='c'){
+    const c=CAST.find(x=>x.id===id),ct=id==='fae'&&S.fae==='any'?c.t[2]:castT(c),pre=preOf(c);
+    return{l1:st.l1,l2:`Left behind by ${st.w}: ${list(shuf(st.x).slice(0,3))}.`,l3:(pre?`${pre}: ${ct}.`:cap(ct)+'.')+(c.nt?'':' '+tellFor(c,F))};
+  }
+  const o=OCC.find(x=>x.id===id);
+  return{l1:st.l1,l2:`Left behind by ${o.w}: ${list(shuf(o.x).slice(0,3))}.`,l3:`Small in the frame, far away: ${st.l3}.`};
+}
+function triFin(lv,F){const ins=F.has('i')&&!F.has('o'),P={1:['oil','story','auto','s70','vhs'],2:ins?['cam','disp','crt','s70','vhs']:['trail','disp','cam','crt','s70','vhs'],3:ins?['cam','cam','crt','disp','vhs']:['trail','trail','cam','cam','crt','disp','vhs']};return pick(P[lv])}
+function tri(){
+  if(S.fin==='bot'){$('triOut').innerHTML='<p class="m">The botanical plate is Level 1 only. Pick another finish for all three levels.</p>';return}
+  if(S.mb!=='off'){const kp={level:S.level,fin:S.fin},F=feats(),out=[];if(!S.board)genBoard();for(const lv of [1,2,3]){S.level=lv;S.fin=REC[lv].includes(kp.fin)?kp.fin:triFin(lv,F);out.push({lv,f:FIN.find(x=>x.id===S.fin).n,t:build()})}S.level=kp.level;S.fin=kp.fin;$('triOut').innerHTML=`<h3>Same ${S.mb==='grid'?'grid':'board'}, three levels</h3>`+out.map((o,i)=>`<div class="m">${esc(LEVELS[o.lv-1].n)} · ${esc(o.f)}</div><div class="tp" id="tri${i}">${esc(o.t)}</div><button class="btn" data-tc="${i}" type="button">Copy</button>`).join('');return}
+  if(!S.weave){$('triOut').innerHTML='<p class="m">Turn on “Weave these into the prompt” under Scene details first. The three versions are built from those details.</p>';return}
+  const keep={level:S.level,fin:S.fin,layer:S.layer},out=[],F=feats(),L0=S.layer||{};
+  let dt=L0.dtype;if(!dt&&S.decay!=='none'){const st=S.setId!=null?SET[S.setId]:null;dt=S.decay==='random'?pick(st?st.dc:DKEYS):S.decay}
+  const clk=()=>clockFor(dt,F);
+  let key=L0.key;
+  if(!key&&keep.level===3&&L0.cast){const c=CAST.find(c=>[].concat(c.t).some(t=>L0.cast.includes(t)));if(c)key='c:'+c.id}
+  if(!key&&keep.level===2&&L0.occ){const o=OCC.find(o=>L0.occ.startsWith('Left behind by '+o.w+':'));if(o)key='o:'+o.id}
+  let ch;const v={};
+  if(keep.level===3&&key){ch=chainOf(key,F);v[3]={cast:L0.cast}}
+  else if(keep.level===2&&key){ch=chainOf(key,F);v[2]={occ:L0.occ}}
+  else{
+    if(keep.level===1&&L0.link)ch=chainOf(L0.link,F);
+    else if(keep.level===1&&L0.fi!=null){const a=ACTS[L0.ai]||[],it=L0.fi===8?shuf(COUPLEX[L0.mood||'playful']).slice(0,2):[pick(FIGX[L0.fi]),ACTX[a[0]]].filter(Boolean);ch={l2:`Left behind by ${FIGW[L0.fi]}: ${list(it)}.`,l3:`Small in the frame, far away: ${(L0.figT||fillFig(L0.fi)).replace(/,$/,'')}, ${wrong3(dt,F)}.`}}
+    else ch=chainOf(pick([...CAST.filter(x=>castFits(x,F)).map(x=>'c:'+x.id),...occPool(F).map(x=>'o:'+x.id)]),F);
+    if(keep.level===1)v[1]={fig:L0.fig};
+  }
+  v[1]=v[1]||{fig:ch.l1};
+  if(v[3]&&/slender woman/.test(v[3].cast||'')&&v[1].fig)v[1].fig=v[1].fig.replace('young man','young woman').replace('frock coat','gown');v[2]=v[2]||{occ:ageMatch(ch.l2,dt)+' '+clk()};v[3]=v[3]||{cast:ageMatch(ch.l3,dt)};
+  const soft=S.decay1==='none'?'':keep.level===1?L0.decay:(dt?decayPhrase(dt,1,L0.seaId):''),full=keep.level>=2?L0.decay:(dt?decayPhrase(dt,2,L0.seaId):'');
+  const st0=S.setId!=null?SET[S.setId]:null,agedT=L0.aged||(st0&&st0.a&&S.sub.startsWith(st0.t)?pick(st0.a):'');
+  for(const lv of [1,2,3]){
+    S.level=lv;
+    S.fin=REC[lv].includes(keep.fin)?keep.fin:triFin(lv,F);
+    S.layer=Object.assign({decay:lv===1?soft:full,aged:lv>=2?agedT:'',seaId:L0.seaId,natId:L0.natId,keepId:L0.keepId},v[lv]);
+    out.push({lv,f:FIN.find(x=>x.id===S.fin).n,t:build()});
+  }
+  S.level=keep.level;S.fin=keep.fin;S.layer=keep.layer;
+  $('triOut').innerHTML='<h3>Same scene, three levels</h3>'+out.map((o,i)=>`<div class="m">${esc(LEVELS[o.lv-1].n)} · ${esc(o.f)}</div><div class="tp" id="tri${i}">${esc(o.t)}</div><button class="btn" data-tc="${i}" type="button">Copy</button>`).join('')+'<p class="m"></p>';
+}
+$('triBtn').addEventListener('click',tri);
+$('rollAll').addEventListener('click',()=>{
+  S.level=pick([1,2,3]);S.pal=pick(PAL).id;S.fin=pick(S.level===3?[...BEST3,...BEST3,'crt','disp','vhs']:REC[S.level]);
+  S.ar=pick(AR).v;S.decay='random';S.lim=S.level>=2&&Math.random()<.5?pick(['acc','thr','on','nob']):'none';
+  S.fig='surprise';S.occ='random';S.cast='random';S.weave=true;S.fae='any';
+  S.season=Math.random()<.35?'random':'none';S.nat=Math.random()<.35?'random':'none';S.keep=Math.random()<.3?'random':'none';
+  surprise();renderControls();update();
+});
+
+if(!S.sub.trim())surprise();
+if(!S.layer)genLayer();
+renderControls();update();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+{
+  "name": "arcadia-after-hours",
+  "version": "1.0.0",
+  "description": "Posts approved Drowned Arcadia images to X, one per hour.",
+  "scripts": {
+    "tick": "node src/bot.mjs tick",
+    "generate": "node src/bot.mjs generate",
+    "post": "node src/bot.mjs post",
+    "preview": "node src/bot.mjs preview"
+  },
+  "license": "UNLICENSED",
+  "dependencies": {
+    "jsdom": "^31.3.0"
+  },
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  }
+}

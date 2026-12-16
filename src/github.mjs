@@ -1,0 +1,79 @@
+// The approval queue lives in this repo: a GitHub issue per batch (tick to approve)
+// and a release per batch holding the images, so the git history stays tiny.
+import { secrets } from './config.mjs';
+
+const API = 'https://api.github.com';
+export const LABEL = 'arcadia-batch';
+
+async function gh(path, { method = 'GET', json, raw, headers = {}, base = API } = {}) {
+  const r = await fetch(path.startsWith('http') ? path : base + path, {
+    method,
+    headers: {
+      Authorization: `Bearer ${secrets.github}`,
+      Accept: 'application/vnd.github+json',
+      'X-GitHub-Api-Version': '2022-11-28',
+      ...(json ? { 'Content-Type': 'application/json' } : {}),
+      ...headers,
+    },
+    body: json ? JSON.stringify(json) : raw,
+  });
+  if (r.status === 204) return null;
+  if (headers.Accept === 'application/octet-stream') {
+    if (!r.ok) throw new Error(`GitHub ${method} ${path} ${r.status}`);
+    return Buffer.from(await r.arrayBuffer());
+  }
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) { const e = new Error(`GitHub ${method} ${path} ${r.status}: ${j.message || ''}`); e.status = r.status; throw e; }
+  return j;
+}
+
+const R = () => `/repos/${secrets.repo}`;
+
+export async function ensureLabel() {
+  try { await gh(`${R()}/labels`, { method: 'POST', json: { name: LABEL, color: 'a3ac8c', description: 'Daily image batch for approval' } }); }
+  catch (e) { if (e.status !== 422) throw e; } // 422 = already exists
+}
+
+export async function listBatches(state = 'open') {
+  const items = await gh(`${R()}/issues?state=${state}&labels=${LABEL}&sort=created&direction=asc&per_page=100`);
+  return items.filter(i => !i.pull_request);
+}
+
+export const getIssue = n => gh(`${R()}/issues/${n}`);
+export const updateIssue = (n, patch) => gh(`${R()}/issues/${n}`, { method: 'PATCH', json: patch });
+export const createIssue = (title, body) => gh(`${R()}/issues`, { method: 'POST', json: { title, body, labels: [LABEL] } });
+
+export async function createRelease(tag, name, body) {
+  return gh(`${R()}/releases`, { method: 'POST', json: { tag_name: tag, name, body, prerelease: true } });
+}
+
+export async function releaseByTag(tag) {
+  try { return await gh(`${R()}/releases/tags/${encodeURIComponent(tag)}`); }
+  catch (e) { if (e.status === 404) return null; throw e; }
+}
+
+export async function uploadAsset(release, name, buf, type) {
+  const url = release.upload_url.replace(/\{.*$/, '') + `?name=${encodeURIComponent(name)}`;
+  return gh(url, { method: 'POST', raw: buf, headers: { 'Content-Type': type, 'Content-Length': String(buf.length) } });
+}
+
+export async function downloadAsset(asset) {
+  return gh(`${R()}/releases/assets/${asset.id}`, { headers: { Accept: 'application/octet-stream' } });
+}
+
+// Scheduled workflows in public repos switch off after 60 days without activity.
+// A tiny commit every couple of weeks keeps the clock running.
+export async function heartbeat(now = new Date()) {
+  const path = `${R()}/contents/heartbeat.txt`;
+  let sha = null, last = 0;
+  try {
+    const f = await gh(path);
+    sha = f.sha;
+    last = Date.parse(Buffer.from(f.content, 'base64').toString('utf8').trim()) || 0;
+  } catch (e) { if (e.status !== 404) throw e; }
+  if (now - last < 14 * 864e5) return false;
+  await gh(path, { method: 'PUT', json: {
+    message: 'Keep the schedule awake', content: Buffer.from(now.toISOString() + '\n').toString('base64'), ...(sha ? { sha } : {}),
+  } });
+  return true;
+}

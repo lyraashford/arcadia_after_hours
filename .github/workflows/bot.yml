@@ -1,0 +1,55 @@
+name: Arcadia After Hours
+
+on:
+  schedule:
+    - cron: '7 * * * *'   # every hour at :07 (times are worked out in TIMEZONE by the script)
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'What to run'
+        type: choice
+        options: [tick, generate, post, preview]
+        default: tick
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: arcadia-after-hours
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: node src/bot.mjs "${{ inputs.mode || 'tick' }}"
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          X_API_KEY: ${{ secrets.X_API_KEY }}
+          X_API_SECRET: ${{ secrets.X_API_SECRET }}
+          X_ACCESS_TOKEN: ${{ secrets.X_ACCESS_TOKEN }}
+          X_ACCESS_SECRET: ${{ secrets.X_ACCESS_SECRET }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PAUSED: ${{ vars.PAUSED }}
+          DRY_RUN: ${{ vars.DRY_RUN }}
+          TIMEZONE: ${{ vars.TIMEZONE }}
+          BATCH_HOUR: ${{ vars.BATCH_HOUR }}
+          BATCH_SIZE: ${{ vars.BATCH_SIZE }}
+          POST_HOURS: ${{ vars.POST_HOURS }}
+          LEVEL1_HOURS: ${{ vars.LEVEL1_HOURS }}
+          LEVEL2_HOURS: ${{ vars.LEVEL2_HOURS }}
+          LEVEL3_HOURS: ${{ vars.LEVEL3_HOURS }}
+          IMAGE_MODEL: ${{ vars.IMAGE_MODEL }}
+          IMAGE_QUALITY: ${{ vars.IMAGE_QUALITY }}
+          CAPTION_MODEL: ${{ vars.CAPTION_MODEL }}
+          BASE_HASHTAG: ${{ vars.BASE_HASHTAG }}
+          IMAGE_CONCURRENCY: ${{ vars.IMAGE_CONCURRENCY }}
+          BATCH_LIFE_HOURS: ${{ vars.BATCH_LIFE_HOURS }}

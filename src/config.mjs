@@ -1,0 +1,68 @@
+// Settings. Every one of these can be changed without touching code:
+// GitHub repo → Settings → Secrets and variables → Actions → Variables tab.
+
+const v = (k, d) => (process.env[k] ?? '').trim() || d;
+
+// "7-17" → [7..17], "23-6" wraps past midnight, "8,12,20" and "0-23" work too.
+export function parseHours(s) {
+  const out = new Set();
+  for (const part of String(s).split(',').map(x => x.trim()).filter(Boolean)) {
+    const m = part.match(/^(\d{1,2})(?:-(\d{1,2}))?$/);
+    if (!m) continue;
+    const a = +m[1], b = m[2] != null ? +m[2] : a;
+    for (let h = a, i = 0; i < 24; h = (h + 1) % 24, i++) { out.add(h); if (h === b) break; }
+  }
+  return [...out].filter(h => h >= 0 && h < 24).sort((x, y) => x - y);
+}
+
+export const cfg = {
+  paused: v('PAUSED', 'false') === 'true',
+  dryRun: v('DRY_RUN', 'false') === 'true',
+  tz: v('TIMEZONE', 'America/New_York'),
+  batchHour: +v('BATCH_HOUR', '7'),
+  batchSize: Math.max(1, Math.min(60, +v('BATCH_SIZE', '30'))),
+  postHours: parseHours(v('POST_HOURS', '0-23')),
+  levelHours: {
+    1: parseHours(v('LEVEL1_HOURS', '7-17')),
+    2: parseHours(v('LEVEL2_HOURS', '18-22')),
+    3: parseHours(v('LEVEL3_HOURS', '23-6')),
+  },
+  imageModel: v('IMAGE_MODEL', 'gpt-image-2.6-sunburst'),
+  imageQuality: v('IMAGE_QUALITY', 'high'),
+  captionModel: v('CAPTION_MODEL', 'gpt-6-luna'),
+  baseTag: v('BASE_HASHTAG', '#DrownedArcadia'),
+  concurrency: Math.max(1, +v('IMAGE_CONCURRENCY', '3')),
+  // An unapproved batch stays open this long before it's closed.
+  batchLifeHours: +v('BATCH_LIFE_HOURS', '22'),
+};
+
+export const secrets = {
+  openai: process.env.OPENAI_API_KEY,
+  xConsumerKey: process.env.X_API_KEY,
+  xConsumerSecret: process.env.X_API_SECRET,
+  xAccessToken: process.env.X_ACCESS_TOKEN,
+  xAccessSecret: process.env.X_ACCESS_SECRET,
+  github: process.env.GITHUB_TOKEN,
+  repo: process.env.GITHUB_REPOSITORY,
+  owner: process.env.GITHUB_REPOSITORY_OWNER,
+};
+
+// Local clock helpers in the configured time zone.
+export function localParts(d = new Date(), tz = cfg.tz) {
+  const f = new Intl.DateTimeFormat('en-US', {
+    timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', hourCycle: 'h23', weekday: 'short',
+  });
+  const p = Object.fromEntries(f.formatToParts(d).map(x => [x.type, x.value]));
+  return { y: +p.year, m: +p.month, d: +p.day, hour: +p.hour, weekday: p.weekday,
+           date: `${p.year}-${p.month}-${p.day}` };
+}
+
+export function prettyTime(d = new Date(), tz = cfg.tz) {
+  return new Intl.DateTimeFormat('en-US', { timeZone: tz, month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }).format(d);
+}
+
+export function levelForHour(h) {
+  for (const lv of [1, 2, 3]) if (cfg.levelHours[lv].includes(h)) return lv;
+  return null;
+}
