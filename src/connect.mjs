@@ -69,7 +69,7 @@ export async function connect({ issue, owner, waitMs = 10 * 60_000, pollMs = 100
       let who = '';
       try { const me = await fetch('https://api.x.com/2/users/me', { headers: { Authorization: `Bearer ${j.access_token}` } }); who = (await me.json()).data?.username || ''; } catch {}
       const scopes = String(j.scope || '').split(/\s+/).filter(Boolean);
-      const hasMedia = !scopes.length || scopes.includes('media.write');
+      const hasMedia = !scopes.length || scopes.some(s => s === 'media' || s.startsWith('media.'));
       await gh.createComment(n, `✅ Connected${who ? ` as @${who}` : ''}. ${hasMedia ? 'Image uploads are allowed now, so the next posting slot should post for real.' : `⚠️ X didn't grant upload permission (granted: ${scopes.join(', ')}).`} You can delete the comment with the long address; that code is used up.`);
       return true;
     }
