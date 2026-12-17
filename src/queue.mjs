@@ -6,7 +6,7 @@ import { LEVEL_NAMES } from './style.mjs';
 const MARK = '<!-- arcadia-batch v1';
 const ITEM_RE = /^- \[([ xX])\] \*\*#(\d{2})\*\*(.*)$/;
 
-export function formatBatch({ tag, date, owner, items }) {
+export function formatBatch({ tag, date, owner, items, gen }) {
   const lines = [
     `${MARK} tag:${tag} -->`,
     `**Today's batch, ${date}.**${owner ? ` @${owner}` : ''}`,
@@ -14,6 +14,7 @@ export function formatBatch({ tag, date, owner, items }) {
     'Tick the ones you want posted. Unticked ones are skipped and never go up.',
     'To change a caption, edit this issue and rewrite the `>` line under the picture before it posts.',
     'Approved images go out one per scheduled hour, oldest batch first, matching the level to the time of day when it can.',
+    ...(gen ? ['', `Rolled with the generator as last changed ${gen.when}: [${gen.message.replace(/[\[\]]/g, '')}](${gen.url})`] : []),
     '',
     '---',
     '',

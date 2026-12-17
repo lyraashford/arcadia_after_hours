@@ -66,6 +66,14 @@ export async function listComments(n) {
 }
 export const createComment = (n, body) => gh(`${R()}/issues/${n}/comments`, { method: 'POST', json: { body } });
 
+// The newest commit that changed this file, as of the commit this run checked out.
+export async function lastCommitFor(path) {
+  const at = process.env.GITHUB_SHA ? `&sha=${process.env.GITHUB_SHA}` : '';
+  const list = await gh(`${R()}/commits?path=${encodeURIComponent(path)}&per_page=1${at}`);
+  const c = list[0];
+  return c ? { sha: c.sha, url: c.html_url, date: c.commit.committer?.date || c.commit.author?.date, message: c.commit.message.split('\n')[0] } : null;
+}
+
 export const getIssue = n => gh(`${R()}/issues/${n}`);
 export const updateIssue = (n, patch) => gh(`${R()}/issues/${n}`, { method: 'PATCH', json: patch });
 export const createIssue = (title, body) => gh(`${R()}/issues`, { method: 'POST', json: { title, body, labels: [LABEL] } });

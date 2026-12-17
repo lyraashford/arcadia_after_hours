@@ -2,9 +2,12 @@
 // Each comment of hers with an image is one post. Text in the comment becomes the
 // caption (hashtags at the end are used as the tags); with no text, the bot writes a
 // title and alt text itself. Her images jump the line: they take the next posting
-// slot before any batch image. When one posts, the bot replies under the comment.
+// slot before any batch image. A line of just "Level 2" (or 1, 3) files the image under
+// that level, so it waits for that level's hours. When one posts, the bot replies.
+// The top of the issue shows a queue panel the bot refreshes every run.
 
-import { cfg, secrets, prettyTime } from './config.mjs';
+import { cfg, secrets, prettyTime, levelForHour } from './config.mjs';
+import { LEVEL_NAMES } from './style.mjs';
 import * as gh from './github.mjs';
 
 export const INBOX_LABEL = 'arcadia-inbox';
@@ -16,6 +19,7 @@ export const INBOX_BODY = `**Drop your own images here and the bot posts them fo
 - **Caption:** whatever you type in the comment becomes the caption. Put hashtags at the end if you want your own, for example \`Moss on the stair #DrownedArcadia #victorian\`. Leave the text empty and the bot writes a title, hashtags and alt text for you.
 - **Notes that don't get posted:** put them under a line of just \`---\` (or start a line with \`Notes:\`). Everything below it, like the prompt you used, is saved in the archive with the image and never posted.
 - **Your images jump the line:** each one takes the next posting slot, before the batch images.
+- **Give it a level (optional):** add a line of just \`Level 1\`, \`Level 2\` or \`Level 3\`. Then it jumps the line for that level's hours only (Level 2 in the evening, Level 3 overnight) and gets that level's hashtags. That line is never posted. With no level line, it takes the very next slot, whatever the time.
 - **When it's posted,** the bot replies under your comment with a ✅ and the link. To cancel one before then, delete your comment.
 
 Only your comments count, and this issue is locked so nobody else can add to it. Leave it open and pinned. Like everything in this repo, comments here are public to anyone who finds the repo.`;
@@ -41,7 +45,13 @@ export function imagesIn(body) {
 // archived with the image, never posted.
 const clean = t => t.replace(/!\[[^\]]*\]\([^)]*\)/g, ' ').replace(/<[^>]+>/g, ' ');
 export function captionOf(body) {
-  const lines = body.replace(/\r\n/g, '\n').split('\n');
+  let level = 0;
+  const lines = body.replace(/\r\n/g, '\n').split('\n').filter(l => {
+    const m = l.match(/^\s*\**\s*level\s*:?\s*([123])\s*\**\s*$/i);
+    if (m && !level) { level = +m[1]; return false; }
+    return true;
+  });
+  body = lines.join('\n');
   const cut = lines.findIndex(l => /^\s*(-{3,}|notes\s*:)/i.test(l));
   const top = cut >= 0 ? lines.slice(0, cut).join('\n') : body;
   const notes = cut >= 0 ? clean(lines.slice(cut).join('\n').replace(/^\s*(-{3,}|notes\s*:)/i, '')).trim() : '';
@@ -49,7 +59,7 @@ export function captionOf(body) {
   const words = text ? text.split(' ') : [];
   const tags = [];
   while (words.length && /^#\w+$/.test(words[words.length - 1])) tags.unshift(words.pop());
-  return { caption: words.join(' '), tags, notes };
+  return { caption: words.join(' '), tags, notes, level };
 }
 
 // What the bot has already handled, from its own replies.
@@ -75,17 +85,53 @@ export async function loadInbox() {
   return { issue, comments };
 }
 
-// Her oldest comment with an image that the bot hasn't dealt with yet.
-export function nextOwn({ comments }) {
-  const done = handled(comments, { dryRun: cfg.dryRun });
+// Her comments with an image that the bot hasn't dealt with yet, oldest first.
+export function pendingOwn({ comments }) {
+  const done = handled(comments, { dryRun: cfg.dryRun }), out = [];
   for (const c of comments) {
     if (c.user?.login?.toLowerCase() !== String(secrets.owner || '').toLowerCase()) continue;
     if (done.has(String(c.id))) continue;
     const urls = imagesIn(c.body || '');
     if (!urls.length) continue;
-    return { comment: c, url: urls[0], extra: urls.length - 1, ...captionOf(c.body || '') };
+    out.push({ comment: c, url: urls[0], extra: urls.length - 1, ...captionOf(c.body || '') });
   }
-  return null;
+  return out;
+}
+
+// Her oldest waiting image. With a level, only images of that level or with no level;
+// with null, any of them.
+export function nextOwn(box, want = null) {
+  return pendingOwn(box).find(o => want == null || !o.level || o.level === want) || null;
+}
+
+// ---------- The queue panel at the top of this issue ----------
+const PANEL_START = '<!-- queue-panel -->', PANEL_END = '<!-- /queue-panel -->';
+export function perDay() {
+  const n = { 1: 0, 2: 0, 3: 0 };
+  for (const h of cfg.postHours) { const lv = levelForHour(h); if (lv) n[lv]++; }
+  return n;
+}
+const days = (x, d) => !d ? '—' : x === 0 ? '**empty**' : x / d < 1 ? `**under a day**` : `about ${(Math.round(x / d * 2) / 2).toString().replace(/\.0$/, '')} day${x / d >= 1.25 ? 's' : ''}`;
+export function panel({ batch, own, mix, gen, now }) {
+  const d = perDay(), free = own[0] || 0;
+  const rows = [1, 2, 3].map(lv => `| Level ${lv} · ${LEVEL_NAMES[lv]} | ${batch[lv]} | ${own[lv] || 0} | ${d[lv]} | ${days(batch[lv] + (own[lv] || 0), d[lv])} |`);
+  const mixTxt = mix ? [1, 2, 3].map(lv => `${mix[lv] || 0} Level ${lv}`).join(', ') : '';
+  const notes = [
+    free ? `Plus ${free} of your images with no level, which take the very next slot whatever the time.` : null,
+    `When a level runs out, its hours borrow from the other levels.${mixTxt ? ` Each morning's batch makes ${mixTxt}, before your review.` : ''}`,
+    gen ? `Generator: last changed ${prettyTime(new Date(gen.date))}, [${gen.message.replace(/[\[\]]/g, '')}](${gen.url})` : null,
+  ].filter(Boolean);
+  return [PANEL_START, `### 📊 Queue, as of ${prettyTime(now)}`, '',
+    '| Level | Approved batch images | Your images | Posts a day | Lasts |', '|---|---|---|---|---|', ...rows, '',
+    ...notes.flatMap(n => [n, '']),
+    '_The bot refreshes this every hour. Everything below is the instructions._', PANEL_END, '', '---', ''].join('\n');
+}
+export function withPanel(body, p) {
+  const b = body || INBOX_BODY;
+  const i = b.indexOf(PANEL_START), j = b.indexOf(PANEL_END);
+  let rest = i >= 0 && j > i ? b.slice(j + PANEL_END.length).replace(/^\s*---\s*/, '') : b;
+  if (!rest.includes('Give it a level')) rest = INBOX_BODY; // older instructions: refresh them
+  return p + '\n' + rest.trimStart();
 }
 
 export async function download(url) {

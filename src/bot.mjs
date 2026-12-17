@@ -101,8 +101,11 @@ export async function generate(now = new Date()) {
   const meta = items.map(({ url, ...rest }) => rest);
   await gh.uploadAsset(release, 'batch.json', Buffer.from(JSON.stringify(meta, null, 2)), 'application/json');
 
+  let gen = null;
+  try { const c = await gh.lastCommitFor('generator/generator.html'); if (c) gen = { ...c, when: prettyTime(new Date(c.date)) }; }
+  catch (e) { log(`Couldn't look up the generator version: ${e.message}`); }
   const dateLabel = new Intl.DateTimeFormat('en-US', { timeZone: cfg.tz, weekday: 'long', month: 'long', day: 'numeric' }).format(now);
-  const issue = await gh.createIssue(`☾ Batch · ${dateLabel}`, formatBatch({ tag, date: dateLabel, owner: secrets.owner, items }));
+  const issue = await gh.createIssue(`☾ Batch · ${dateLabel}`, formatBatch({ tag, date: dateLabel, owner: secrets.owner, items, gen }));
   log(`Batch ready for approval: ${issue.html_url}`);
   try { if (await gh.heartbeat(now)) log('Heartbeat committed.'); } catch (e) { log(`Heartbeat skipped: ${e.message}`); }
   return issue;
@@ -140,12 +143,31 @@ export function lastPostAt(issues) {
   return last;
 }
 
-// Picks the next approved, unposted image. Prefers the level that owns this hour.
-export function pickNext(batches, hour) {
+// Picks the next approved, unposted image. Prefers the level that owns this hour;
+// with strict, only that level.
+export function pickNext(batches, hour, { strict = false } = {}) {
   const want = levelForHour(hour);
   const queue = [];
   for (const b of batches) for (const it of parseBatch(b.body, { dryRun: cfg.dryRun })) if (it.approved && !it.posted) queue.push({ issue: b, it });
-  return queue.find(q => q.it.level === want) || queue[0] || null;
+  return queue.find(q => q.it.level === want) || (strict ? null : queue[0]) || null;
+}
+
+// Approved, unposted batch images per level, and her waiting images per level (0 = no level).
+export function queueCounts(batches, box) {
+  const batch = { 1: 0, 2: 0, 3: 0 }, own = { 0: 0, 1: 0, 2: 0, 3: 0 };
+  for (const b of batches) for (const it of parseBatch(b.body, { dryRun: cfg.dryRun })) if (it.approved && !it.posted && batch[it.level] != null) batch[it.level]++;
+  if (box) for (const o of inbox.pendingOwn(box)) own[o.level || 0]++;
+  return { batch, own };
+}
+
+async function refreshPanel(batches, box, now) {
+  if (!box) return;
+  const { batch, own } = queueCounts(batches, box);
+  const mix = {}; for (const lv of levelMix()) if (lv) mix[lv] = (mix[lv] || 0) + 1;
+  let gen = null; try { gen = await gh.lastCommitFor('generator/generator.html'); } catch {}
+  const body = inbox.withPanel(box.issue.body, inbox.panel({ batch, own, mix, gen, now }));
+  if (body !== box.issue.body) { await gh.updateIssue(box.issue.number, { body }); box.issue.body = body; }
+  log(`Queue: L1 ${batch[1]}+${own[1]}, L2 ${batch[2]}+${own[2]}, L3 ${batch[3]}+${own[3]}, no level ${own[0]}`);
 }
 
 async function signInCheck() {
@@ -161,11 +183,12 @@ async function postOwn(issue, own, now) {
     const img = await inbox.download(own.url);
     let caption = own.caption, tags = own.tags, alt = '';
     try {
-      const p = await writePost({ level: 1, finish: 'unknown', prompt: "(No prompt: this is the account owner's own image. Title and describe it from the picture.)" }, img, []);
+      const p = await writePost({ level: own.level || 1, finish: 'unknown', prompt: "(No prompt: this is the account owner's own image. Title and describe it from the picture.)" }, img, []);
       if (!caption) caption = p.caption;
       alt = p.alt;
     } catch (e) { log(`Own image: couldn't write a caption or alt text (${e.message})`); }
-    if (!tags.length) tags = [cfg.baseTag, TAGS[1][Math.floor(Math.random() * TAGS[1].length)]];
+    const pool = TAGS[own.level] || TAGS[1];
+    if (!tags.length) tags = [cfg.baseTag, pool[Math.floor(Math.random() * pool.length)]];
     const text = postText(caption || '', tags);
     const note = own.extra ? `\n\n(Only the first image in a comment is used. Put the others in comments of their own.)` : '';
     if (cfg.dryRun) {
@@ -199,11 +222,11 @@ export async function post(now = new Date(), { force = false } = {}) {
     const fixed = restoreImages(b.body);
     if (fixed !== b.body) { await gh.updateIssue(b.number, { body: fixed }); b.body = fixed; log(`Restored the pictures in batch #${b.number}.`); }
   }
+  let box = null;
+  try { box = await inbox.loadInbox(); } catch (e) { log(`Inbox unavailable: ${e.message}`); }
   if (!force && !cfg.dryRun && !hasX()) {
     log('Waiting for the X keys to be added (or set DRY_RUN=true in settings.txt). Not posting yet.');
   } else {
-    let box = null;
-    try { box = await inbox.loadInbox(); } catch (e) { log(`Inbox unavailable: ${e.message}`); }
     let due = force, slotHour = lp.hour;
     if (!force) {
       const slot = slotStart(now);
@@ -213,16 +236,23 @@ export async function post(now = new Date(), { force = false } = {}) {
       if (!due) log(slot ? `Already posted for the ${prettyTime(slot)} slot.` : 'No posting hours set.');
       else if (!cfg.postHours.includes(lp.hour)) log(`Catching up the ${prettyTime(slot)} slot (GitHub ran this late).`);
     }
-    // Her own images jump the line.
-    let ownDone = false;
-    if (due && box) {
-      for (let own; !ownDone && (own = inbox.nextOwn(box));) {
-        ownDone = await postOwn(box.issue, own, now);
-        if (!ownDone) box.comments.push({ body: `<!-- inbox-skip:${own.comment.id} -->` }); // try her next one
+    // Her own images jump the line: first hers for this hour's level (or with no level),
+    // then batch images of this level, then hers of another level, then any batch image.
+    const want = levelForHour(slotHour);
+    const tryOwn = async lv => {
+      let done = false;
+      for (let own; !done && (own = inbox.nextOwn(box, lv));) {
+        done = await postOwn(box.issue, own, now);
+        box.comments.push({ body: `<!-- inbox-${done ? 'done' : 'skip'}:${own.comment.id} -->` }); // done drops it from the count; skip tries her next one
       }
-    }
+      return done;
+    };
+    let ownDone = false;
+    if (due && box) ownDone = await tryOwn(want);
+    let next = due && !ownDone ? pickNext(batches, slotHour, { strict: true }) : null;
+    if (due && !ownDone && !next && box) ownDone = await tryOwn(null);
+    if (due && !ownDone && !next) next = pickNext(batches, slotHour);
     if (due && !ownDone) {
-    const next = pickNext(batches, slotHour);
     if (!next) log('Nothing approved and waiting. Skipping this hour.');
     else {
       const { issue, it } = next;
@@ -270,6 +300,8 @@ export async function post(now = new Date(), { force = false } = {}) {
     }
     }
   }
+
+  try { await refreshPanel(batches, box, now); } catch (e) { log(`Queue panel not updated: ${e.message}`); }
 
   // Close batches that are done: old enough to have been reviewed, nothing approved left.
   // Never in practice mode, so practice runs can't use up a batch.
