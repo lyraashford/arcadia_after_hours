@@ -450,16 +450,82 @@ const AGED={
  'A potting shed lined with bell jars':['bell jars cracked and broken on the bench','towers of pots toppled and smashed','tools fallen from their nails']};
 for(const s of SET)if(AGED[s.t])s.a=AGED[s.t];
 
+// Botanical plate specimens. l = label (Latin, as a Victorian plate would print it), c = common name,
+// g = groups, t = what to draw. Colors are named on purpose: unnamed flowers drift pink and bright.
+const SPG=[['any','Any'],['apo','Victorian apothecary'],['hedge','Countryside herbs and wildflowers'],['wood','Woodland'],['glass','Glasshouse exotics']];
 const SPEC=[
- {l:'Fatsia japonica',t:'one glossy, toothed, palmate fatsia leaf with a branching panicle of cream umbels'},
- {l:'Polystichum setiferum',t:'a soft shield fern frond beside an unfurling fiddlehead studied separately'},
- {l:'Hedera helix',t:'a trailing ivy stem with clusters of olive-green berries'},
- {l:'Lunaria annua',t:'a stem of honesty seedpods, translucent pale silver discs'},
- {l:'Quercus robur',t:'an oak sprig with lobed leaves and two acorns in their cups'},
- {l:'Digitalis purpurea',t:'a foxglove spike with pale cream bells'},
- {l:'Osmunda regalis',t:'a royal fern frond with its tan fertile tips'},
- {l:'Usnea barbata',t:'a hanging tuft of beard lichen on a twig'},
- {l:'Fagus sylvatica',t:'a beech sprig with copper-brown leaves and split beechnut husks'}];
+ // Victorian apothecary
+ {l:'Atropa belladonna',c:'Deadly nightshade',g:['apo'],t:'a deadly nightshade stem with dull plum-brown bell flowers and glossy, ink-dark berries, each sitting in its star-shaped green calyx'},
+ {l:'Papaver somniferum',c:'Opium poppy',g:['apo'],t:'a dried opium poppy seed head, a grey-green capsule with its flat, ridged crown, beside a single wavy blue-grey leaf'},
+ {l:'Valeriana officinalis',c:'Valerian',g:['apo','hedge'],t:'a valerian stem with rounded clusters of tiny pale cream flowers and finely divided leaves, its pale knotted rootstock drawn separately below'},
+ {l:'Hyoscyamus niger',c:'Henbane',g:['apo'],t:'a henbane stem with pale cream, funnel-shaped flowers netted in fine dusky-plum veins, and soft, hairy, deeply toothed leaves'},
+ {l:'Conium maculatum',c:'Hemlock',g:['apo','hedge'],t:'a hemlock stem with flat umbels of tiny white flowers, finely cut fern-like leaves and a smooth stalk blotched with mauve-brown spots'},
+ {l:'Salvia officinalis',c:'Common sage',g:['apo'],t:'a sprig of garden sage with soft, pebbled grey-green leaves, one leaf turned to show its pale felted underside'},
+ {l:'Artemisia absinthium',c:'Wormwood',g:['apo'],t:'a wormwood stem with silvery-grey, deeply divided leaves and nodding sprays of tiny pale yellow flower heads'},
+ {l:'Marrubium vulgare',c:'Horehound',g:['apo'],t:'a horehound stem with wrinkled, woolly grey-green leaves and whorls of tiny white flowers around the stalk'},
+ {l:'Glycyrrhiza glabra',c:'Liquorice',g:['apo'],t:'a liquorice stem with pinnate leaves and a length of fibrous brown root, cut to show its tan interior'},
+ {l:'Aconitum napellus',c:'Monkshood',g:['apo'],t:'a monkshood spike with hooded flowers in faded mauve-grey and deeply cut, palmate leaves'},
+ {l:'Mandragora officinarum',c:'Mandrake',g:['apo'],t:'a mandrake drawn whole: a flat rosette of crinkled, dark green leaves above a pale, forked root'},
+ {l:'Cinchona officinalis',c:'Cinchona, Peruvian bark',g:['apo','glass'],t:'a cinchona sprig with glossy oval leaves and small tubular cream flowers, with curled quills of dried brown bark drawn separately'},
+ {l:'Matricaria chamomilla',c:'Chamomile',g:['apo','hedge'],t:'a chamomile stem with small white daisy flowers around domed yellow centers and feathery, thread-fine leaves'},
+ {l:'Mentha piperita',c:'Peppermint',g:['apo'],t:'a peppermint sprig with toothed, dark green leaves on a square, dusky plum-brown stem'},
+ {l:'Digitalis purpurea',c:'Foxglove',g:['apo','hedge','wood'],t:'a foxglove spike with pale cream bells'},
+ // Countryside herbs and wildflowers
+ {l:'Anthriscus sylvestris',c:'Cow parsley',g:['hedge'],t:'a cow parsley stem with lacy, flat-topped umbels of tiny white flowers and finely divided, fern-like leaves'},
+ {l:'Achillea millefolium',c:'Yarrow',g:['hedge','apo'],t:'a yarrow stem with a flat cluster of tiny cream flowers and feathery, finely divided leaves'},
+ {l:'Sambucus nigra',c:'Elder',g:['hedge','apo'],t:'an elder sprig with a broad, flat spray of creamy elderflowers and toothed, pinnate leaves'},
+ {l:'Filipendula ulmaria',c:'Meadowsweet',g:['hedge','apo'],t:'a meadowsweet stem with frothy clusters of tiny cream flowers and dark green, pinnate leaves with silvery undersides'},
+ {l:'Lonicera periclymenum',c:'Honeysuckle',g:['hedge','wood'],t:'a twining honeysuckle stem with a whorl of long, tubular flowers in cream and pale butter-yellow and oval, paired leaves'},
+ {l:'Crataegus monogyna',c:'Hawthorn',g:['hedge'],t:'a hawthorn sprig with clusters of small white five-petaled blossoms, deeply lobed leaves and one sharp thorn'},
+ {l:'Primula vulgaris',c:'Primrose',g:['hedge','wood'],t:'a primrose plant with pale butter-yellow flowers and a rosette of crinkled, tongue-shaped leaves'},
+ {l:'Taraxacum officinale',c:'Dandelion clock',g:['hedge','apo'],t:'a dandelion seed head, a perfect sphere of fine pale seeds on a hollow stalk, with a toothed leaf and a few seeds drifting free'},
+ {l:'Dipsacus fullonum',c:'Teasel',g:['hedge'],t:'a dried teasel head, spiny and tan, held in its upcurved bracts on a prickly stem'},
+ {l:'Clematis vitalba',c:'Old man’s beard',g:['hedge'],t:'a twist of wild clematis with silky, feathery grey-white seed heads on a woody vine'},
+ {l:'Briza media',c:'Quaking grass',g:['hedge'],t:'a few stems of quaking grass with small, nodding, heart-shaped seed heads in straw and olive'},
+ {l:'Urtica dioica',c:'Stinging nettle',g:['hedge','apo'],t:'a stinging nettle stem with toothed, heart-shaped leaves and hanging strings of tiny green flowers'},
+ {l:'Humulus lupulus',c:'Hop',g:['hedge','apo'],t:'a hop bine with papery pale green cones and rough, three-lobed leaves'},
+ {l:'Lunaria annua',c:'Honesty',g:['hedge'],t:'a stem of honesty seedpods, translucent pale silver discs'},
+ // Woodland
+ {l:'Polystichum setiferum',c:'Soft shield fern',g:['wood'],t:'a soft shield fern frond beside an unfurling fiddlehead studied separately'},
+ {l:'Hedera helix',c:'Ivy',g:['wood','hedge'],t:'a trailing ivy stem with clusters of olive-green berries'},
+ {l:'Quercus robur',c:'English oak',g:['wood'],t:'an oak sprig with lobed leaves and two acorns in their cups'},
+ {l:'Osmunda regalis',c:'Royal fern',g:['wood'],t:'a royal fern frond with its tan fertile tips'},
+ {l:'Usnea barbata',c:'Beard lichen',g:['wood'],t:'a hanging tuft of beard lichen on a twig'},
+ {l:'Fagus sylvatica',c:'Beech',g:['wood'],t:'a beech sprig with copper-brown leaves and split beechnut husks'},
+ {l:'Asplenium scolopendrium',c:'Hart’s-tongue fern',g:['wood'],t:'a hart’s-tongue fern with long, glossy, strap-shaped fronds, their undersides lined with rows of rust-brown spores'},
+ {l:'Anemone nemorosa',c:'Wood anemone',g:['wood'],t:'a wood anemone with a single white flower above a ruff of three deeply cut leaves'},
+ {l:'Oxalis acetosella',c:'Wood sorrel',g:['wood'],t:'a wood sorrel plant with clover-like, half-folded leaves and a small white flower with fine grey veins'},
+ {l:'Galanthus nivalis',c:'Snowdrop',g:['wood'],t:'a snowdrop with a single nodding white flower marked green at the tips and two narrow grey-green leaves, its small bulb drawn below'},
+ {l:'Convallaria majalis',c:'Lily of the valley',g:['wood'],t:'a lily of the valley stem with a row of small, nodding white bells beside two broad leaves'},
+ {l:'Corylus avellana',c:'Hazel',g:['wood','hedge'],t:'a hazel twig with pale yellow-green catkins, and two hazelnuts in ragged green husks drawn separately'},
+ {l:'Betula pendula',c:'Silver birch',g:['wood'],t:'a silver birch twig with small, toothed, diamond-shaped leaves and slender catkins, beside a curl of papery white bark'},
+ {l:'Fraxinus excelsior',c:'Ash',g:['wood','hedge'],t:'an ash sprig with pinnate leaves and a hanging bunch of winged seeds, the ash keys'},
+ {l:'Polytrichum commune',c:'Haircap moss',g:['wood'],t:'a clump of haircap moss with star-like green shoots and tall, slender stalks topped with capsules'},
+ {l:'Cladonia pyxidata',c:'Pixie cup lichen',g:['wood'],t:'a cluster of pixie cup lichen, tiny grey-green goblets rising from a scaly base on a scrap of bark'},
+ {l:'Galium odoratum',c:'Sweet woodruff',g:['wood'],t:'a sweet woodruff stem with whorls of narrow leaves like a ruff and a cluster of tiny star-shaped white flowers'},
+ // Glasshouse exotics (period names where the Victorians used another one)
+ {l:'Fatsia japonica',c:'Fatsia',g:['glass'],t:'one glossy, toothed, palmate fatsia leaf with a branching panicle of cream umbels'},
+ {l:'Victoria regia',c:'Giant water lily',g:['glass'],t:'a giant Amazon water lily: a vast round leaf with an upturned rim seen from above, a single cream flower, and the leaf’s ribbed, spined underside studied separately'},
+ {l:'Cypripedium insigne',c:'Slipper orchid',g:['glass'],t:'a slipper orchid with a glossy olive-green pouch, a broad cream and pale green dorsal sepal speckled with brown spots, and strap-like leaves'},
+ {l:'Angraecum sesquipedale',c:'Comet orchid',g:['glass'],t:'a comet orchid with a waxy, star-shaped ivory flower trailing an extremely long, slender green spur'},
+ {l:'Nepenthes rafflesiana',c:'Pitcher plant',g:['glass'],t:'a pitcher plant leaf whose tendril ends in a pale green pitcher mottled with dull maroon, its lid half open'},
+ {l:'Dionaea muscipula',c:'Venus flytrap',g:['glass'],t:'a Venus flytrap rosette with hinged traps fringed with fine teeth, pale green flushed dull wine-brown inside, one trap open and one closed'},
+ {l:'Monstera deliciosa',c:'Monstera',g:['glass'],t:'a single large monstera leaf, deeply split and pierced with oval holes, with a length of aerial root'},
+ {l:'Camellia japonica',c:'Camellia',g:['glass'],t:'a camellia sprig with one perfectly formed white double flower and glossy, dark green leaves'},
+ {l:'Gardenia florida',c:'Gardenia',g:['glass'],t:'a gardenia sprig with a waxy, creamy white flower and glossy, dark green leaves'},
+ {l:'Dicksonia antarctica',c:'Tree fern',g:['glass'],t:'a tree fern crozier unfurling from a section of fibrous brown trunk, beside one finely divided frond'},
+ {l:'Adiantum capillus-veneris',c:'Maidenhair fern',g:['glass','wood'],t:'a maidenhair fern frond with delicate fan-shaped leaflets on thin, wiry, dark brown stems'},
+ {l:'Aspidistra elatior',c:'Aspidistra',g:['glass'],t:'an aspidistra with long, glossy, lance-shaped dark green leaves rising from the base and one small, dull plum-brown flower at soil level'},
+ {l:'Howea forsteriana',c:'Kentia palm',g:['glass'],t:'a kentia palm frond, long and gracefully arching, with drooping dark green leaflets'},
+ {l:'Tillandsia usneoides',c:'Spanish moss',g:['glass'],t:'a hanging tangle of Spanish moss, silvery grey-green threads covered in tiny curling scales'},
+ {l:'Amorphophallus titanum',c:'Titan arum',g:['glass'],t:'a titan arum: a tall, ribbed, frilled spathe in dusky maroon-brown cupped around a towering pale spadix'}];
+const specPool=()=>S.spg&&S.spg!=='any'?SPEC.filter(x=>x.g.includes(S.spg)):SPEC;
+const curSpec=()=>SPEC.findIndex(x=>x.l===S.label&&S.sub.includes(x.t));
+function pickSpec(i){
+  const sp=i!=null?SPEC[i]:pick(specPool());S.setId=null;S.indoor=null;S.label=sp.l;
+  S.sub=`A single specimen study of ${sp.t}, centered on the page.`;
+  $('sub').value=S.sub;genLayer();
+}
 
 const FIGS=['a young man with {C} hair in a long olive greatcoat','a young woman with {C} hair in a cream lace dress and a straw hat','a scholar with {C} hair in wire spectacles and a taupe waistcoat','a young woman with {C} hair in a sage hooded cloak','a gentleman with {C} hair in a cream poet shirt','a young man with tousled {C} curls in a moss-green waistcoat','a melancholy heroine in a loose cream gown with her long {C} hair unbound,','a bride with {C} hair in a cream lace gown with a veil of flowering stems,','a young couple, a woman with {C} hair in a cream lace gown and a man with {M} hair in a taupe frock coat,','a small child with {C} hair in a cream pinafore','an aristocrat with {C} hair in a tailored dove-grey frock coat'];
 const HAIR=[['ash','Ash brown','ash-brown',3],['light','Light brown','light-brown',3],['dark','Dark brown','dark-brown',3],['chestnut','Chestnut','chestnut-brown',2],['honey','Honey blond','honey-blond',2],['ashb','Ash blond','ash-blond',2],['auburn','Auburn','auburn',1],['black','Near-black','near-black',0],['grey','Silver-grey','silver-grey',0]];
@@ -730,7 +796,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const opt=(v,n,on)=>`<option value="${esc(v)}"${on?' selected':''}>${esc(n)}</option>`;
 
 const KEY='da-prompt-gen-v1',HKEY='da-prompt-gen-hist-v1';
-const DEF={level:1,sub:'',setId:null,indoor:null,weave:true,decay:'random',lim:'none',fig:'surprise',occ:'random',cast:'random',pal:'under',bruise:'keep',fin:'story',ex:{},label:'',ar:'2:3',arIn:true,layer:null,dmig:1,cmood:'surprise',hair:'surprise',hair2:'surprise',decay1:'none',season:'none',nat:'none',keep:'none',fae:'any',mb:'off',mbStyle:'pinned',mbSw:true,mbIcons:false,grid:'men'};
+const DEF={level:1,sub:'',setId:null,indoor:null,weave:true,decay:'random',lim:'none',fig:'surprise',occ:'random',cast:'random',pal:'under',bruise:'keep',fin:'story',ex:{},label:'',spg:'any',ar:'2:3',arIn:true,layer:null,dmig:1,cmood:'surprise',hair:'surprise',hair2:'surprise',decay1:'none',season:'none',nat:'none',keep:'none',fae:'any',mb:'off',mbStyle:'pinned',mbSw:true,mbIcons:false,grid:'men'};
 let S=JSON.parse(JSON.stringify(DEF));
 let H=[];
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s){if(!s.dmig){s.decay1='none';s.decay='random';s.dmig=1;s.layer=null}S=Object.assign(S,s)}}catch(e){}
@@ -802,11 +868,8 @@ function useSetting(i){
   $('sub').value=S.sub;genLayer();
 }
 function surprise(){
-  if(S.fin==='bot'){
-    const sp=pick(SPEC);S.setId=null;S.indoor=null;S.label=sp.l;
-    S.sub=`A single specimen study of ${sp.t}, centered on the page.`;
-    $('sub').value=S.sub;genLayer();
-  }else useSetting(Math.floor(Math.random()*SET.length));
+  if(S.fin==='bot')pickSpec();
+  else useSetting(Math.floor(Math.random()*SET.length));
 }
 
 function shades(p){if(p.id==='bruise'&&S.bruise==='brown')return['slate','dbm'];if(p.id==='bruise'&&S.bruise==='drop')return['slate','mahogany'];return p.s.slice(3)}
@@ -853,6 +916,12 @@ function renderControls(){
   $('fin').innerHTML=`<optgroup label="Level 1 media">${FIN.filter(f=>f.g===1).map(fl).join('')}</optgroup><optgroup label="Level 2–3 media">${FIN.filter(f=>f.g===2).map(fl).join('')}</optgroup>`;
   const f=FIN.find(x=>x.id===S.fin);
   let fo='';
+  if(f.id==='bot'){
+    const ci=curSpec(),so=(x,k)=>opt(k,`${x.c} (${x.l})`,ci===k),srt=a=>a.sort((a,b)=>a[0].c.localeCompare(b[0].c));
+    const all=SPEC.map((x,k)=>[x,k]);
+    const list_=S.spg&&S.spg!=='any'?srt(all.filter(([x])=>x.g.includes(S.spg))).map(([x,k])=>so(x,k)).join(''):SPG.slice(1).map(([g,n])=>`<optgroup label="${n}">${srt(all.filter(([x])=>x.g[0]===g)).map(([x,k])=>so(x,k)).join('')}</optgroup>`).join('');
+    fo+=`<div class="g2" style="margin:10px 0 0"><div class="fld" style="margin:0"><label for="spg">Specimen group</label><select id="spg">${SPG.map(([v,n])=>opt(v,n,(S.spg||'any')===v)).join('')}</select></div><div class="fld" style="margin:0"><div class="lh"><label for="spec">Specimen</label><button class="lk" id="randSpec" type="button">Random specimen</button></div><select id="spec">${ci<0?opt('','Your own',true):''}${list_}</select></div></div>`;
+  }
   if(f.id==='bot')fo+=`<div class="fld" style="margin:10px 0 0"><label for="label">Label text</label><input type="text" id="label" value="${esc(S.label)}" placeholder="e.g. Fatsia japonica"></div>`;
   if(f.x)fo+=`<div class="xr">${f.x.map(x=>`<label class="chk"><input type="checkbox" data-x="${f.id}.${x.id}" ${exOn(f.id,x)?'checked':''}> ${esc(x.l)}</label>`).join('')}</div>`;
   $('finOpt').innerHTML=fo;
@@ -1078,7 +1147,7 @@ document.addEventListener('change',e=>{
   const s=e.target.dataset.s;
   if(s){
     S[s]=e.target.value;
-    if(s==='fin'&&S.fin==='bot'){S.setId=null;S.indoor=null}
+    if(s==='fin'&&S.fin==='bot'){if(S.setId!=null||!S.sub.trim())pickSpec();S.setId=null;S.indoor=null}
     if(LAYER_KEYS.includes(s))genLayer();
     renderControls();update();return;
   }
@@ -1089,7 +1158,7 @@ $('set').addEventListener('change',e=>{
   if(v===''){S.setId=null;S.indoor=null;genLayer()}else useSetting(+v);
   renderControls();update();
 });
-$('randSet').addEventListener('click',()=>{if(S.fin==='bot')return;useSetting(Math.floor(Math.random()*SET.length));renderControls();update()});
+$('randSet').addEventListener('click',()=>{if(S.fin==='bot'){pickSpec();renderControls();update();return}useSetting(Math.floor(Math.random()*SET.length));renderControls();update()});
 $('sub').addEventListener('input',e=>{S.sub=e.target.value;if(!S.sub.trim()){S.setId=null;S.indoor=null}update()});
 function layerFits(){
   const L=S.layer||{},txt=[L.decay,L.fig,L.occ,L.cast].filter(Boolean).join(' '),F=feats();
@@ -1100,6 +1169,11 @@ $('sub').addEventListener('change',()=>{if(S.setId!=null&&!S.sub.startsWith(SET[
 document.addEventListener('input',e=>{if(e.target.id==='label'){S.label=e.target.value;update()}});
 $('weave').addEventListener('change',e=>{S.weave=e.target.checked;renderControls();update()});
 $('arIn').addEventListener('change',e=>{S.arIn=e.target.checked;update()});
+document.addEventListener('change',e=>{
+  if(e.target.id==='spg'){S.spg=e.target.value;const ci=curSpec();if(ci<0||!specPool().includes(SPEC[ci]))pickSpec();renderControls();update();return}
+  if(e.target.id==='spec'){if(e.target.value!=='')pickSpec(+e.target.value);renderControls();update();return}
+});
+document.addEventListener('click',e=>{if(e.target.id==='randSpec'){pickSpec();renderControls();update()}});
 document.addEventListener('change',e=>{if(e.target.id==='mbSw'){S.mbSw=e.target.checked;update()}if(e.target.id==='mbIcons'){S.mbIcons=e.target.checked;update()}});
 $('clear').addEventListener('click',()=>{S.sub='';S.setId=null;S.indoor=null;genLayer();renderControls();update();$('sub').focus()});
 $('reroll').addEventListener('click',()=>{
@@ -1169,7 +1243,7 @@ $('triBtn').addEventListener('click',tri);
 $('rollAll').addEventListener('click',()=>{
   S.level=pick([1,2,3]);S.pal=pick(PAL).id;S.fin=pick(S.level===3?[...BEST3,...BEST3,'crt','disp','vhs']:REC[S.level]);
   S.ar=pick(AR).v;S.decay='random';S.lim=S.level>=2&&Math.random()<.5?pick(['acc','thr','on','nob']):'none';
-  S.fig='surprise';S.occ='random';S.cast='random';S.weave=true;S.fae='any';
+  S.fig='surprise';S.occ='random';S.cast='random';S.weave=true;S.fae='any';S.spg='any';
   S.season=Math.random()<.35?'random':'none';S.nat=Math.random()<.35?'random':'none';S.keep=Math.random()<.3?'random':'none';
   surprise();
   if(S.setId!=null){
