@@ -12,7 +12,7 @@ import { usesOAuth2, accessToken } from './xauth.mjs';
 import * as inbox from './inbox.mjs';
 import * as gh from './github.mjs';
 import { formatBatch, parseBatch, markPosted, isBatch, tagOf, restoreImages } from './queue.mjs';
-import { TAGS, FINISH_TAGS, XMAS_TAG } from './style.mjs';
+import { TAGS, FINISH_TAGS, XMAS_TAG, LIGHT_TAG, isOutdoor } from './style.mjs';
 
 const log = (...a) => console.log(...a);
 const X_KEYS = ['X_API_KEY', 'X_API_SECRET', 'X_ACCESS_TOKEN', 'X_ACCESS_SECRET'];
@@ -82,7 +82,8 @@ export async function generate(now = new Date()) {
   // Extra hashtags: Christmas wins; otherwise the finish's own tag about half the time, else the level's.
   const tagsFor = m => {
     const lv = rotate(TAGS[m.level] || TAGS[1]), fin = FINISH_TAGS[m.finish];
-    const first = m.season === 'xmas' ? XMAS_TAG : fin && Math.random() < 0.5 ? rotate(fin) : lv;
+    const light = m.season !== 'xmas' && m.level === 1 && isOutdoor(m.prompt) && Math.random() < 0.5;
+    const first = m.season === 'xmas' ? XMAS_TAG : light ? LIGHT_TAG : fin && Math.random() < 0.5 ? rotate(fin) : lv;
     const out = [cfg.baseTag, first];
     if (cfg.captionStyle === 'none') out.push(first === lv ? (fin ? rotate(fin) : rotate(TAGS[m.level] || TAGS[1])) : lv);
     return [...new Set(out)];

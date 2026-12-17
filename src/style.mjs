@@ -29,6 +29,14 @@ export const FINISH_TAGS = {
 // Christmas images get this in place of the extra tag.
 export const XMAS_TAG = '#VictorianChristmas';
 
+// Light academia test (Dec 17): outdoor Level 1 scenes get #lightacademia about
+// half the time, in place of their usual second tag. Outdoor = the prompt names an
+// outdoor place and no indoor one (same word lists as the generator).
+export const LIGHT_TAG = '#lightacademia';
+const IN_RE = /\b(room|parlou?r|library|hall|hallway|kitchen|attic|bedroom|house|study|corridor|staircase|interior|indoors|window seat|conservatory|glasshouse|greenhouse|chapel|cottage interior)\b/i;
+const OUT_RE = /\b(outdoor|garden|meadow|field|woods?|woodland|forest|pond|lake|river|stream|hill|hillside|lane|village|outdoors|orchard|moor|bridge|shore|clearing|grove|ruin|churchyard|graveyard|cemetery|waterfall|lawn|cloister|amphitheater|yew walk|fountain|reeds)\b/i;
+export const isOutdoor = prompt => OUT_RE.test(prompt || '') && !IN_RE.test(prompt || '');
+
 export const LEVEL_NAMES = { 1: 'Pretty', 2: 'Previous Occupant', 3: "Someone's Here" };
 
 const ABOUT = `You write for an art account called Drowned Arcadia: soft, faded, low-contrast Victorian and Pre-Raphaelite scenes in moss, sage, cream and taupe. Every image has a level:
