@@ -19,7 +19,7 @@ export const INBOX_BODY = `**Drop your own images here and the bot posts them fo
 - **Caption:** whatever you type in the comment becomes the caption. Put hashtags at the end if you want your own, for example \`Moss on the stair #DrownedArcadia #victorian\`. Leave the text empty and the bot writes a title, hashtags and alt text for you.
 - **Notes that don't get posted:** put them under a line of just \`---\` (or start a line with \`Notes:\`). Everything below it, like the prompt you used, is saved in the archive with the image and never posted.
 - **Your images jump the line:** each one takes the next posting slot, before the batch images.
-- **Give it a level (optional):** add a line of just \`Level 1\`, \`Level 2\` or \`Level 3\`, anywhere in the comment, above or below the \`---\`. It's the one line above the \`---\` that never gets posted: the bot removes it before posting, files the image under that level (it waits for that level's hours: Level 2 in the evening, Level 3 overnight) and uses that level's hashtags. With no level line, it takes the very next slot, whatever the time.
+- **Give it a level (optional):** add a line of just \`Level 1\`, \`Level 2\` or \`Level 3\` (\`level 3\`, \`L3\` and \`Level three\` work too), anywhere in the comment, above or below the \`---\`. It's the one line above the \`---\` that never gets posted: the bot removes it before posting, files the image under that level (it waits for that level's hours: Level 2 in the evening, Level 3 overnight) and uses that level's hashtags. With no level line, it takes the very next slot, whatever the time.
 - **Example comment:**
 
   \`\`\`
@@ -58,8 +58,10 @@ const clean = t => t.replace(/!\[[^\]]*\]\([^)]*\)/g, ' ').replace(/<[^>]+>/g, '
 export function captionOf(body) {
   let level = 0;
   const lines = body.replace(/\r\n/g, '\n').split('\n').filter(l => {
-    const m = l.match(/^\s*\**\s*level\s*:?\s*([123])\s*\**\s*$/i);
-    if (m && !level) { level = +m[1]; return false; }
+    // Forgiving: "Level 3", "level: 3", "LEVEL3", "L3", "Lvl 3", "Level three", "**Level 3**", "Level 3." all work,
+    // as long as it's alone on its line.
+    const m = l.match(/^[\s*_>#-]*(?:level|lvl|lv|l)\s*[:#.\-]?\s*([123]|one|two|three)\s*[.!*_]*\s*$/i);
+    if (m && !level) { level = { one: 1, two: 2, three: 3 }[m[1].toLowerCase()] || +m[1]; return false; }
     return true;
   });
   body = lines.join('\n');
