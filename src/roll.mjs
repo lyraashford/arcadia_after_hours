@@ -20,21 +20,13 @@ function doc() {
   return dom.window.document;
 }
 
-// Season that matches the real calendar. Most images get no season line at all,
-// like the generator's own roll. Christmas runs Dec 1–25 only (her rule), and the
-// abandoned-Christmas look (Levels 2–3) comes up less often than the cozy one.
+// Season: none, except Christmas Dec 1–25 (her rules: about 1 in 4 at Level 1 and 1 in 10
+// at Levels 2–3, since the abandoned-Christmas look gets samey). Her call (Dec 17): no other
+// random seasons, since scene extras were cluttering the prompts.
 export function seasonFor(date = new Date(), level = 1) {
   const { m, d } = localParts(date);
-  const r = Math.random();
-  if (m === 12 && d <= 25) {
-    const xmas = level === 1 ? 0.25 : 0.1;
-    return r < xmas ? 'xmas' : r < xmas + 0.15 ? 'winter' : 'none';
-  }
-  if (r >= 0.35) return 'none';
-  if (m === 12 || m <= 2) return 'winter';
-  if (m <= 5) return 'spring';
-  if (m <= 8) return 'summer';
-  return 'autumn';
+  if (m === 12 && d <= 25 && Math.random() < (level === 1 ? 0.25 : 0.1)) return 'xmas';
+  return 'none';
 }
 
 function setSelect(d, id, value) {

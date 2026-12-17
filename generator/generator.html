@@ -806,10 +806,10 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const opt=(v,n,on)=>`<option value="${esc(v)}"${on?' selected':''}>${esc(n)}</option>`;
 
 const KEY='da-prompt-gen-v1',HKEY='da-prompt-gen-hist-v1';
-const DEF={level:1,sub:'',setId:null,indoor:null,weave:true,decay:'random',lim:'none',fig:'surprise',occ:'random',cast:'random',pal:'under',bruise:'keep',fin:'story',ex:{},label:'',spg:'any',ar:'2:3',arIn:true,layer:null,dmig:1,cmood:'surprise',hair:'surprise',hair2:'surprise',decay1:'none',season:'none',nat:'none',keep:'none',fae:'any',mb:'off',mbStyle:'pinned',mbSw:true,mbIcons:false,grid:'men'};
+const DEF={level:1,sub:'',setId:null,indoor:null,weave:true,decay:'random',lim:'none',fig:'surprise',occ:'random',cast:'random',pal:'under',bruise:'keep',fin:'story',ex:{},label:'',spg:'any',ar:'2:3',arIn:true,layer:null,dmig:2,cmood:'surprise',hair:'surprise',hair2:'surprise',decay1:'none',season:'none',nat:'none',keep:'none',fae:'any',mb:'off',mbStyle:'pinned',mbSw:true,mbIcons:false,grid:'men'};
 let S=JSON.parse(JSON.stringify(DEF));
 let H=[];
-try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s){if(!s.dmig){s.decay1='none';s.decay='random';s.dmig=1;s.layer=null}S=Object.assign(S,s)}}catch(e){}
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s){if(!s.dmig){s.decay1='none';s.decay='random';s.dmig=1;s.layer=null}if(s.dmig<2){s.season='none';s.nat='none';s.keep='none';s.lim='none';s.dmig=2;s.layer=null}S=Object.assign(S,s)}}catch(e){}
 try{H=JSON.parse(localStorage.getItem(HKEY)||'[]')||[]}catch(e){H=[]}
 const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const storeH=()=>{try{localStorage.setItem(HKEY,JSON.stringify(H))}catch(e){}};
@@ -1260,9 +1260,10 @@ function tri(){
 $('triBtn').addEventListener('click',tri);
 $('rollAll').addEventListener('click',()=>{
   S.level=pick([1,2,3]);S.pal=pick(PAL).id;S.fin=S.level===3&&Math.random()<.25?pick(SOFT3):pick(S.level===3?[...BEST3,...BEST3,'crt','disp','vhs']:REC[S.level]);
-  S.ar=pick(AR).v;S.decay='random';S.lim=S.level>=2&&Math.random()<.5?pick(['acc','thr','on','nob']):'none';
+  S.ar=pick(AR).v;S.decay='random';S.lim='none';
   S.fig='surprise';S.occ='random';S.cast='random';S.weave=true;S.fae='any';S.spg='any';
-  S.season=Math.random()<.35?'random':'none';S.nat=Math.random()<.35?'random':'none';S.keep=Math.random()<.3?'random':'none';
+  // Her call (Dec 17): Season, Nature and animals, Keepsake and Liminal framing stay at None unless she picks them.
+  S.season='none';S.nat='none';S.keep='none';
   surprise();
   if(S.setId!=null){
     const f=RFIT[S.setId];if(f&&Math.random()<.8)S.pal=pick(f);
