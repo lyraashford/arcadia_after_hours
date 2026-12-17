@@ -57,13 +57,14 @@ export function imagesIn(body) {
 const clean = t => t.replace(/!\[[^\]]*\]\([^)]*\)/g, ' ').replace(/<[^>]+>/g, ' ');
 export function captionOf(body) {
   let level = 0;
-  const lines = body.replace(/\r\n/g, '\n').split('\n').filter(l => {
-    // Forgiving: "Level 3", "level: 3", "LEVEL3", "L3", "Lvl 3", "Level three", "**Level 3**", "Level 3." all work,
-    // as long as it's alone on its line.
-    const m = l.match(/^[\s*_>#-]*(?:level|lvl|lv|l)\s*[:#.\-]?\s*([123]|one|two|three)\s*[.!*_]*\s*$/i);
-    if (m && !level) { level = { one: 1, two: 2, three: 3 }[m[1].toLowerCase()] || +m[1]; return false; }
-    return true;
-  });
+  // Forgiving: "Level 3", "level: 3", "LEVEL3", "L3", "Lvl 3", "Level three", "**Level 3**", "Level 3." all work,
+  // as long as nothing else but the image is on its line. A level typed right after the image code still counts.
+  const lines = body.replace(/\r\n/g, '\n').split('\n').map(l => {
+    const pic = (l.match(/!\[[^\]]*\]\([^)]*\)|<img[^>]*>/g) || []).join(' ');
+    const m = clean(l).match(/^[\s*_>#-]*(?:level|lvl|lv|l)\s*[:#.\-]?\s*([123]|one|two|three)\s*[.!*_]*\s*$/i);
+    if (m && !level) { level = { one: 1, two: 2, three: 3 }[m[1].toLowerCase()] || +m[1]; return pic || null; }
+    return l;
+  }).filter(l => l !== null);
   body = lines.join('\n');
   const cut = lines.findIndex(l => /^\s*(-{3,}|notes\s*:)/i.test(l));
   const top = cut >= 0 ? lines.slice(0, cut).join('\n') : body;
