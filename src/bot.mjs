@@ -156,16 +156,17 @@ export function pickNext(batches, hour, { strict = false } = {}) {
 export function queueCounts(batches, box) {
   const batch = { 1: 0, 2: 0, 3: 0 }, own = { 0: 0, 1: 0, 2: 0, 3: 0 };
   for (const b of batches) for (const it of parseBatch(b.body, { dryRun: cfg.dryRun })) if (it.approved && !it.posted && batch[it.level] != null) batch[it.level]++;
-  if (box) for (const o of inbox.pendingOwn(box)) own[o.level || 0]++;
-  return { batch, own };
+  let waitingOk = 0;
+  if (box) for (const o of inbox.pendingOwn(box)) { if (o.ready) own[o.level || 0]++; else waitingOk++; }
+  return { batch, own, waitingOk };
 }
 
 async function refreshPanel(batches, box, now) {
   if (!box) return;
-  const { batch, own } = queueCounts(batches, box);
+  const { batch, own, waitingOk } = queueCounts(batches, box);
   const mix = {}; for (const lv of levelMix()) if (lv) mix[lv] = (mix[lv] || 0) + 1;
   let gen = null; try { gen = await gh.lastCommitFor('generator/generator.html'); } catch {}
-  const body = inbox.withPanel(box.issue.body, inbox.panel({ batch, own, mix, gen, now }));
+  const body = inbox.withPanel(box.issue.body, inbox.panel({ batch, own, mix, gen, now, waitingOk }));
   if (body !== box.issue.body) { await gh.updateIssue(box.issue.number, { body }); box.issue.body = body; }
   log(`Queue: L1 ${batch[1]}+${own[1]}, L2 ${batch[2]}+${own[2]}, L3 ${batch[3]}+${own[3]}, no level ${own[0]}`);
 }
@@ -176,13 +177,36 @@ async function signInCheck() {
   catch (e) { return ` · X sign-in failed: ${e.message.slice(0, 160)}`; }
 }
 
+// Writes a preview reply for each of her new caption-less images, so she can check the
+// title, hashtags and alt text and tick "Post it" before anything goes out.
+export async function makePreviews(box) {
+  if (!cfg.ownPreview || !box || !process.env.OPENAI_API_KEY) return;
+  const todo = inbox.pendingOwn(box).filter(o => !o.caption && !o.preview).slice(0, 12);
+  const used = [...inbox.previewsOf(box.comments).values()].map(p => p.caption).filter(Boolean);
+  for (const own of todo) {
+    const id = String(own.comment.id);
+    try {
+      const img = await inbox.download(own.url);
+      const p = await writePost({ level: own.level || 1, finish: 'unknown', prompt: "(No prompt: this is the account owner's own image. Title and describe it from the picture.)" }, img, used);
+      const pool = TAGS[own.level] || TAGS[1];
+      const tags = [cfg.baseTag, pool[Math.floor(Math.random() * pool.length)]];
+      const body = inbox.previewBody(id, { caption: cfg.captionStyle === 'none' ? '' : p.caption, tags, alt: p.alt, level: own.level });
+      const c = await gh.createComment(box.issue.number, body);
+      box.comments.push(c || { body });
+      if (p.caption) used.push(p.caption);
+      log(`Preview written for your image (comment ${id}): ${p.caption}`);
+    } catch (e) { log(`Couldn't write a preview for comment ${id} yet (${e.message}). Will try again next run.`); }
+  }
+}
+
 // Posts one of her own images. Returns true if this slot was used.
 async function postOwn(issue, own, now) {
   const id = String(own.comment.id);
   try {
     const img = await inbox.download(own.url);
     let caption = own.caption, tags = own.tags, alt = '';
-    try {
+    if (own.preview) { caption = own.preview.caption; tags = own.preview.tags; alt = own.preview.alt; }
+    else try {
       const p = await writePost({ level: own.level || 1, finish: 'unknown', prompt: "(No prompt: this is the account owner's own image. Title and describe it from the picture.)" }, img, []);
       if (!caption) caption = p.caption;
       alt = p.alt;
@@ -224,6 +248,7 @@ export async function post(now = new Date(), { force = false } = {}) {
   }
   let box = null;
   try { box = await inbox.loadInbox(); } catch (e) { log(`Inbox unavailable: ${e.message}`); }
+  try { await makePreviews(box); } catch (e) { log(`Previews skipped: ${e.message}`); }
   if (!force && !cfg.dryRun && !hasX()) {
     log('Waiting for the X keys to be added (or set DRY_RUN=true in settings.txt). Not posting yet.');
   } else {

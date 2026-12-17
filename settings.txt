@@ -31,6 +31,10 @@ IMAGE_QUALITY=high
 # note = a line pencilled on the back of the picture. none = no caption, just hashtags.
 CAPTION_STYLE=title
 
+# Your own images with no caption: true = the bot replies with a preview (title, hashtags, alt text)
+# and waits until you tick "Post it". false = it writes them and posts straight away.
+OWN_PREVIEW=true
+
 # The hashtag on every post. The second tag is picked per post from src/style.mjs.
 BASE_HASHTAG=#DrownedArcadia
 

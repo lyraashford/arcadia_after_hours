@@ -12,11 +12,13 @@ import * as gh from './github.mjs';
 
 export const INBOX_LABEL = 'arcadia-inbox';
 const DONE_RE = /<!-- inbox-(done|dry|skip):(\d+)(?: at:(\S+))? -->/g;
+const PREVIEW_RE = /<!-- inbox-preview:(\d+) -->/;
 
 export const INBOX_BODY = `**Drop your own images here and the bot posts them for you.**
 
 - **One image per comment.** Attach it the usual way (the image button in the GitHub app, or drag it into the comment box on a computer).
-- **Caption:** whatever you type in the comment becomes the caption. Put hashtags at the end if you want your own, for example \`Moss on the stair #DrownedArcadia #victorian\`. Leave the text empty and the bot writes a title, hashtags and alt text for you.
+- **Caption:** whatever you type in the comment becomes the caption. Put hashtags at the end if you want your own, for example \`Moss on the stair #DrownedArcadia #victorian\`. Your own caption posts as written, no preview needed.
+- **No caption? You get a preview first.** Within the hour the bot replies under your comment with the title, hashtags and alt text it wrote. Nothing posts until you tick **Post it** in that reply. To change the title or hashtags first, edit the bot's reply and rewrite its \`>\` line (or add your own caption to your comment, which wins).
 - **Notes that don't get posted:** put them under a line of just \`---\` (or start a line with \`Notes:\`). Everything below it, like the prompt you used, is saved in the archive with the image and never posted.
 - **Your images jump the line:** each one takes the next posting slot, before the batch images.
 - **Give it a level (optional):** add a line of just \`Level 1\`, \`Level 2\` or \`Level 3\` (\`level 3\`, \`L3\` and \`Level three\` work too), anywhere in the comment, above or below the \`---\`. It's the one line above the \`---\` that never gets posted: the bot removes it before posting, files the image under that level (it waits for that level's hours: Level 2 in the evening, Level 3 overnight) and uses that level's hashtags. With no level line, it takes the very next slot, whatever the time.
@@ -99,15 +101,44 @@ export async function loadInbox() {
   return { issue, comments };
 }
 
+// The bot's preview replies, by her comment id. The > line is read fresh every run,
+// so whatever she edits it to is what posts. The checkbox is her OK.
+export function previewsOf(comments) {
+  const out = new Map();
+  for (const c of comments) {
+    const m = (c.body || '').match(PREVIEW_RE);
+    if (!m) continue;
+    const body = c.body.replace(/\r\n/g, '\n');
+    const q = (body.match(/^>\s?(.*)$/m) || [])[1] || '';
+    const words = q.trim().split(/\s+/).filter(Boolean), tags = [];
+    while (words.length && /^#\w+$/.test(words[words.length - 1])) tags.unshift(words.pop());
+    const alt = ((body.match(/<summary>Alt text<\/summary>\s*([\s\S]*?)\s*<\/details>/) || [])[1] || '').trim().replace(/^\(none\)$/, '');
+    out.set(m[1], { comment: c, caption: words.join(' '), tags, alt, approved: /^- \[[xX]\] \*\*Post it/m.test(body) });
+  }
+  return out;
+}
+
+export function previewBody(id, { caption, tags, alt, level }) {
+  return [`📝 **Preview for your image above**${level ? ` · Level ${level}` : ' · no level (next slot, whatever the time)'}`, '',
+    `> ${[caption, ...tags].filter(Boolean).join(' ')}`, '',
+    '- [ ] **Post it.** Tick this when it looks right. Nothing posts until you do.', '',
+    'To change the title or hashtags, edit this comment and rewrite the `>` line above. To start over, add your own caption to your comment instead.', '',
+    '<details><summary>Alt text</summary>', '', alt || '(none)', '', '</details>', '',
+    `<!-- inbox-preview:${id} -->`].join('\n');
+}
+
 // Her comments with an image that the bot hasn't dealt with yet, oldest first.
+// ready: her own caption, or a preview she has ticked (or previews switched off).
 export function pendingOwn({ comments }) {
-  const done = handled(comments, { dryRun: cfg.dryRun }), out = [];
+  const done = handled(comments, { dryRun: cfg.dryRun }), pv = previewsOf(comments), out = [];
   for (const c of comments) {
     if (c.user?.login?.toLowerCase() !== String(secrets.owner || '').toLowerCase()) continue;
     if (done.has(String(c.id))) continue;
     const urls = imagesIn(c.body || '');
     if (!urls.length) continue;
-    out.push({ comment: c, url: urls[0], extra: urls.length - 1, ...captionOf(c.body || '') });
+    const cap = captionOf(c.body || ''), preview = pv.get(String(c.id)) || null;
+    const ready = !!cap.caption || !cfg.ownPreview || !!(preview && preview.approved);
+    out.push({ comment: c, url: urls[0], extra: urls.length - 1, ...cap, preview: cap.caption ? null : preview, ready });
   }
   return out;
 }
@@ -115,7 +146,7 @@ export function pendingOwn({ comments }) {
 // Her oldest waiting image. With a level, only images of that level or with no level;
 // with null, any of them.
 export function nextOwn(box, want = null) {
-  return pendingOwn(box).find(o => want == null || !o.level || o.level === want) || null;
+  return pendingOwn(box).find(o => o.ready && (want == null || !o.level || o.level === want)) || null;
 }
 
 // ---------- The queue panel at the top of this issue ----------
@@ -126,12 +157,13 @@ export function perDay() {
   return n;
 }
 const days = (x, d) => !d ? '—' : x === 0 ? '**empty**' : x / d < 1 ? `**under a day**` : `about ${(Math.round(x / d * 2) / 2).toString().replace(/\.0$/, '')} day${x / d >= 1.25 ? 's' : ''}`;
-export function panel({ batch, own, mix, gen, now }) {
+export function panel({ batch, own, mix, gen, now, waitingOk = 0 }) {
   const d = perDay(), free = own[0] || 0;
   const rows = [1, 2, 3].map(lv => `| Level ${lv} · ${LEVEL_NAMES[lv]} | ${batch[lv]} | ${own[lv] || 0} | ${d[lv]} | ${days(batch[lv] + (own[lv] || 0), d[lv])} |`);
   const mixTxt = mix ? [1, 2, 3].map(lv => `${mix[lv] || 0} Level ${lv}`).join(', ') : '';
   const notes = [
     free ? `Plus ${free} of your images with no level, which take the very next slot whatever the time.` : null,
+    waitingOk ? `📝 ${waitingOk} of your image${waitingOk === 1 ? '' : 's'} waiting for you to tick **Post it** on the preview (not counted above).` : null,
     `When a level runs out, its hours borrow from the other levels.${mixTxt ? ` Each morning's batch makes ${mixTxt}, before your review.` : ''}`,
     gen ? `Generator: last changed ${prettyTime(new Date(gen.date))}, [${gen.message.replace(/[\[\]]/g, '')}](${gen.url})` : null,
   ].filter(Boolean);
