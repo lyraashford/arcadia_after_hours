@@ -948,7 +948,7 @@ function build(){if(S.mb&&S.mb!=='off'&&S.fin!=='bot')return buildBoard();
   let op=p.o;const sz=L.seaId;
   if(sz&&sz!=='summer')op=op.replace('flat late-summer daylight','flat daylight');
   if(sz==='winter'||sz==='xmas')op=op.replace('filtered through leaves','filtered through bare branches');
-  {const F0=feats();if(p.id==='dust'&&!(F0.has('i')&&!F0.has('o')))op=op.replace('slanting through a tall window','slanting low through the haze')}
+  {const F0=feats(),inside=F0.has('i')&&!F0.has('o');if(p.id==='dust'&&!inside)op=op.replace('slanting through a tall window','slanting low through the haze');if(p.id==='foxed'&&!inside)op=op.replace('soft north-window daylight','soft, even overcast daylight')}
   const out=[op];
   let sub=S.sub.trim().replace(/\s+/g,' ');
   if(S.level>=2&&S.setId!=null&&sub.startsWith(SET[S.setId].t))sub=ageMetal(sub);

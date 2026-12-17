@@ -47,6 +47,7 @@ export const cfg = {
   captionModel: v('CAPTION_MODEL', 'gpt-6-luna'),
   captionStyle: v('CAPTION_STYLE', 'title'),
   ownPreview: v('OWN_PREVIEW', 'true') !== 'false',
+  maxPlates: Math.max(0, parseInt(v('MAX_PLATES', '1'), 10) || 0),
   baseTag: v('BASE_HASHTAG', '#DrownedArcadia'),
   concurrency: Math.max(1, +v('IMAGE_CONCURRENCY', '3')),
   // An unapproved batch stays open this long before it's closed.

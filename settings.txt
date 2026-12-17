@@ -31,6 +31,9 @@ IMAGE_QUALITY=high
 # note = a line pencilled on the back of the picture. none = no caption, just hashtags.
 CAPTION_STYLE=title
 
+# Botanical plates allowed in each morning's batch (they get samey in a row). 0 = none.
+MAX_PLATES=1
+
 # Your own images with no caption: true = the bot replies with a preview (title, hashtags, alt text)
 # and waits until you tick "Post it". false = it writes them and posts straight away.
 OWN_PREVIEW=true

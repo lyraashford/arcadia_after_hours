@@ -45,9 +45,20 @@ async function pool(tasks, n, fn) {
   return results;
 }
 
+let platesLeft = Infinity;
+// Rolls until it gets a prompt the batch still has room for (botanical plates are capped per batch).
+function rollFor(level) {
+  for (let t = 0; t < 40; t++) {
+    const p = roll({ level });
+    if (p.finish !== 'Botanical plate') return p;
+    if (platesLeft > 0) { platesLeft--; return p; }
+  }
+  return roll({ level });
+}
+
 async function makeOne(level, i) {
   for (let attempt = 0; attempt < 3; attempt++) {
-    const p = roll({ level });
+    const p = rollFor(level);
     try {
       const image = await makeImage(p.prompt, p.ar);
       log(`  #${i + 1} Level ${p.level} · ${p.recipe} · ${p.finish} · ${p.ar} → ${image.size}`);
@@ -67,6 +78,7 @@ export async function generate(now = new Date()) {
   const lp = localParts(now);
   const mix = levelMix();
   log(`Making a batch of ${mix.length} for ${lp.date}…`);
+  platesLeft = cfg.maxPlates;
   const made = (await pool(mix, cfg.concurrency, makeOne)).filter(Boolean);
   if (!made.length) throw new Error('No images came back from the image model. Check the OpenAI key, billing and model name.');
   made.sort((a, b) => a.level - b.level);
