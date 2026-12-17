@@ -19,7 +19,18 @@ export const INBOX_BODY = `**Drop your own images here and the bot posts them fo
 - **Caption:** whatever you type in the comment becomes the caption. Put hashtags at the end if you want your own, for example \`Moss on the stair #DrownedArcadia #victorian\`. Leave the text empty and the bot writes a title, hashtags and alt text for you.
 - **Notes that don't get posted:** put them under a line of just \`---\` (or start a line with \`Notes:\`). Everything below it, like the prompt you used, is saved in the archive with the image and never posted.
 - **Your images jump the line:** each one takes the next posting slot, before the batch images.
-- **Give it a level (optional):** add a line of just \`Level 1\`, \`Level 2\` or \`Level 3\`. Then it jumps the line for that level's hours only (Level 2 in the evening, Level 3 overnight) and gets that level's hashtags. That line is never posted. With no level line, it takes the very next slot, whatever the time.
+- **Give it a level (optional):** add a line of just \`Level 1\`, \`Level 2\` or \`Level 3\`, anywhere in the comment, above or below the \`---\`. It's the one line above the \`---\` that never gets posted: the bot removes it before posting, files the image under that level (it waits for that level's hours: Level 2 in the evening, Level 3 overnight) and uses that level's hashtags. With no level line, it takes the very next slot, whatever the time.
+- **Example comment:**
+
+  \`\`\`
+  (your image)
+  Moss on the stair
+  Level 3
+  ---
+  The prompt I used, or any other notes
+  \`\`\`
+
+  This posts as "Moss on the stair" with the bot's hashtags, in a Level 3 hour. Everything below the \`---\` stays private.
 - **When it's posted,** the bot replies under your comment with a ✅ and the link. To cancel one before then, delete your comment.
 
 Only your comments count, and this issue is locked so nobody else can add to it. Leave it open and pinned. Like everything in this repo, comments here are public to anyone who finds the repo.`;
@@ -130,7 +141,7 @@ export function withPanel(body, p) {
   const b = body || INBOX_BODY;
   const i = b.indexOf(PANEL_START), j = b.indexOf(PANEL_END);
   let rest = i >= 0 && j > i ? b.slice(j + PANEL_END.length).replace(/^\s*---\s*/, '') : b;
-  if (!rest.includes('Give it a level')) rest = INBOX_BODY; // older instructions: refresh them
+  rest = INBOX_BODY; // the instructions are the bot's: always the current version
   return p + '\n' + rest.trimStart();
 }
 
