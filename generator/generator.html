@@ -940,6 +940,7 @@ function build(){if(S.mb&&S.mb!=='off'&&S.fin!=='bot')return buildBoard();
   {const F0=feats();if(p.id==='dust'&&!(F0.has('i')&&!F0.has('o')))op=op.replace('slanting through a tall window','slanting low through the haze')}
   const out=[op];
   let sub=S.sub.trim().replace(/\s+/g,' ');
+  if(S.level>=2&&S.setId!=null&&sub.startsWith(SET[S.setId].t))sub=ageMetal(sub);
   if(sub){sub=cap(sub);if(!/[.!?"')]$/.test(sub))sub+='.';out.push(sub)}
   if(S.weave){
     const F=feats();
@@ -967,6 +968,10 @@ function build(){if(S.mb&&S.mb!=='off'&&S.fin!=='bot')return buildBoard();
   return out.join(' ');
 }
 
+// Levels 2–3: setting details are written to suit every level, so their metal ages here.
+// Copper goes green with verdigris; brass goes dark with tarnish (her call, Dec 16: a shiny copper
+// watering can in an abandoned glasshouse). Only setting text, never a subject she typed herself.
+function ageMetal(t){return t.replace(/\b(?<!tarnished |verdigris-crusted )copper (?=[a-z])/g,'verdigris-crusted copper ').replace(/\b(?<!tarnished )brass\b/g,'tarnished brass')}
 const lc=s=>s?s[0].toLowerCase()+s.slice(1):s;
 const AGEW={water:{i:'with still water over the floor',o:'half sunk in still water'},over:{i:'overgrown with ivy and ferns',o:'swallowed by ivy and brambles'},dust:{i:'under dust sheets and a soft veil of dust',o:'gone dry and dusty'},sun:{i:'sun-bleached to pale khaki',o:'sun-bleached to pale khaki'},tarn:{i:'its brass and gilt gone dark with tarnish',o:'its ironwork gone green with verdigris'},fog:{i:'with damp fogging its windows',o:'its far end fading into a thin grey mist'}};
 const EDGE={water:'faint teal water stains creeping in from the edges of the pictures',over:'moss tucked under the corners of the pictures',dust:'a soft film of dust over the pictures',sun:'the pictures sun-faded at their edges',tarn:'the pins and frames gone dark with tarnish',fog:'a faint damp bloom across the pictures'};
