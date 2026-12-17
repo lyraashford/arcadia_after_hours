@@ -312,10 +312,13 @@ const PPL_RE=/\b(man|men|woman|women|girl|boy|lady|ladies|gentleman|gentlemen|ch
 function eraLine(L){if(!MODERN[S.fin])return'';const ppl=(S.weave&&((S.level===1&&L.fig)||(S.level===3&&L.cast&&!NOPPL.includes(L.key))))||PPL_RE.test(S.sub);return ppl?'All clothing in the scene is authentic late-Victorian, from the 1880s, and every object in it is Victorian.':'Every object in the scene is Victorian, from around the 1880s.'}
 const REC={1:['story','bot','oil','auto','s70','vhs'],2:['cam','disp','crt','trail','s70','vhs','dig'],3:['trail','cam','crt','disp','vhs']};
 const BEST3=['trail','cam'];
-// Her call (Dec 16): the Host, the Hostess and Hylas go Spirit Halloween in modern finishes (VHS, camcorder, CRT...).
-// Her early, subtle ones were aged photographs with worn, rounded corners, so at Level 3 they roll these instead.
+// Her call (Dec 16): close up, the Host, the Hostess and Hylas go Spirit Halloween, worst in modern finishes.
+// In a gentle finish (aged rounded-corner photo, autochrome, oil) they stand at a middle distance, whole figure in view;
+// in a modern one (VHS, camcorder, CRT...) they're small and far away like the rest of the cast. Her clarification:
+// modern finishes are fine for them as long as they're far enough back.
 const SOFTCAST=['c:hostess','c:host','c:hylas'],SOFT3=['s70','s70','auto','oil'];
-const softFin=f=>SOFT3.includes(f)?f:pick(SOFT3);
+const midNow=L=>!!L&&SOFTCAST.includes(L.key)&&SOFT3.includes(S.fin);
+function placeFix(t,key){const c=CAST.find(x=>'c:'+x.id===key);if(!c||!c.mid||!t)return t;const want=SOFT3.includes(S.fin)?c.pre:c.far;return t.replace(c.pre,want).replace(c.far,want)}
 
 const AR=[{v:'1:1',n:'1:1 · Square',t:'Square 1:1 composition.'},{v:'2:3',n:'2:3 · Portrait',t:'Vertical 2:3 composition.'},{v:'3:2',n:'3:2 · Landscape',t:'Horizontal 3:2 composition.'},{v:'4:3',n:'4:3 · Old TV',t:'4:3 frame.'},{v:'16:9',n:'16:9 · Wide',t:'Wide 16:9 composition.'},{v:'9:16',n:'9:16 · Tall',t:'Tall 9:16 composition.'}];
 
@@ -649,7 +652,7 @@ Object.assign(STORY,{
  'c:angel':{w:"someone who tended a family grave",x:["a dried posy of cream flowers on a stone ledge","a pair of gardening gloves","a watering can furred with moss"],l1:"a serene stone angel on a mossy plinth, head bowed, softly streaked with lichen"},
  'c:bust':{w:"a sculptor’s patron",x:["a marble bust under a linen dust sheet","a brass nameplate gone green","an empty plinth beside it"],l1:"a beautiful marble bust of a young man on a plinth, softly lit and serene"},
  'c:nymph':{w:"someone who used to sit by the fountain",x:["a book left open on the fountain’s rim","a straw hat floating in the basin","a single cream slipper on the stone step"],l1:"a marble nymph in a fountain basin pouring water from her cupped hands, lovely and serene"},
- 'c:hylas':{w:"a young man who went down to the pond for water",x:["a cream stoneware jug lying on its side at the water’s edge","his jacket folded on a mossy stone on the bank","a pair of boots left side by side at the edge of the water"],l1:"a handsome young man with dark brown curls kneeling at the edge of a lily pond to fill a cream stoneware jug, glancing up at the viewer with a shy, sweet smile"},
+ 'c:hylas':{w:"a young man who went down to the pond for water",x:["a cream stoneware jug lying on its side at the water’s edge","his jacket folded on a mossy stone on the bank","a pair of boots left side by side at the edge of the water"],l1:["a handsome young man with dark brown curls kneeling at the water’s edge among the lilies to fill a cream stoneware jug, glancing up at the viewer with a shy, sweet smile","a handsome young man with dark brown curls sitting on the mossy edge of the water with his boots off and his feet among the lilies, a cream stoneware jug beside him, smiling at the viewer as if caught daydreaming","a handsome young man with dark brown curls wading knee-deep among the water lilies with his trousers rolled up, a cream stoneware jug in one hand, laughing back at the viewer over his shoulder","a handsome young man with dark brown curls lying on his stomach on the mossy bank, one hand trailing in the water among the lilies, looking up at the viewer with a lazy, contented smile","a handsome young man with dark brown curls leaning against a willow at the water’s edge, a cream stoneware jug forgotten in the grass, gazing down at the lilies with a dreamy, faraway look"]},
  'c:mourner':{w:"a widow who visited every day",x:["a posy of dried cream flowers","a dove-grey mourning veil caught on the railings","a folding stool beside the path"],l1:"a young widow in dove-grey half-mourning holding a posy of cream flowers, glancing at the viewer with a soft, melancholy smile"},
  'c:court':{w:"someone who was invited to the fae court",x:["an invitation card edged in pressed fern","a single cream glove on a stone bench","a ring of pale mushrooms around the benches"],l1:"a midsummer gathering of graceful young people in pale Victorian dress on stone benches beneath the trees, one of them beckoning the viewer to join"}});
 const OX={
@@ -762,8 +765,8 @@ const ageMatch=(t,dt)=>(AGEX[dt]||[]).reduce((s,[re,r])=>s.replace(re,r),t||'');
 function wrong3(dt,F){const ins=F.has('i')&&!F.has('o'),W=[["standing perfectly still with a smile that doesn't reach their flat, unblinking eyes, their proportions a little too long"],[ins?'standing perfectly still while a draft stirs the curtains around them, a pale moth resting undisturbed on one cheek, eyes flat and unblinking':'standing perfectly still while the leaves and grass around them stir, a pale moth resting undisturbed on one cheek, eyes flat and unblinking'],["standing perfectly still, moss grown up over their shoes as if they haven't moved in years, eyes flat and unblinking",'over'],['standing perfectly still, dust lying undisturbed on their shoulders, head turned toward the viewer a little too far','dust'],['standing perfectly still, a faint tide line stained across their clothes at the same height as everything else, eyes flat and unblinking','water'],['standing perfectly still, their clothes sun-bleached to the same pale khaki as everything around them, eyes flat and unblinking','sun'],['standing perfectly still, every button and buckle gone green with verdigris, head turned toward the viewer a little too far','tarn'],['standing perfectly still, beads of damp from the misty air settled on their hair and shoulders, eyes flat and unblinking','fog']],ty=W.filter(w=>w[1]&&w[1]===dt),nu=W.filter(w=>!w[1]);return pick(dt?[...ty,...ty,...nu]:W.filter(w=>!w[1]||w[1]==='over'||w[1]==='dust'))[0]}
 
 const CAST=[
- {id:'hostess',ng:1,mid:1,pre:'Seen from a distance, the whole figure in view from head to toe, small enough that the surroundings fill most of the frame',n:'The Hostess',t:'a faceless woman with holes for eyes, seated on a mildewed, moss-covered settee, holding a plain cream teacup with a sage-green rim full of pond water, ferns and mildew around her; the eye holes are the darkest thing in the frame'},
- {id:'host',ng:1,mid:1,pre:'Seen from a distance, the whole figure in view from head to toe, small enough that the surroundings fill most of the frame',n:'The Host',t:["a faceless gentleman with holes for eyes in a cream Victorian frock coat, waistcoat and cravat, holding a plain cream teacup and saucer with sage-green rims out toward the viewer at arm's length, his other hand behind his back; the eye holes are the darkest thing in the frame","a faceless gentleman with holes for eyes in a cream Victorian frock coat, waistcoat and cravat, one hand on the back of a moss-covered chair and the other gesturing for the viewer to sit, a plain cream teacup with a sage-green rim, full of pond water with floating duckweed, waiting on a lace-covered table beside it; the eye holes are the darkest thing in the frame"]},
+ {id:'hostess',ng:1,mid:1,pre:'Seen from a distance, the whole figure in view from head to toe, small enough that the surroundings fill most of the frame',far:'Small in the frame, far away',n:'The Hostess',t:'a faceless woman with holes for eyes, seated on a mildewed, moss-covered settee, holding a plain cream teacup with a sage-green rim full of pond water, ferns and mildew around her; the eye holes are the darkest thing in the frame'},
+ {id:'host',ng:1,mid:1,pre:'Seen from a distance, the whole figure in view from head to toe, small enough that the surroundings fill most of the frame',far:'Small in the frame, far away',n:'The Host',t:["a faceless gentleman with holes for eyes in a cream Victorian frock coat, waistcoat and cravat, holding a plain cream teacup and saucer with sage-green rims out toward the viewer at arm's length, his other hand behind his back; the eye holes are the darkest thing in the frame","a faceless gentleman with holes for eyes in a cream Victorian frock coat, waistcoat and cravat, one hand on the back of a moss-covered chair and the other gesturing for the viewer to sit, a plain cream teacup with a sage-green rim, full of pond water with floating duckweed, waiting on a lace-covered table beside it; the eye holes are the darkest thing in the frame"]},
  {id:'statue',ng:1,n:'A living statue',t:'a lichen-streaked marble statue with its face worn smooth, sitting with its legs crossed on a stone bench and turned toward the viewer, moss growing only where a hand would rest'},
  {id:'fae',n:'Victorian fae',t:['a tall, slender figure in a pale Victorian frock coat whose lace is lichen and whose buttons are seeds, symmetrical face, very still pale eyes, fingers a knuckle too long, standing perfectly still','a tall, slender woman in a pale Victorian gown whose lace is lichen and whose buttons are seeds, symmetrical face, very still pale eyes, fingers a knuckle too long, standing perfectly still','a tall, slender man in a pale Victorian frock coat whose lace is lichen and whose buttons are seeds, symmetrical face, very still pale eyes, fingers a knuckle too long, standing perfectly still']},
  {id:'door',n:'The one in the doorway',t:'a woman in a cream dress standing at the farthest point of the scene, facing the camera, perfectly still'},
@@ -782,7 +785,7 @@ CAST.push(
  {id:'angel',ng:1,o:1,n:'The stone angel',t:'a lichen-streaked stone angel with moss-furred wings on a plinth, its head turned toward the viewer and one hand reaching out, a pose no carved angel would hold'},
  {id:'bust',ng:1,nt:1,pre:'In full view',n:'The living bust',t:'a marble bust on a plinth with its face worn smooth except for the eyes, which are carved open and turned toward the viewer, the head angled a little too far on its neck'},
  {id:'nymph',o:1,w:1,n:'The fountain nymph',t:'a marble nymph standing in a fountain basin, water still running from her cupped hands, her head turned toward the viewer with very still pale eyes, lily pads gathered around her ankles'},
- {id:'hylas',ng:1,nt:1,o:1,w:1,mid:1,pre:'Partway out across the water, small enough that the lilies and the bank fill most of the frame',n:'Hylas, After',t:'a beautiful young man standing waist-deep among the water lilies, his skin gone a pale grey-green like the pond, duckweed and small lily pads clinging to his shoulders and tangled in his wet dark curls, a soaked cream linen shirt clinging to him, his eyes gone completely dark with no whites, like deep still water, the darkest thing in the frame, watching the viewer with calm, patient stillness'},
+ {id:'hylas',ng:1,nt:1,o:1,w:1,mid:1,pre:'Partway out across the water, small enough that the lilies and the bank fill most of the frame',far:'Far out across the water, small in the frame',n:'Hylas, After',t:'a beautiful young man standing waist-deep among the water lilies, his skin gone a pale grey-green like the pond, duckweed and small lily pads clinging to his shoulders and tangled in his wet dark curls, a soaked cream linen shirt clinging to him, his eyes gone completely dark with no whites, like deep still water, the darkest thing in the frame, watching the viewer with calm, patient stillness'},
  {id:'mourner',ng:1,n:'The mourner',t:'a mourner in faded dove-grey half-mourning, her veil lifted back from a pale, composed face, holding a posy of dried cream flowers, standing perfectly still and watching the viewer patiently, as if she has been waiting a long time'},
  {id:'court',o:1,n:'The forest court',t:'a fae court: tall, slender figures in pale Victorian dress trimmed with lichen and seeds, seated in a ring on pale stone benches, every one of them turned toward the viewer with very still pale eyes, one bench left empty for the viewer'});
 const TELL=[['Their proportions are a little too long.','b'],['A flat, unblinking gaze with predator-set eyes.','b',1],['Moss has grown in a ring around where they stand.','b'],['No footprints in the dew on the grass around them.','g'],['Wind-blurred grass in the foreground while they stay perfectly still.','g'],['The leaves around them stir in the wind while they stay perfectly still.','t'],['The dust on the floor around them is undisturbed, with no footprints.','i'],['A draft stirs the curtains while they stay perfectly still.','i']];
@@ -859,9 +862,9 @@ function genLayer(){
   }
   if(S.level===3){
     let pool=CAST.filter(x=>castFits(x,F));
-    if(S.cast==='random'){const gentle=SOFT3.includes(S.fin),p2=pool.filter(x=>!SOFTCAST.includes('c:'+x.id));if(!gentle&&p2.length)pool=p2;else if(gentle)pool=[...pool,...pool.filter(x=>SOFTCAST.includes('c:'+x.id))]}
+    if(S.cast==='random'&&SOFT3.includes(S.fin))pool=[...pool,...pool.filter(x=>SOFTCAST.includes('c:'+x.id))];
     const c=S.cast==='random'?pickCast(pool):CAST.find(x=>x.id===S.cast);L.key='c:'+c.id;
-    const ct=castT(c);L.near=!!c.near;L.mid=!!c.mid;L.mir=!!c.mir;
+    const ct=castT(c);L.near=!!c.near;L.mir=!!c.mir;
     const pre=preOf(c);
     L.cast=(pre?`${pre}: ${ct}.`:cap(ct)+'.')+(c.nt?'':' '+frosty(pick(TELL.filter(x=>fits(x[1],F)&&!(c.ng&&x[2])))[0],L.seaId));
   }
@@ -884,7 +887,7 @@ function shades(p){if(p.id==='bruise'&&S.bruise==='brown')return['slate','dbm'];
 const cols=p=>[...p.s.slice(0,3),...shades(p)];
 const tip=p=>`${p.n}\nTints: ${p.s.slice(0,3).map(c=>CN[c]).join(', ')}\nShades: ${shades(p).map(c=>CN[c]).join(', ')}\n${p.d}`;
 const chips=a=>a.map(c=>`<span class="cc"><i style="background:${C[c]}"></i>${esc(CN[c])} <small>${C[c]}</small></span>`).join('');
-function exOn(fid,x){const k=fid+'.'+x.id;if(k in S.ex)return S.ex[k];if(x.d==='soft3'){const L=S.layer||{};return S.level===3&&SOFTCAST.includes(L.key)}if(x.d==='far3'){const L=S.layer||{};return S.level===3&&!L.near&&!L.mid&&!L.mir&&!['c:bust','c:sitter'].includes(L.key)}return!!x.d}
+function exOn(fid,x){const k=fid+'.'+x.id;if(k in S.ex)return S.ex[k];if(x.d==='soft3'){const L=S.layer||{};return S.level===3&&SOFTCAST.includes(L.key)}if(x.d==='far3'){const L=S.layer||{};return S.level===3&&!L.near&&!midNow(L)&&!L.mir&&!['c:bust','c:sitter'].includes(L.key)}return!!x.d}
 
 function renderControls(){
   const F=feats(),P=places(),inOnly=F.has('i')&&!F.has('o');
@@ -958,10 +961,10 @@ function build(){if(S.mb&&S.mb!=='off'&&S.fin!=='bot')return buildBoard();
     const na=L.natId&&NAT.find(x=>x.id===L.natId),nt=na?natP(na,S.level,F,L.seaId||null):'';if(nt)out.push(cap(nt)+'.');
     if(S.level===1&&L.fig)out.push(cap(L.fig)+'.');
     if(S.level===2&&L.occ)out.push(L.occ);
-    if(S.level===3&&L.cast)out.push(L.cast);
+    if(S.level===3&&L.cast)out.push(placeFix(L.cast,L.key));
     const kp=L.keepId&&KEEP.find(x=>x.id===L.keepId);if(kp)out.push(keepP(kp,S.level));
   }
-  if(S.level>=2&&S.lim!=='none'&&S.fin!=='bot'&&!(S.lim==='acc'&&(L.near||L.mid))){const F=feats(),v=LIMT[S.lim];out.push(F.has('i')&&!F.has('o')&&v.i||F.has('o')&&!F.has('i')&&v.o||v.b)}
+  if(S.level>=2&&S.lim!=='none'&&S.fin!=='bot'&&!(S.lim==='acc'&&(L.near||midNow(L)))){const F=feats(),v=LIMT[S.lim];out.push(F.has('i')&&!F.has('o')&&v.i||F.has('o')&&!F.has('i')&&v.o||v.b)}
   const era=eraLine(L);if(era)out.push(era);
   let sh=p.sh;
   if(p.id==='bruise'&&S.bruise==='brown')sh='Slate and dusty brown-mauve only in the deepest shadows.';
@@ -1094,8 +1097,7 @@ function lint(){
   while((m=PROPS.exec(t))){if(!PSAFE.test(m[1])){n.push(['w',`<b>${esc(m[2])}</b>: small props like china and embroidery tend to come out with pink florals. Name the color and pattern, like “plain cream teacups with sage-green rims.”`]);break}}
   const fn=FIN.find(x=>x.id===f).n;
   if(S.level===1&&FIN.find(x=>x.id===f).g===2)n.push(['w',`<b>${fn}</b> is mostly a Level 2–3 medium. Level 1 leans on oil, storybook, botanical, early photos and VHS.`]);
-  const softC=S.level===3&&S.weave&&SOFTCAST.includes(L.key);
-  if(softC&&!SOFT3.includes(f))n.push(['i',`<b>${esc(CAST.find(c=>'c:'+c.id===L.key).n)}</b> can look like a Halloween prop in modern finishes. A faded 1970s photo with rounded corners, an autochrome or an oil painting keeps it subtle.`]);
+  const softC=S.level===3&&S.weave&&midNow(L);
   if(!softC&&S.level>=2&&['story','bot','oil','auto'].includes(f))n.push(['i',`<b>${fn}</b> is a Level 1 medium, so it softens the creep. For more unease, try camcorder, trail camera or disposable camera.`]);
   if(S.level===3&&S.weave&&L.mir)n.push(['i',`<b>The Mirror</b>: if she shows up in the room instead of only in the reflection, regenerate.`]);
   if(S.level===3&&!softC&&!(S.weave&&(L.near||L.mir))&&!BEST3.includes(f))n.push(['i',`Figures tend to drift closer than asked. Trail camera or camcorder keeps them small and far away.`]);
@@ -1111,7 +1113,7 @@ function lint(){
   if(S.pal==='dry'&&/\b(flowers?|blooms?|blossoms?|wildflowers?|poppy|poppies|daisy|daisies|roses?|foxgloves?)\b/i.test(t))n.push(['w',`Flowers can override Dry Grass. Leave them out, or name them in khaki and cream.`]);
   if(f==='bot'&&!exOn('bot',{id:'wash',d:1}))n.push(['i',`Turn on the sage-green wash if you want green leaves; without it the plate goes sepia.`]);
   {const L2=S.layer||{},hip=f==='cam'&&exOn('cam',{id:'hip',d:'far3'}),acc=S.level>=2&&S.lim==='acc';
-   if((hip||acc)&&(S.level===2||(S.level===1&&L2.fig)||(S.level===3&&(L2.near||L2.mid||L2.key==='c:bust'))))n.push(['i',`<b>${hip?'Hip height':'Shot by accident'}</b> aims the camera at nothing in particular, which fights a clear subject. Turn it off unless the figure is far away.`])}
+   if((hip||acc)&&(S.level===2||(S.level===1&&L2.fig)||(S.level===3&&(L2.near||midNow(L2)||L2.key==='c:bust'))))n.push(['i',`<b>${hip?'Hip height':'Shot by accident'}</b> aims the camera at nothing in particular, which fights a clear subject. Turn it off unless the figure is far away.`])}
   if(f==='vhs')n.push(['i',`If VHS comes out rosy or the window blows out, turn on the two options under the finish.`]);
   if((f==='vhs'||f==='crt')&&S.ar!=='4:3')n.push(['i',`VHS and CRT like a 4:3 frame. Pick 4:3 to avoid letterboxing.`]);
   if(f==='oil'&&((L.fig&&S.weave&&!L.figT)||(/\b(man|woman|he|she|his|her|gentleman|lady|girl|boy|portrait)\b/i.test(t)&&!/\bhair\b/i.test(t))))n.push(['i',`Oil paintings warm up skin and hair. Name the hair color if it matters.`]);
@@ -1211,15 +1213,16 @@ dlg.addEventListener('click',e=>{if(e.target===dlg&&dlg.close)dlg.close()});
 
 const frosty=(t,s)=>s==='winter'||s==='xmas'?t.replace('in the dew','in the frost'):t;
 function tellFor(c,F){return frosty(pick(TELL.filter(x=>fits(x[1],F)&&!(c.ng&&x[2])))[0],(S.layer||{}).seaId)}
+const one=x=>Array.isArray(x)?pick(x):x;
 function chainOf(key,F){
   const [k,id]=key.split(':'),s0=STORY[key]||{};let st=s0.in&&F.has('i')&&!F.has('o')?Object.assign({},s0,s0.in):s0;
   if(key==='c:fae'&&S.fae==='f')st=Object.assign({},st,{l1:st.l1.replace('young man','young woman').replace('frock coat','gown')});
   if(k==='c'){
     const c=CAST.find(x=>x.id===id),ct=id==='fae'&&S.fae==='any'?c.t[2]:castT(c),pre=preOf(c);
-    return{l1:st.l1,l2:`Left behind by ${st.w}: ${list(shuf(st.x).slice(0,3))}.`,l3:(pre?`${pre}: ${ct}.`:cap(ct)+'.')+(c.nt?'':' '+tellFor(c,F))};
+    return{l1:one(st.l1),l2:`Left behind by ${st.w}: ${list(shuf(st.x).slice(0,3))}.`,l3:(pre?`${pre}: ${ct}.`:cap(ct)+'.')+(c.nt?'':' '+tellFor(c,F))};
   }
   const o=OCC.find(x=>x.id===id);
-  return{l1:st.l1,l2:`Left behind by ${o.w}: ${list(shuf(o.x).slice(0,3))}.`,l3:`Small in the frame, far away: ${st.l3}.`};
+  return{l1:one(st.l1),l2:`Left behind by ${o.w}: ${list(shuf(o.x).slice(0,3))}.`,l3:`Small in the frame, far away: ${st.l3}.`};
 }
 function triFin(lv,F){const ins=F.has('i')&&!F.has('o'),P={1:['oil','story','auto','s70','vhs'],2:ins?['cam','disp','crt','s70','vhs']:['trail','disp','cam','crt','s70','vhs'],3:ins?['cam','cam','crt','disp','vhs']:['trail','trail','cam','cam','crt','disp','vhs']};return pick(P[lv])}
 function tri(){
@@ -1247,7 +1250,7 @@ function tri(){
   const st0=S.setId!=null?SET[S.setId]:null,agedT=L0.aged||(st0&&st0.a&&S.sub.startsWith(st0.t)?pick(st0.a):'');
   for(const lv of [1,2,3]){
     S.level=lv;
-    S.fin=lv===3&&SOFTCAST.includes(ck)?softFin(keep.fin):REC[lv].includes(keep.fin)?keep.fin:triFin(lv,F);
+    S.fin=lv===3&&SOFTCAST.includes(ck)&&(SOFT3.includes(keep.fin)||(!REC[3].includes(keep.fin)&&Math.random()<.4))?(SOFT3.includes(keep.fin)?keep.fin:pick(SOFT3)):REC[lv].includes(keep.fin)?keep.fin:triFin(lv,F);
     S.layer=Object.assign({key:lv===3&&ck&&ck.startsWith('c:')?ck:undefined},{decay:lv===1?soft:full,aged:lv>=2?agedT:'',seaId:L0.seaId,natId:L0.natId,keepId:L0.keepId},v[lv]);
     out.push({lv,f:FIN.find(x=>x.id===S.fin).n,t:build()});
   }
@@ -1266,7 +1269,6 @@ $('rollAll').addEventListener('click',()=>{
     // A trail camera indoors cheats (a tree framing the inside of a building), so indoor scenes get another camera.
     if(SET[S.setId].i&&S.fin==='trail'){S.fin=pick(['cam','cam','crt','disp']);genLayer()}
   }
-  if(S.level===3&&SOFTCAST.includes((S.layer||{}).key))S.fin=softFin(S.fin);
   renderControls();update();
 });
 
