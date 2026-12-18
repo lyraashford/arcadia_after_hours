@@ -768,6 +768,18 @@ const CLOCK=[['a plant has grown up through the middle of it all','b',['over','w
 const clockFor=(dt,F)=>{const ok=CLOCK.filter(c=>fits(c[1],F)&&(!dt||!c[2]||c[2].includes(dt))),ty=ok.filter(c=>c[2]);return cap(pick(dt&&ty.length?[...ty,...ty,...ok.filter(c=>!c[2])]:ok)[0])+'.'};
 const DUSTRE=/(marble )?dust lying undisturbed on (his|her|their) (shoulders|cap)/g;
 const AGEX={over:[[DUSTRE,(m,mb,a,b)=>mb?m:`moss grown over ${a} ${b}`]],water:[[DUSTRE,(m,mb,a,b)=>mb?m:`silt settled on ${a} ${b}`]],fog:[[DUSTRE,(m,mb,a,b)=>mb?m:`beads of damp settled on ${a} ${b}`]],dust:[[/moss grown up over (her|their) shoes/g,'dust lying thick on $1 shoes'],[/furred with moss/g,'furred with dust'],[/gone soft and green with moss/g,'gone grey with dust'],[/swollen and sprouting moss/g,'swollen and grey with dust'],[/moss settled on her shoulders/g,'dust settled on her shoulders']]};
+// Her catch (Dec 18): outdoors in winter or at Christmas, moss on figures and their things stays bright green while
+// everything around it is under snow, so it looks pasted in. Swap it for snow and frost (and winter-dead lilies for
+// reeds). Only the scene text is touched, never the recipe's opening color line ("Moss, sage and pale olive tones").
+const WINX=[[/moss grown (up )?over/,'snow drifted undisturbed over'],[/moss settled on/,'snow settled undisturbed on'],
+ [/moss growing only where a hand would rest/,'frost over all of it except where a hand would rest'],
+ [/moss has grown/,'frost has formed'],[/moss furring/,'frost furring'],[/moss creeping over/,'frost creeping over'],
+ [/gone soft and green with moss/,'gone white with frost'],[/swollen and sprouting moss/,'swollen and rimed with frost'],
+ [/furred with moss/,'rimed with frost'],[/moss-furred/,'frost-furred'],[/moss-covered/,'snow-dusted'],[/\bmossy\b/,'frost-rimed'],
+ [/\bmoss\b/,'snow-dusted moss'],
+ [/small lily pads/,'dead leaves'],[/(?:water )?lily pads/,'dead reeds'],[/(?:the )?water lilies/,'the dead reeds'],[/the lilies/,'the dead reeds']];
+// Case-insensitive, keeping a capital where the sentence starts with it.
+const winterize=t=>WINX.reduce((x,[re,r])=>x.replace(new RegExp(re.source,'gi'),m=>/^[A-Z]/.test(m)?r[0].toUpperCase()+r.slice(1):r),t||'');
 const ageMatch=(t,dt)=>(AGEX[dt]||[]).reduce((s,[re,r])=>s.replace(re,r),t||'');
 function wrong3(dt,F){const ins=F.has('i')&&!F.has('o'),W=[["standing perfectly still with a smile that doesn't reach their flat, unblinking eyes, their proportions a little too long"],[ins?'standing perfectly still while a draft stirs the curtains around them, a pale moth resting undisturbed on one cheek, eyes flat and unblinking':'standing perfectly still while the leaves and grass around them stir, a pale moth resting undisturbed on one cheek, eyes flat and unblinking'],["standing perfectly still, moss grown up over their shoes as if they haven't moved in years, eyes flat and unblinking",'over'],['standing perfectly still, dust lying undisturbed on their shoulders, head turned toward the viewer a little too far','dust'],['standing perfectly still, a faint tide line stained across their clothes at the same height as everything else, eyes flat and unblinking','water'],['standing perfectly still, their clothes sun-bleached to the same pale khaki as everything around them, eyes flat and unblinking','sun'],['standing perfectly still, every button and buckle gone green with verdigris, head turned toward the viewer a little too far','tarn'],['standing perfectly still, beads of damp from the misty air settled on their hair and shoulders, eyes flat and unblinking','fog']],ty=W.filter(w=>w[1]&&w[1]===dt),nu=W.filter(w=>!w[1]);return pick(dt?[...ty,...ty,...nu]:W.filter(w=>!w[1]||w[1]==='over'||w[1]==='dust'))[0]}
 
@@ -971,6 +983,7 @@ function build(){if(S.mb&&S.mb!=='off'&&S.fin!=='bot')return buildBoard();
     if(S.level===3&&L.cast)out.push(placeFix(L.cast,L.key));
     const kp=L.keepId&&KEEP.find(x=>x.id===L.keepId);if(kp)out.push(keepP(kp,S.level));
   }
+  {const F=feats(),sz2=(S.layer||{}).seaId;if((sz2==='winter'||sz2==='xmas')&&F.has('o'))for(let i=1;i<out.length;i++)out[i]=winterize(out[i])}
   if(S.level>=2&&S.lim!=='none'&&S.fin!=='bot'&&!(S.lim==='acc'&&(L.near||midNow(L)))){const F=feats(),v=LIMT[S.lim];out.push(F.has('i')&&!F.has('o')&&v.i||F.has('o')&&!F.has('i')&&v.o||v.b)}
   const era=eraLine(L);if(era)out.push(era);
   let sh=p.sh;
