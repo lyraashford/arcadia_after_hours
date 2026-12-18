@@ -20,9 +20,11 @@ BATCH_HOUR=7
 BATCH_SIZE=24
 
 # Which hours prefer which level. The batch's level mix follows these.
-LEVEL1_HOURS=7-17
-LEVEL2_HOURS=18-22
-LEVEL3_HOURS=23-6
+# Dec 18 (her call): Level 3 cut to 2 posts a day (2 AM and 4 AM); midnight went to Level 2, 6 AM to Level 1.
+# With posts every 2 hours that's 6 Level 1, 4 Level 2 and 2 Level 3 a day.
+LEVEL1_HOURS=6-17
+LEVEL2_HOURS=18-0
+LEVEL3_HOURS=1-5
 
 # Image quality: low, medium or high. Lower is cheaper.
 IMAGE_QUALITY=high
