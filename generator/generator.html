@@ -717,7 +717,20 @@ for(const k in SX)if(STORY[k]&&STORY[k].x)STORY[k].x=[...STORY[k].x,...SX[k]];
 if(STORY['c:fae'].in)STORY['c:fae'].in.x=[...STORY['c:fae'].in.x,'a crown of woven fern left on the table','a silver bell on a ribbon','a window standing open with its latch broken'];
 const castFits=(x,F)=>!(x.o&&F.has('i')&&!F.has('o'))&&!(x.ind&&F.has('o')&&!F.has('i'))&&!(x.w&&!F.has('w'));
 const preOf=c=>c.pre!=null?c.pre:c.mir?'':c.near?'In full view, close to the camera':'Small in the frame, far away';
-const castT=c=>c.id==='fae'&&S.fae!=='any'?c.t[S.fae==='f'?1:2]:Array.isArray(c.t)?pick(c.t):c.t;
+// Her call (Dec 18): far-off fae read as ordinary people standing still. Now they sit or lean somewhere ordinary in the
+// middle ground, and up close they are plainly not human: three wrong details from the pool below, every time.
+const FAEW=['nearly a head too tall, with arms that hang a little past the knee','legs too long for the body, the knees folding at an odd height',
+ 'long, slender pointed ears sweeping back through the hair','a narrow face that is too perfectly symmetrical, with cheekbones a little too high',
+ 'pale eyes set very slightly too far apart','fingers with one knuckle too many','a polite, closed-lip smile with the tip of one small sharp tooth showing at the corner',
+ 'skin with the faint grain of pale birch bark at the wrists and throat'];
+const FAEPO={o:['leaning against a tree trunk with arms folded','sitting on a low stone wall with one leg drawn up','perched on a fallen log, elbows resting on the knees','leaning on a wooden gate as if waiting for someone','sitting on a stile, hands laced around one knee','resting one hand on a mossy gatepost'],
+ i:['leaning in a doorway with arms folded','sitting on the arm of a chair, one leg crossed over the other','perched on a deep windowsill','leaning against the mantel as if waiting for someone','sitting at the end of a bench, hands laced around one knee']};
+const faeWrong=n=>{const a=[...FAEW].sort(()=>Math.random()-.5).slice(0,n);return a.slice(0,-1).join('; ')+'; and '+a[a.length-1]};
+function faeText(g){const F=feats(),ins=F.has('i')&&!F.has('o'),gg=g||S.fae;
+  const who=gg==='f'?'a fae woman in a pale Victorian gown':gg==='m'?'a fae man in a pale Victorian frock coat':pick(['a fae woman in a pale Victorian gown','a fae man in a pale Victorian frock coat']);
+  return `${who} whose lace is lichen and whose buttons are seeds, ${pick(FAEPO[ins?'i':'o'])}, unmistakably not human: ${faeWrong(3)}, watching the viewer with calm, unblinking interest`}
+function courtText(){return `a fae court of tall, pale figures in Victorian dress trimmed with lichen and seeds, seated in a ring on pale stone benches, some leaning back at their ease and one resting an arm along the bench, every one of them turned toward the viewer, unmistakably not human: ${faeWrong(3)}; one bench left empty for the viewer`}
+const castT=c=>c.t==='fae'?faeText():c.t==='court'?courtText():Array.isArray(c.t)?pick(c.t):c.t;
 const SEA=[
  {id:'spring',n:'Spring',o:'early spring, pale cream blossom on the branches and fresh green leaves',i:'early spring light, a jug of pale cream blossom on the sill'},
  {id:'summer',n:'Late summer',o:'late summer, grasses gone to seed and the light soft and golden',i:'late-summer light, a window propped open to the warm air'},
@@ -787,7 +800,7 @@ const CAST=[
  {id:'hostess',ng:1,mid:1,pre:'Seen from a distance, the whole figure in view from head to toe, small enough that the surroundings fill most of the frame',far:'Small in the frame, far away',n:'The Hostess',t:'a faceless woman with holes for eyes, seated on a mildewed, moss-covered settee, holding a plain cream teacup with a sage-green rim full of pond water, ferns and mildew around her; the eye holes are the darkest thing in the frame'},
  {id:'host',ng:1,mid:1,pre:'Seen from a distance, the whole figure in view from head to toe, small enough that the surroundings fill most of the frame',far:'Small in the frame, far away',n:'The Host',t:["a faceless gentleman with holes for eyes in a cream Victorian frock coat, waistcoat and cravat, holding a plain cream teacup and saucer with sage-green rims out toward the viewer at arm's length, his other hand behind his back; the eye holes are the darkest thing in the frame","a faceless gentleman with holes for eyes in a cream Victorian frock coat, waistcoat and cravat, one hand on the back of a moss-covered chair and the other gesturing for the viewer to sit, a plain cream teacup with a sage-green rim, full of pond water with floating duckweed, waiting on a lace-covered table beside it; the eye holes are the darkest thing in the frame"]},
  {id:'statue',ng:1,n:'A living statue',t:'a lichen-streaked marble statue with its face worn smooth, sitting with its legs crossed on a stone bench and turned toward the viewer, moss growing only where a hand would rest'},
- {id:'fae',n:'Victorian fae',t:['a tall, slender figure in a pale Victorian frock coat whose lace is lichen and whose buttons are seeds, symmetrical face, very still pale eyes, fingers a knuckle too long, standing perfectly still','a tall, slender woman in a pale Victorian gown whose lace is lichen and whose buttons are seeds, symmetrical face, very still pale eyes, fingers a knuckle too long, standing perfectly still','a tall, slender man in a pale Victorian frock coat whose lace is lichen and whose buttons are seeds, symmetrical face, very still pale eyes, fingers a knuckle too long, standing perfectly still']},
+ {id:'fae',ng:1,nt:1,mg:1,pre:'In the middle ground, clearly visible',n:'Victorian fae',t:'fae'},
  {id:'door',n:'The one in the doorway',t:'a woman in a cream dress standing at the farthest point of the scene, facing the camera, perfectly still'},
  {id:'bride',ng:1,n:'The bride',t:'a bride whose veil of flowering stems covers her face, moss settled on her shoulders, standing very still'},
  {id:'party',n:'The whole party',t:'a small gathering of figures in cream and taupe Victorian dress, every one of them turned toward the viewer at once with flat, unblinking expressions'},
@@ -806,7 +819,7 @@ CAST.push(
  {id:'nymph',o:1,w:1,n:'The fountain nymph',t:'a marble nymph standing in a fountain basin, water still running from her cupped hands, her head turned toward the viewer with very still pale eyes, lily pads gathered around her ankles'},
  {id:'hylas',ng:1,nt:1,o:1,w:1,mid:1,pre:'Partway out across the water, small enough that the lilies and the bank fill most of the frame',far:'Far out across the water, small in the frame',n:'Hylas, After',t:'a beautiful young man standing waist-deep among the water lilies, his skin gone a pale grey-green like the pond, duckweed and small lily pads clinging to his shoulders and tangled in his wet dark curls, a soaked cream linen shirt clinging to him, his eyes gone completely dark with no whites, like deep still water, the darkest thing in the frame, watching the viewer with calm, patient stillness'},
  {id:'mourner',ng:1,n:'The mourner',t:'a mourner in faded dove-grey half-mourning, her veil lifted back from a pale, composed face, holding a posy of dried cream flowers, standing perfectly still and watching the viewer patiently, as if she has been waiting a long time'},
- {id:'court',o:1,n:'The forest court',t:'a fae court: tall, slender figures in pale Victorian dress trimmed with lichen and seeds, seated in a ring on pale stone benches, every one of them turned toward the viewer with very still pale eyes, one bench left empty for the viewer'});
+ {id:'court',o:1,ng:1,nt:1,mg:1,pre:'In the middle ground, clearly visible',n:'The forest court',t:'court'});
 const TELL=[['Their proportions are a little too long.','b'],['A flat, unblinking gaze with predator-set eyes.','b',1],['Moss has grown in a ring around where they stand.','b'],['No footprints in the dew on the grass around them.','g'],['Wind-blurred grass in the foreground while they stay perfectly still.','g'],['The leaves around them stir in the wind while they stay perfectly still.','t'],['The dust on the floor around them is undisturbed, with no footprints.','i'],['A draft stirs the curtains while they stay perfectly still.','i']];
 
 const LIM={none:'None',acc:'Shot by accident',thr:'Through a doorway',on:'Something left on',nob:'The photo nobody would take'};
@@ -883,7 +896,7 @@ function genLayer(){
     let pool=CAST.filter(x=>castFits(x,F));
     if(S.cast==='random'&&SOFT3.includes(S.fin))pool=[...pool,...pool.filter(x=>SOFTCAST.includes('c:'+x.id))];
     const c=S.cast==='random'?pickCast(pool):CAST.find(x=>x.id===S.cast);L.key='c:'+c.id;
-    const ct=castT(c);L.near=!!c.near;L.mir=!!c.mir;
+    const ct=castT(c);L.near=!!(c.near||c.mg);L.mir=!!c.mir;
     const pre=preOf(c);
     L.cast=(pre?`${pre}: ${ct}.`:cap(ct)+'.')+(c.nt?'':' '+frosty(pick(TELL.filter(x=>fits(x[1],F)&&!(c.ng&&x[2])))[0],L.seaId));
   }
@@ -1238,7 +1251,7 @@ function chainOf(key,F){
   const [k,id]=key.split(':'),s0=STORY[key]||{};let st=s0.in&&F.has('i')&&!F.has('o')?Object.assign({},s0,s0.in):s0;
   if(key==='c:fae'&&S.fae==='f')st=Object.assign({},st,{l1:st.l1.replace('young man','young woman').replace('frock coat','gown')});
   if(k==='c'){
-    const c=CAST.find(x=>x.id===id),ct=id==='fae'&&S.fae==='any'?c.t[2]:castT(c),pre=preOf(c);
+    const c=CAST.find(x=>x.id===id),ct=id==='fae'&&S.fae==='any'?faeText('m'):castT(c),pre=preOf(c);
     return{l1:one(st.l1),l2:`Left behind by ${st.w}: ${list(shuf(st.x).slice(0,3))}.`,l3:(pre?`${pre}: ${ct}.`:cap(ct)+'.')+(c.nt?'':' '+tellFor(c,F))};
   }
   const o=OCC.find(x=>x.id===id);
