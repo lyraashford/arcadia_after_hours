@@ -32,6 +32,16 @@ export function seasonFor(date = new Date(), level = 1) {
   return others[Math.floor(Math.random() * others.length)];
 }
 
+// The generator's botanical specimen list, read from its source (it isn't exposed on the page).
+let specs = null;
+function specimens() {
+  if (specs) return specs;
+  const html = fs.readFileSync(new URL('../generator/generator.html', import.meta.url), 'utf8');
+  specs = [...html.matchAll(/\{l:'[^']*',c:'(?:[^'\\]|\\.)*',g:\[([^\]]*)\],t:'((?:[^'\\]|\\.)*)'\}/g)]
+    .map(m => ({ g: m[1].replace(/'/g, '').split(','), t: m[2].replace(/\\'/g, "'") }));
+  return specs;
+}
+
 function setSelect(d, id, value) {
   const el = d.getElementById(id);
   if (!el || ![...el.options].some(o => o.value === value)) return;
@@ -52,6 +62,11 @@ export function roll({ level = null, season } = {}) {
     const lv = +meta[0].replace(/\D/g, '');
     const out = { prompt: d.getElementById('prompt').textContent.trim(), season: sea, level: lv, recipe: meta[1], finish: meta[2], ar: meta[3] };
     if (level && lv !== level) continue;
+    // Botanical plates: note the specimen's groups (apo, hedge, wood, glass) from the generator's list.
+    if (out.finish === 'Botanical plate') {
+      const sp = specimens().find(x => out.prompt.includes(x.t));
+      out.groups = sp ? [...sp.g] : [];
+    }
     if (SKIP_FINISHES.includes(out.finish)) continue;
     last = out;
     if (d.querySelector('#notes li.warn')) continue;

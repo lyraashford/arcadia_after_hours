@@ -16,7 +16,8 @@ export const TAGS = {
 export const FINISH_TAGS = {
   'Oil painting': ['#PreRaphaelite', '#oilpainting'],
   'Storybook illustration': ['#fairytale', '#storybookillustration'],
-  'Botanical plate': ['#botanicalillustration', '#botanicalart'],
+  // Dec 18 (her picks): #naturalhistory and #scientificillustration added.
+  'Botanical plate': ['#botanicalillustration', '#botanicalart', '#naturalhistory', '#scientificillustration'],
   'Autochrome': ['#autochrome'],
   'Faded 1970s photo': ['#vintagephoto'],
   'VHS still': ['#vhs'],
@@ -25,6 +26,11 @@ export const FINISH_TAGS = {
   'Photo of a CRT screen': ['#crt'],
   'Trail camera': ['#trailcam'],
 };
+
+// Botanical plates of Victorian apothecary specimens (liquorice, nightshade, valerian,
+// chamomile and the rest of the generator's apothecary group) get one of these about
+// half the time, in place of their usual tag (Dec 18, her picks).
+export const APOTHECARY_TAGS = ['#apothecary', '#herbalism'];
 
 // Christmas images get this in place of the extra tag.
 export const XMAS_TAG = '#VictorianChristmas';
