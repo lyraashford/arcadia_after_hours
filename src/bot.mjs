@@ -92,10 +92,13 @@ export async function generate(now = new Date()) {
   const turn = {};
   const rotate = list => { const k = list.join(); turn[k] = (turn[k] ?? (Math.random() * 9 | 0)) + 1; return list[turn[k] % list.length]; };
   // Extra hashtags: Christmas wins; otherwise the finish's own tag about half the time, else the level's.
+  // Christmas means the prompt actually has Christmas in it, not just a Christmas roll: botanical
+  // plates ignore the season, so a "Christmas" liquorice plate is just liquorice (Dec 18 fix).
   const tagsFor = m => {
     const lv = rotate(TAGS[m.level] || TAGS[1]), fin = FINISH_TAGS[m.finish];
-    const light = m.season !== 'xmas' && m.level === 1 && isOutdoor(m.prompt) && Math.random() < 0.5;
-    const first = m.season === 'xmas' ? XMAS_TAG : light ? LIGHT_TAG : fin && Math.random() < 0.5 ? rotate(fin) : lv;
+    const xmas = m.season === 'xmas' && /\bchristmas\b/i.test(m.prompt);
+    const light = !xmas && m.level === 1 && isOutdoor(m.prompt) && Math.random() < 0.5;
+    const first = xmas ? XMAS_TAG : light ? LIGHT_TAG : fin && Math.random() < 0.5 ? rotate(fin) : lv;
     const out = [cfg.baseTag, first];
     if (cfg.captionStyle === 'none') out.push(first === lv ? (fin ? rotate(fin) : rotate(TAGS[m.level] || TAGS[1])) : lv);
     return [...new Set(out)];
