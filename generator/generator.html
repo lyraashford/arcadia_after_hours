@@ -740,6 +740,12 @@ const NAT=[
  {id:'moss',n:'Moss',o:'cushions of soft green moss on stone and roots',i:'moss spreading across the floor and up the furniture legs'}];
 const SEAX={winter:/foxglove|blossom|wildflower|seed ?heads?|windfall|hanging pears|lil(y|ies)|irises|pollen|dew|butterfl|golden at the tips|gone to seed|half full/i,spring:/windfall|seed ?heads?|copper-brown leaves|hanging pears|gone to seed|half full|snow|frost/i,summer:/windfall|copper-brown|blossom|snow|frost/i,autumn:/blossom|foxglove|irises|fresh green|snow|butterfl|wildflower|pollen/i};SEAX.xmas=SEAX.winter;
 const seaOk=(t,s)=>!t||!s||!SEAX[s]||!SEAX[s].test(t);
+// Her call (Dec 17): seasons follow today's date (Northern Hemisphere) about 4 times in 5, otherwise another season.
+// Victorian Christmas only Dec 1–25 (about 1 in 4 at Level 1, 1 in 10 at Levels 2–3).
+function dateSea(lv){const d=new Date(),m=d.getMonth()+1,day=d.getDate();
+  if(m===12&&day<=25&&Math.random()<(lv===1?.25:.1))return'xmas';
+  const cur=m===12||m<=2?'winter':m<=5?'spring':m<=8?'summer':'autumn';
+  return Math.random()<.8?cur:pick(['spring','summer','autumn','winter'].filter(x=>x!==cur))}
 const curSea=()=>(S.layer&&S.layer.seaId)||(S.season!=='none'&&S.season!=='random'?S.season:null);
 function natP(n,lv,F,sea){if(sea===undefined)sea=curSea();if(!seaOk(n.o,sea))return'';const ins=F.has('i')&&!F.has('o');let t;if(ins)t=lv===1?n.i1:(n.i||n.i1);else{if(n.w&&!F.has('w'))return'';if(n.g&&!F.has('g')&&F.has('o'))return'';t=n.o}if(!t)return'';return lv===3&&n.a?t+', watching the viewer without moving':t}
 function seaP(s,lv,F){const ins=F.has('i')&&!F.has('o');if(lv>=2&&s.o2)return ins?s.i2:s.o2;return ins?s.i:s.o}
@@ -756,7 +762,8 @@ const KEEP=[
  {id:'mirror',n:'A hand mirror',l1:'a silver hand mirror',l2:'a cracked, desilvered hand mirror'},
  {id:'camera',n:'A leather camera case',l1:'a worn leather camera case',l2:'a leather camera case furred with mildew'},
  {id:'slate',n:'A child’s slate',l1:'a child’s slate with a chalk drawing of a bird',l2:'a child’s slate with a half-finished sum, the chalk faded'}];
-const keepP=(k,lv)=>lv===2?`Also left behind: ${k.l2}.`:lv===3?`Nearby, ${k.l2}.`:`Nearby, ${k.l1}.`;
+// Her note (Dec 17): keepsakes and animals were landing in the foreground as the subject. They're incidental: small, off to one side.
+const keepP=(k,lv)=>`${lv===2?'Left lying off to one side':'Off to one side'}, small and easy to miss: ${lv>=2?k.l2:k.l1}.`;
 const CLOCK=[['a plant has grown up through the middle of it all','b',['over','water']],['moss creeping over everything they touched','b',['over']],['every brass and copper thing gone green with verdigris','b',['tarn']],['a dried ring where a cup once stood','b'],['a pale moth resting on it all','b'],['dust thick enough to hold a fingerprint','i',['dust']],['fallen leaves drifted over all of it','t',['over','sun','fog']],['a tide line stained across all of it at the same height','b',['water']],['all of it sun-bleached to the same pale khaki','b',['sun']],['a fine bloom of damp on everything they touched','b',['fog','water']]];
 const clockFor=(dt,F)=>{const ok=CLOCK.filter(c=>fits(c[1],F)&&(!dt||!c[2]||c[2].includes(dt))),ty=ok.filter(c=>c[2]);return cap(pick(dt&&ty.length?[...ty,...ty,...ok.filter(c=>!c[2])]:ok)[0])+'.'};
 const DUSTRE=/(marble )?dust lying undisturbed on (his|her|their) (shoulders|cap)/g;
@@ -958,7 +965,7 @@ function build(){if(S.mb&&S.mb!=='off'&&S.fin!=='bot')return buildBoard();
     if(L.decay)out.push(cap(L.decay)+'.');
     if(S.level>=2&&L.aged)out.push(cap(L.aged)+'.');
     const se=L.seaId&&SEA.find(x=>x.id===L.seaId);if(se)out.push(cap(seaP(se,S.level,F))+'.');
-    const na=L.natId&&NAT.find(x=>x.id===L.natId),nt=na?natP(na,S.level,F,L.seaId||null):'';if(nt)out.push(cap(nt)+'.');
+    const na=L.natId&&NAT.find(x=>x.id===L.natId),nt=na?natP(na,S.level,F,L.seaId||null):'';if(nt)out.push('Small in the background, easy to miss: '+nt+'.');
     if(S.level===1&&L.fig)out.push(cap(L.fig)+'.');
     if(S.level===2&&L.occ)out.push(L.occ);
     if(S.level===3&&L.cast)out.push(placeFix(L.cast,L.key));
@@ -1260,10 +1267,10 @@ function tri(){
 $('triBtn').addEventListener('click',tri);
 $('rollAll').addEventListener('click',()=>{
   S.level=pick([1,2,3]);S.pal=pick(PAL).id;S.fin=S.level===3&&Math.random()<.25?pick(SOFT3):pick(S.level===3?[...BEST3,...BEST3,'crt','disp','vhs']:REC[S.level]);
-  S.ar=pick(AR).v;S.decay='random';S.lim='none';
+  S.ar=pick(AR).v;S.decay='random';S.lim=S.level>=2&&Math.random()<.5?pick(['acc','thr','on','nob']):'none';
   S.fig='surprise';S.occ='random';S.cast='random';S.weave=true;S.fae='any';S.spg='any';
-  // Her call (Dec 17): Season, Nature and animals, Keepsake and Liminal framing stay at None unless she picks them.
-  S.season='none';S.nat='none';S.keep='none';
+  // Her call (Dec 17): Nature and animals and Keepsake stay at None unless she picks them; the season follows the calendar.
+  S.season=dateSea(S.level);S.nat='none';S.keep='none';
   surprise();
   if(S.setId!=null){
     const f=RFIT[S.setId];if(f&&Math.random()<.8)S.pal=pick(f);

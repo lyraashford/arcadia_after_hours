@@ -20,13 +20,16 @@ function doc() {
   return dom.window.document;
 }
 
-// Season: none, except Christmas Dec 1–25 (her rules: about 1 in 4 at Level 1 and 1 in 10
-// at Levels 2–3, since the abandoned-Christmas look gets samey). Her call (Dec 17): no other
-// random seasons, since scene extras were cluttering the prompts.
+// Season (her rules, Dec 17): mostly the real season for today's date in the Northern
+// Hemisphere (about 4 in 5), otherwise another season. Victorian Christmas only Dec 1–25,
+// about 1 in 4 at Level 1 and 1 in 10 at Levels 2–3.
 export function seasonFor(date = new Date(), level = 1) {
   const { m, d } = localParts(date);
   if (m === 12 && d <= 25 && Math.random() < (level === 1 ? 0.25 : 0.1)) return 'xmas';
-  return 'none';
+  const cur = m === 12 || m <= 2 ? 'winter' : m <= 5 ? 'spring' : m <= 8 ? 'summer' : 'autumn';
+  if (Math.random() < 0.8) return cur;
+  const others = ['spring', 'summer', 'autumn', 'winter'].filter(x => x !== cur);
+  return others[Math.floor(Math.random() * others.length)];
 }
 
 function setSelect(d, id, value) {
