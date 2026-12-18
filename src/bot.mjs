@@ -25,16 +25,24 @@ function need(...names) {
 }
 
 // How many of each level to make, in proportion to the posting hours each level owns.
+// Splits a batch across levels by share of posting hours, then caps Level 3 (MAX_LEVEL3; her call,
+// Dec 18: 2 a day, matching its 2 posting slots) and gives the rest to Levels 1 and 2 by the same shares.
 export function levelMix(size = cfg.batchSize) {
   const counts = { 1: 0, 2: 0, 3: 0 };
   for (const h of cfg.postHours) { const lv = levelForHour(h); if (lv) counts[lv]++; }
-  const total = counts[1] + counts[2] + counts[3];
-  if (!total) return Array.from({ length: size }, () => null);
-  const exact = [1, 2, 3].map(lv => ({ lv, x: size * counts[lv] / total }));
-  const out = exact.map(e => ({ lv: e.lv, n: Math.floor(e.x), r: e.x - Math.floor(e.x) }));
-  let left = size - out.reduce((s, o) => s + o.n, 0);
-  for (const o of [...out].sort((a, b) => b.r - a.r)) { if (left-- <= 0) break; o.n++; }
-  return out.flatMap(o => Array(o.n).fill(o.lv));
+  const split = (n, lvs) => {
+    const total = lvs.reduce((s, lv) => s + counts[lv], 0);
+    if (!total || n <= 0) return lvs.map(lv => ({ lv, n: 0 }));
+    const out = lvs.map(lv => { const x = n * counts[lv] / total; return { lv, n: Math.floor(x), r: x - Math.floor(x) }; });
+    let left = n - out.reduce((s, o) => s + o.n, 0);
+    for (const o of [...out].sort((a, b) => b.r - a.r)) { if (left-- <= 0) break; o.n++; }
+    return out;
+  };
+  if (!(counts[1] + counts[2] + counts[3])) return Array.from({ length: size }, () => null);
+  let out = split(size, [1, 2, 3]);
+  const l3 = out.find(o => o.lv === 3);
+  if (l3.n > cfg.maxLevel3 && (counts[1] + counts[2])) { l3.n = cfg.maxLevel3; out = [...split(size - l3.n, [1, 2]), l3]; }
+  return out.sort((a, b) => a.lv - b.lv).flatMap(o => Array(o.n).fill(o.lv));
 }
 
 async function pool(tasks, n, fn) {
