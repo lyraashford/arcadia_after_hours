@@ -716,7 +716,14 @@ const SX={
 for(const k in SX)if(STORY[k]&&STORY[k].x)STORY[k].x=[...STORY[k].x,...SX[k]];
 if(STORY['c:fae'].in)STORY['c:fae'].in.x=[...STORY['c:fae'].in.x,'a crown of woven fern left on the table','a silver bell on a ribbon','a window standing open with its latch broken'];
 const castFits=(x,F)=>!(x.o&&F.has('i')&&!F.has('o'))&&!(x.ind&&F.has('o')&&!F.has('i'))&&!(x.w&&!F.has('w'));
-const preOf=c=>c.pre!=null?c.pre:c.mir?'':c.near?'In full view, close to the camera':'Small in the frame, far away';
+// Her report (Dec 18): "in the middle ground" still landed the fae in the foreground (a detailed figure reads as the
+// subject), and the image model's own retries to push them back broke the rest of the picture. Concrete framing instead:
+// a wide shot, a distance in paces, empty ground in front, and a size cap in the frame (the trick that held the Hostess back).
+function mgPre(c){const F=feats(),ins=F.has('i')&&!F.has('o');
+  const at=ins?'At the far side of the room, with bare floor between them and the viewer':'About twenty paces away, across open ground, with grass and empty space between them and the viewer';
+  return c.id==='court'?`A wide shot. ${at}, the whole court in view, each figure no taller than a third of the frame`
+    :`A wide shot${ins?' of the whole room':''}. ${at}, the whole figure in view from head to toe and no taller than a third of the frame`}
+const preOf=c=>c.mg?mgPre(c):c.pre!=null?c.pre:c.mir?'':c.near?'In full view, close to the camera':'Small in the frame, far away';
 // Her call (Dec 18): far-off fae read as ordinary people standing still. Now they sit or lean somewhere ordinary in the
 // middle ground, and up close they are plainly not human: three wrong details from the pool below, every time.
 const FAEW=['nearly a head too tall, with arms that hang a little past the knee','legs too long for the body, the knees folding at an odd height',
@@ -800,7 +807,7 @@ const CAST=[
  {id:'hostess',ng:1,mid:1,pre:'Seen from a distance, the whole figure in view from head to toe, small enough that the surroundings fill most of the frame',far:'Small in the frame, far away',n:'The Hostess',t:'a faceless woman with holes for eyes, seated on a mildewed, moss-covered settee, holding a plain cream teacup with a sage-green rim full of pond water, ferns and mildew around her; the eye holes are the darkest thing in the frame'},
  {id:'host',ng:1,mid:1,pre:'Seen from a distance, the whole figure in view from head to toe, small enough that the surroundings fill most of the frame',far:'Small in the frame, far away',n:'The Host',t:["a faceless gentleman with holes for eyes in a cream Victorian frock coat, waistcoat and cravat, holding a plain cream teacup and saucer with sage-green rims out toward the viewer at arm's length, his other hand behind his back; the eye holes are the darkest thing in the frame","a faceless gentleman with holes for eyes in a cream Victorian frock coat, waistcoat and cravat, one hand on the back of a moss-covered chair and the other gesturing for the viewer to sit, a plain cream teacup with a sage-green rim, full of pond water with floating duckweed, waiting on a lace-covered table beside it; the eye holes are the darkest thing in the frame"]},
  {id:'statue',ng:1,n:'A living statue',t:'a lichen-streaked marble statue with its face worn smooth, sitting with its legs crossed on a stone bench and turned toward the viewer, moss growing only where a hand would rest'},
- {id:'fae',ng:1,nt:1,mg:1,pre:'In the middle ground, clearly visible',n:'Victorian fae',t:'fae'},
+ {id:'fae',ng:1,nt:1,mg:1,n:'Victorian fae',t:'fae'},
  {id:'door',n:'The one in the doorway',t:'a woman in a cream dress standing at the farthest point of the scene, facing the camera, perfectly still'},
  {id:'bride',ng:1,n:'The bride',t:'a bride whose veil of flowering stems covers her face, moss settled on her shoulders, standing very still'},
  {id:'party',n:'The whole party',t:'a small gathering of figures in cream and taupe Victorian dress, every one of them turned toward the viewer at once with flat, unblinking expressions'},
@@ -819,7 +826,7 @@ CAST.push(
  {id:'nymph',o:1,w:1,n:'The fountain nymph',t:'a marble nymph standing in a fountain basin, water still running from her cupped hands, her head turned toward the viewer with very still pale eyes, lily pads gathered around her ankles'},
  {id:'hylas',ng:1,nt:1,o:1,w:1,mid:1,pre:'Partway out across the water, small enough that the lilies and the bank fill most of the frame',far:'Far out across the water, small in the frame',n:'Hylas, After',t:'a beautiful young man standing waist-deep among the water lilies, his skin gone a pale grey-green like the pond, duckweed and small lily pads clinging to his shoulders and tangled in his wet dark curls, a soaked cream linen shirt clinging to him, his eyes gone completely dark with no whites, like deep still water, the darkest thing in the frame, watching the viewer with calm, patient stillness'},
  {id:'mourner',ng:1,n:'The mourner',t:'a mourner in faded dove-grey half-mourning, her veil lifted back from a pale, composed face, holding a posy of dried cream flowers, standing perfectly still and watching the viewer patiently, as if she has been waiting a long time'},
- {id:'court',o:1,ng:1,nt:1,mg:1,pre:'In the middle ground, clearly visible',n:'The forest court',t:'court'});
+ {id:'court',o:1,ng:1,nt:1,mg:1,n:'The forest court',t:'court'});
 const TELL=[['Their proportions are a little too long.','b'],['A flat, unblinking gaze with predator-set eyes.','b',1],['Moss has grown in a ring around where they stand.','b'],['No footprints in the dew on the grass around them.','g'],['Wind-blurred grass in the foreground while they stay perfectly still.','g'],['The leaves around them stir in the wind while they stay perfectly still.','t'],['The dust on the floor around them is undisturbed, with no footprints.','i'],['A draft stirs the curtains while they stay perfectly still.','i']];
 
 const LIM={none:'None',acc:'Shot by accident',thr:'Through a doorway',on:'Something left on',nob:'The photo nobody would take'};
