@@ -354,8 +354,9 @@ export async function post(now = new Date(), { force = false } = {}) {
   try { await refreshPanel(batches, box, now); } catch (e) { log(`Queue panel not updated: ${e.message}`); }
 
   // Close batches that are done: old enough to have been reviewed, nothing approved left.
-  // Never in practice mode, so practice runs can't use up a batch.
-  if (cfg.dryRun) return;
+  // Never in practice mode, so practice runs can't use up a batch. Off by default since Dec 18 (her call):
+  // batches stay open so she can go back and tick older images whenever she likes.
+  if (cfg.dryRun || !cfg.closeBatches) return;
   for (const b of batches) {
     const age = (now - Date.parse(b.created_at)) / 36e5;
     const waiting = parseBatch(b.body).some(it => it.approved && !it.posted);

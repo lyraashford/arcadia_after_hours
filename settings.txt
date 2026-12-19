@@ -26,6 +26,10 @@ LEVEL1_HOURS=6-17
 LEVEL2_HOURS=18-0
 LEVEL3_HOURS=1-5
 
+# Batch issues stay open so you can go back and tick older images any time.
+# true = close a batch once it's a day old and everything ticked has posted.
+CLOSE_BATCHES=false
+
 # Most Level 3 images in each morning's batch (her call, Dec 18). The rest go to Levels 1 and 2.
 MAX_LEVEL3=2
 

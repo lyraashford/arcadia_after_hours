@@ -53,6 +53,7 @@ export const cfg = {
   concurrency: Math.max(1, +v('IMAGE_CONCURRENCY', '3')),
   // An unapproved batch stays open this long before it's closed.
   batchLifeHours: +v('BATCH_LIFE_HOURS', '22'),
+  closeBatches: v('CLOSE_BATCHES', 'false') === 'true',
 };
 
 export const secrets = {

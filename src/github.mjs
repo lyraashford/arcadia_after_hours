@@ -34,9 +34,15 @@ export async function ensureLabel() {
   catch (e) { if (e.status !== 422) throw e; } // 422 = already exists
 }
 
+// Every page: batches stay open for good now (her call, Dec 18), so there can be more than 100.
 export async function listBatches(state = 'open') {
-  const items = await gh(`${R()}/issues?state=${state}&labels=${LABEL}&sort=created&direction=asc&per_page=100`);
-  return items.filter(i => !i.pull_request);
+  const all = [];
+  for (let page = 1; page <= 50; page++) {
+    const items = await gh(`${R()}/issues?state=${state}&labels=${LABEL}&sort=created&direction=asc&per_page=100&page=${page}`);
+    all.push(...items);
+    if (items.length < 100) break;
+  }
+  return all.filter(i => !i.pull_request);
 }
 
 // The most recently touched batches, open or closed (used to find the last post time).
