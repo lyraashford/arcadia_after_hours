@@ -746,7 +746,7 @@ const SEA=[
  {id:'summer',n:'Late summer',o:'late summer, grasses gone to seed and the light soft and golden',i:'late-summer light, a window propped open to the warm air'},
  {id:'autumn',n:'Autumn',o:'autumn, copper and tan leaves drifting down',i:'autumn light, a bowl of windfall apples in muted gold and green'},
  {id:'winter',n:'Winter',o:'winter, a light dusting of old snow under a pale sky, bare grey branches',i:'winter, frost feathering the edges of the window panes'},
- {id:'xmas',n:'Victorian Christmas',o:'Victorian Christmas, a wreath of evergreen and dark wine-red holly berries tied with a deep burgundy ribbon hung nearby, and a light dusting of snow',i:'Victorian Christmas, evergreen boughs along the mantel tied with deep burgundy ribbons, pale beeswax candles, a bowl of dried clove-studded oranges, their peel gone a dull amber-brown, and a small fir hung with cream paper ornaments and clusters of dark wine-red berries',o2:'a Christmas wreath gone brown and brittle, its faded, dusty burgundy ribbon frayed, left hanging for years',i2:'Christmas decorations still up years later: brittle brown evergreen boughs with faded, dusty burgundy ribbons, candles melted down to short stubs in their holders, a bowl of shrunken, darkened clove-studded oranges and a fir dropped to bare twigs'}];
+ {id:'xmas',n:'Victorian Christmas',xm:1}];
 const NAT=[
  {id:'rabbit',n:'Rabbit',a:1,o:'a grey-brown rabbit sitting up in the grass',i:'a grey-brown rabbit sitting in the middle of the floor'},
  {id:'fox',n:'Fox',a:1,o:'a sandy grey-brown fox at the edge of the scene',i:'a sandy grey-brown fox curled asleep on a faded cushion'},
@@ -771,7 +771,39 @@ function dateSea(lv){const d=new Date(),m=d.getMonth()+1,day=d.getDate();
   return Math.random()<.8?cur:pick(['spring','summer','autumn','winter'].filter(x=>x!==cur))}
 const curSea=()=>(S.layer&&S.layer.seaId)||(S.season!=='none'&&S.season!=='random'?S.season:null);
 function natP(n,lv,F,sea){if(sea===undefined)sea=curSea();if(!seaOk(n.o,sea))return'';const ins=F.has('i')&&!F.has('o');let t;if(ins)t=lv===1?n.i1:(n.i||n.i1);else{if(n.w&&!F.has('w'))return'';if(n.g&&!F.has('g')&&F.has('o'))return'';t=n.o}if(!t)return'';return lv===3&&n.a?t+', watching the viewer without moving':t}
-function seaP(s,lv,F){const ins=F.has('i')&&!F.has('o');if(lv>=2&&s.o2)return ins?s.i2:s.o2;return ins?s.i:s.o}
+// Her call (Dec 20): Victorian Christmas rolls its pieces each time instead of one fixed sentence. Each entry is
+// [as it was, years later]. XK holds this layer's picks, so All three levels keeps the same decorations, just aged.
+const XM={
+ g:[['evergreen boughs along the mantel tied with deep burgundy ribbons','brittle brown evergreen boughs along the mantel with faded, dusty burgundy ribbons'],
+    ['a garland of ivy and holly with dark wine-red berries draped along the mantel','a garland of ivy and holly gone brown and brittle along the mantel, its berries shrivelled'],
+    ['a sprig of mistletoe tied with a deep burgundy ribbon hanging from the ceiling','a sprig of mistletoe dried to grey twigs on its faded, dusty burgundy ribbon'],
+    ['sprays of holly with dark wine-red berries tucked behind the picture frames','sprays of holly dried brown behind the picture frames, their berries shrivelled']],
+ l:[['pale beeswax candles','candles melted down to short stubs in their holders'],
+    ['tall cream candles in brass candlesticks','cream candles melted down to short stubs in tarnished brass candlesticks'],
+    ['a row of small cream candles along the windowsill','a row of candle stubs melted into puddles along the windowsill']],
+ t:[['a bowl of dried clove-studded oranges, their peel gone a dull amber-brown','a bowl of shrunken, darkened clove-studded oranges'],
+    ['a small glass jar of gingerbread biscuits with a burgundy ribbon around its neck','a small glass jar of gingerbread biscuits gone pale and cracked, its burgundy ribbon faded to dusty brown'],
+    ['a dish of sugared almonds and walnuts with a small silver nutcracker','a dish of old walnut shells and a tarnished silver nutcracker'],
+    ['a plum pudding under a cloth with a sprig of holly on top','a plum pudding gone hard and dark under a yellowed cloth, its holly sprig dried brown'],
+    ['a plate of iced shortbread on plain cream china','a plate of crumbled shortbread on plain cream china, the icing gone yellow']],
+ o:[['cream paper stars and clusters of dark wine-red berries','a few faded paper stars still curling on it'],
+    ['gilded walnuts and small paper cornucopias','dull gilded walnuts and crushed, faded paper cornucopias'],
+    ['pale mercury-glass baubles in faded silver and gold','clouded mercury-glass baubles, one fallen and broken on the floor beneath'],
+    ['tiny cream candles clipped to the branches and strands of soft silver tinsel','tiny candle stubs still clipped on and tarnished tinsel hanging in grey strands'],
+    ['gingerbread figures and crocheted lace snowflakes tied on with thin ribbon','crocheted lace snowflakes gone grey, still tied on with thin ribbon'],
+    ['small wax angels and cream paper honeycomb bells','small wax angels slumped and cracked']],
+ x:[['a wreath of evergreen and dark wine-red holly berries tied with a deep burgundy ribbon hung nearby','a Christmas wreath gone brown and brittle, its faded, dusty burgundy ribbon frayed, left hanging for years'],
+    ['a garland of fir and ivy tied with deep burgundy bows along a gate or railing nearby','a garland along a gate or railing gone brown and brittle, its bows faded to dusty burgundy'],
+    ['a lantern on a post with a sprig of holly and a deep burgundy bow','a lantern on a post, its glass clouded, its burgundy bow faded and frayed to threads'],
+    ['a small fir by the path hung with cream paper stars and a few deep burgundy bows','a small fir by the path dropped to bare brown twigs, a few faded bows still clinging']]};
+let XK=null;const xk=i=>{if(!XK)XK=[0,0,0,0,0].map(()=>Math.random());return XK[i]};
+const xpick=(arr,i,lv)=>arr[Math.floor(xk(i)*arr.length)][lv>=2?1:0];
+function xmasP(lv,ins){
+  if(!ins)return lv>=2?`Christmas decorations still up years later: ${xpick(XM.x,4,lv)}`:`Victorian Christmas, ${xpick(XM.x,4,lv)}, and a light dusting of snow`;
+  const tree=lv>=2?`a fir dropped to bare twigs with ${xpick(XM.o,3,lv)}`:`a small fir hung with ${xpick(XM.o,3,lv)}`;
+  return lv>=2?`Christmas decorations still up years later: ${xpick(XM.g,0,lv)}, ${xpick(XM.l,1,lv)}, ${xpick(XM.t,2,lv)}, and ${tree}`
+    :`Victorian Christmas, ${xpick(XM.g,0,lv)}, ${xpick(XM.l,1,lv)}, ${xpick(XM.t,2,lv)}, and ${tree}`}
+function seaP(s,lv,F){const ins=F.has('i')&&!F.has('o');if(s.xm)return xmasP(lv,ins);if(lv>=2&&s.o2)return ins?s.i2:s.o2;return ins?s.i:s.o}
 const KEEP=[
  {id:'ferns',n:'Pressed ferns',l1:'pressed ferns laid between the pages of an open book',l2:'pressed ferns crumbling between the pages of a swollen book'},
  {id:'watch',n:'A pocket watch',l1:'a pocket watch on a worn silk cord',l2:'a pocket watch on a frayed silk cord, stopped'},
@@ -878,7 +910,7 @@ function decayPhrase(type,lv,sea){
   const f=feats(),P=places(),ok=(lv===1?DECAY1[type]:DECAY[type].p).filter(p=>fits(p[1],f)&&seaOk(p[0],sea)&&!(S.pal==='dust'&&/dust motes/.test(p[0]))&&(!p[2]||p[2].some(x=>P.includes(x))));
   return ok.length?pick(ok)[0]:'';
 }
-function genLayer(){
+function genLayer(){XK=null;
   const L={},F=feats();
   if(S.fin==='bot'){S.layer=L;return}
   if(S.season!=='none')L.seaId=S.season==='random'?pick(SEA).id:S.season;
