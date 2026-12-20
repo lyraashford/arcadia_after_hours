@@ -221,6 +221,11 @@ details.more summary small{font-family:"Alegreya Sans",sans-serif;font-size:14px
 .tri:empty{display:none}
 .tri h3{font-size:24px;margin:4px 0 6px}
 .tri .m{font-size:14px;color:var(--mut);margin-top:12px}
+.tri .sn{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 4px}.tri .sn .on{background:var(--sage,#9da58a);color:#fff}
+.tri .crop{border:1px dashed var(--line);border-radius:8px;padding:12px 14px;margin:10px 0 6px}
+.tri .crops{display:flex;gap:10px;overflow-x:auto;padding-top:8px}.tri .crops:empty{display:none}
+.tri .crops a{flex:0 0 auto;text-align:center;font-size:13px;color:var(--mut);text-decoration:none}
+.tri .crops img{display:block;height:240px;border-radius:6px;border:1px solid var(--line);margin-bottom:4px}
 .tri .tp{font:16px/1.6 "EB Garamond",Georgia,serif;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:4px 0 8px}
 .tri p.m{margin-bottom:18px}
 .notes{background:var(--hl);border-top:1px solid var(--line);padding:16px 22px 18px}
@@ -246,6 +251,7 @@ details.more summary small{font-family:"Alegreya Sans",sans-serif;font-size:14px
       <button class="btn main" id="copy" type="button">Copy prompt</button>
       <button class="btn" id="save" type="button">Save</button>
       <button class="btn" id="triBtn" type="button">All three levels</button>
+      <button class="btn" id="stripBtn" type="button">Strip series</button>
     </div>
     <div class="tri" id="triOut"></div>
     <div class="notes">
@@ -1333,6 +1339,40 @@ function tri(){
   $('triOut').innerHTML='<h3>Same scene, three levels</h3>'+out.map((o,i)=>`<div class="m">${esc(LEVELS[o.lv-1].n)} · ${esc(o.f)}</div><div class="tp" id="tri${i}">${esc(o.t)}</div><button class="btn" data-tc="${i}" type="button">Copy</button>`).join('')+'<p class="m"></p>';
 }
 $('triBtn').addEventListener('click',tri);
+// Strip series (her request, Dec 20; for her own X posts, never used by the bot): X shows a swipeable row of tall
+// 1:5 panels. The image model can't render 1:5, so each strip is written for a 9:16 render with everything that
+// matters in a narrow center column, then cropped to 1:5 with the cropper below. Same level, recipe, finish and
+// season across the set; a different setting from the same indoor or outdoor group in each strip (or a different
+// specimen, with the botanical plate).
+const STRIPT='Composed as a tall, narrow strip: a tall 9:16 frame that will be cropped to a 1:5 strip, so everything important sits in a narrow column down the center, about a third of the frame\u2019s width, and the main subject fits inside that column from top to bottom; the left and right thirds hold only quiet, empty background that can be cut away.';
+let SN=8;
+function strips(n){
+  SN=n||SN;
+  if(S.mb!=='off'){$('triOut').innerHTML='<p class="m">Strip series works with Single image. Switch Format back to Single image first.</p>';return}
+  const keep={sub:S.sub,setId:S.setId,indoor:S.indoor,layer:S.layer,ar:S.ar,arIn:S.arIn,label:S.label},F0=feats(),ins=F0.has('i')&&!F0.has('o');
+  let idx=[];
+  if(S.fin!=='bot'){idx=shuf(SET.map((x,i)=>i).filter(i=>!!SET[i].i===ins&&i!==keep.setId));if(keep.setId!=null)idx.unshift(keep.setId)}
+  S.ar='9:16';S.arIn=false;const out=[];
+  const usedL=new Set();for(let k=0;k<SN;k++){if(S.fin==='bot'){for(let t=0;t<30;t++){pickSpec();if(!usedL.has(S.label))break}usedL.add(S.label)}else useSetting(idx[k%idx.length]);out.push({n:S.fin==='bot'?S.label:cap(SET[S.setId].t.replace(/^(an?|the) /i,'')),t:build()+' '+STRIPT})}
+  Object.assign(S,keep);$('sub').value=S.sub;update();
+  $('triOut').innerHTML='<h3>Strip series</h3><p class="m">For X\u2019s swipeable row of tall strips. Render each one at 9:16, then crop them all to 1:5 below and post them in order.</p>'
+   +'<div class="sn">'+[6,8,10,12].map(k=>`<button class="btn${k===SN?' on':''}" data-sn="${k}" type="button">${k} strips</button>`).join('')+'</div>'
+   +'<div class="crop"><label class="btn" for="cropIn">Crop images to 1:5</label><input type="file" id="cropIn" accept="image/*" multiple hidden><span class="m"> Pick your rendered images; each is trimmed to its center 1:5 strip, ready to save.</span><div class="crops" id="crops"></div></div>'
+   +out.map((o,i)=>`<div class="m">Strip ${i+1} · ${esc(o.n)}</div><div class="tp" id="tri${i}">${esc(o.t)}</div><button class="btn" data-tc="${i}" type="button">Copy</button>`).join('');
+}
+$('stripBtn').addEventListener('click',()=>strips());
+document.addEventListener('click',e=>{const b=e.target.closest('[data-sn]');if(b)strips(+b.dataset.sn)});
+document.addEventListener('change',async e=>{
+  if(e.target.id!=='cropIn')return;const box=$('crops');box.innerHTML='';
+  const files=[...e.target.files].sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true}));
+  for(const [i,f] of files.entries()){
+    try{const bm=await createImageBitmap(f),w=bm.width,h=bm.height;let sx=0,sy=0,cw=w,ch=h;
+      if(w/h>0.2){cw=Math.round(h*0.2);sx=Math.round((w-cw)/2)}else{ch=Math.round(w*5);sy=Math.round((h-ch)/2)}
+      const c=document.createElement('canvas');c.width=cw;c.height=ch;c.getContext('2d').drawImage(bm,sx,sy,cw,ch,0,0,cw,ch);
+      const blob=await new Promise(r=>c.toBlob(r,'image/png')),url=URL.createObjectURL(blob),name=`strip-${String(i+1).padStart(2,'0')}.png`;
+      const a=document.createElement('a');a.href=url;a.download=name;a.innerHTML=`<img src="${url}" alt="Strip ${i+1}">Save ${name}`;box.appendChild(a)}
+    catch(err){const p=document.createElement('p');p.className='m';p.textContent=`Couldn\u2019t read ${f.name}.`;box.appendChild(p)}}
+});
 $('rollAll').addEventListener('click',()=>{
   S.level=pick([1,2,3]);S.pal=pick(PAL).id;S.fin=S.level===3&&Math.random()<.25?pick(SOFT3):pick(S.level===3?[...BEST3,...BEST3,'crt','disp','vhs']:REC[S.level]);
   S.ar=pick(AR).v;S.decay='random';S.lim=S.level>=2&&Math.random()<.5?pick(['acc','thr','on','nob']):'none';
