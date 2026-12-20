@@ -55,3 +55,12 @@ BASE_HASHTAG=#DrownedArcadia
 # Models. Only change these if OpenAI retires one.
 IMAGE_MODEL=gpt-image-2.6-sunburst
 CAPTION_MODEL=gpt-6-luna
+
+# Daily reply ideas: the bot finds recent posts in your niche and drafts a reply to each, in a
+# "💬 Reply ideas" issue. You post them by hand with the Reply on X link; the bot never replies itself.
+# REPLY_IDEAS = how many a day (0 turns them off). REPLY_HOUR = when (local time).
+# REPLY_READS = posts read from X to choose from. X charges about $0.005 a post and $0.01 per author
+# looked up: 60 reads + 15 authors is about $0.45 a day, $13-14 a month.
+REPLY_IDEAS=15
+REPLY_HOUR=9
+REPLY_READS=60

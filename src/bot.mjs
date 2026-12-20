@@ -10,6 +10,7 @@ import { makeImage, writePost, plainCaption, isRefusal } from './openai.mjs';
 import { postImage, postText, whoAmI } from './x.mjs';
 import { usesOAuth2, accessToken } from './xauth.mjs';
 import * as inbox from './inbox.mjs';
+import { repliesDue, makeReplyIdeas } from './replies.mjs';
 import * as gh from './github.mjs';
 import { formatBatch, parseBatch, markPosted, isBatch, tagOf, restoreImages } from './queue.mjs';
 import { TAGS, FINISH_TAGS, APOTHECARY_TAGS, XMAS_TAG, LIGHT_TAG, isOutdoor } from './style.mjs';
@@ -384,11 +385,17 @@ export async function main(mode = 'tick', now = new Date()) {
   if (mode === 'preview') return preview();
   if (mode === 'generate') { await generate(now); return; }
   if (mode === 'post') { await post(now, { force: true }); return; }
+  if (mode === 'replies') { await makeReplyIdeas(now, log); return; }
   // tick: post first (quick), then make the batch if it's due.
   let failed = null;
   try { await post(now); } catch (e) { failed = e; console.error(e.message); }
   if (!has(['OPENAI_API_KEY'])) log('Waiting for the OpenAI key to be added. No batch yet.');
   else if (await batchDueToday(now)) await generate(now);
+  // Daily reply ideas (drafts she posts by hand). Never allowed to break posting.
+  if (has(['OPENAI_API_KEY'])) {
+    try { if (await repliesDue(now)) await makeReplyIdeas(now, log); }
+    catch (e) { log(`Reply ideas skipped today: ${e.message}`); }
+  }
   if (failed) throw failed;
 }
 

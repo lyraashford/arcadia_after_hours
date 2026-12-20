@@ -69,6 +69,28 @@ export async function postImage({ text, buf, type, alt }) {
   return { id: post.data.id, url: `https://x.com/i/status/${post.data.id}` };
 }
 
+// Reading, for the daily reply ideas (replies.mjs). X bills these per post and per user returned,
+// so callers keep the numbers small.
+export async function searchRecent(query, max = 15) {
+  const q = new URLSearchParams({
+    query, max_results: String(Math.max(10, Math.min(100, max))), sort_order: 'relevancy',
+    'tweet.fields': 'created_at,public_metrics,author_id,possibly_sensitive,lang,attachments',
+    expansions: 'attachments.media_keys', 'media.fields': 'url,preview_image_url,type,alt_text',
+  });
+  const j = await x('GET', `/tweets/search/recent?${q}`);
+  const media = new Map((j.includes?.media || []).map(m => [m.media_key, m]));
+  return (j.data || []).map(t => {
+    const m = (t.attachments?.media_keys || []).map(k => media.get(k)).filter(Boolean)[0];
+    return { ...t, image: m ? (m.url || m.preview_image_url || '') : '', imageAlt: m?.alt_text || '' };
+  });
+}
+
+export async function usersByIds(ids) {
+  if (!ids.length) return [];
+  const q = new URLSearchParams({ ids: ids.slice(0, 100).join(','), 'user.fields': 'username,name,public_metrics,description' });
+  return (await x('GET', `/users?${q}`)).data || [];
+}
+
 // Captions are kept well under 280 characters, hashtags included.
 export function postText(caption, tags) {
   const tail = tags.filter(Boolean).join(' ');

@@ -69,6 +69,42 @@ export function plainCaption(prompt) {
   return (s.split(':')[0] || s).replace(/\.$/, '').slice(0, 90);
 }
 
+// Reply ideas (replies.mjs): one short reply to someone else's post, which she reads, edits and
+// posts by hand. Returns { reply } or { skip: reason }.
+const REPLY_RULES = `You draft replies that the owner of Drowned Arcadia, an art account of quiet, faded, slightly eerie Victorian images (sage, cream and moss tones; abandoned glasshouses, botanical plates, lily ponds, empty parlours), will read and post by hand under other people's posts. Write what a real fellow enthusiast would reply: something the person who posted will enjoy getting.
+
+Rules:
+- One or two sentences, under 200 characters.
+- Respond to one specific thing in the picture or the text: a colour, the light, an object, a name, a date, a mood. Never generic praise like "Beautiful!" or "Love this".
+- Warm, observant, a little literary. Dry wit is welcome. Plain words.
+- No hashtags, no links, no @mentions. No emoji, or at most one if it truly fits.
+- Never mention Drowned Arcadia, your own art, AI, or ask them to follow, look at or buy anything.
+- Don't start with "This", "What a" or "Wow".
+- Only state facts that are in the post itself. If you're not sure who painted something or when, don't say.
+- A question is fine now and then, not every time.
+- Different from every reply already written today (listed below), in wording and in shape.
+
+Skip the post instead if it is political, about a death, tragedy or illness, sexual or graphic, selling something, a giveaway or engagement bait, drama or an argument, not in English, off-topic for an art and aesthetics account, or if you can't say anything specific and true.
+
+Answer only with JSON: {"reply": "..."} or {"skip": "short reason"}.`;
+
+export async function draftReply(post, used = []) {
+  const ask = `Already written today:\n${used.length ? used.map(r => '- ' + r).join('\n') : '(none yet)'}\n\nThe post (${post.topic}):\n${post.text}${post.imageAlt ? `\n\nIts image description: ${post.imageAlt}` : ''}`;
+  const content = [{ type: 'input_text', text: ask }];
+  if (post.image) content.push({ type: 'input_image', image_url: post.image });
+  let raw;
+  try { raw = textOf(await call('/responses', { model: cfg.captionModel, instructions: REPLY_RULES, input: [{ role: 'user', content }] }, 3)); }
+  catch (e) {
+    if (!post.image) throw e;
+    raw = textOf(await call('/responses', { model: cfg.captionModel, instructions: REPLY_RULES, input: ask }, 3));
+  }
+  const m = raw.match(/\{[\s\S]*\}/);
+  const j = m ? JSON.parse(m[0]) : {};
+  if (j.skip || !j.reply) return { skip: String(j.skip || 'no reply') };
+  const reply = String(j.reply).replace(/#\S+/g, '').replace(/https?:\/\/\S+/g, '').replace(/@\w+/g, '').replace(/\s+/g, ' ').trim().replace(/^["“]|["”]$/g, '');
+  return reply && reply.length <= 260 ? { reply } : { skip: 'too long' };
+}
+
 const norm = c => c.toLowerCase().replace(/[^a-z0-9 ]/g, '').replace(/\s+/g, ' ').trim();
 
 // Writes the caption and alt text. `used` is the batch's captions so far, so the

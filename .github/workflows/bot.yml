@@ -8,7 +8,7 @@ on:
       mode:
         description: 'What to run'
         type: choice
-        options: [tick, generate, post, preview]
+        options: [tick, generate, post, preview, replies]
         default: tick
 
 permissions:
