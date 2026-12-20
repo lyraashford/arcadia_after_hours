@@ -224,7 +224,7 @@ details.more summary small{font-family:"Alegreya Sans",sans-serif;font-size:14px
 .tri .sn{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 4px}.tri .sn .on{background:var(--sage,#9da58a);color:#fff}
 .tri .crop{border:1px dashed var(--line);border-radius:8px;padding:12px 14px;margin:10px 0 6px}
 .tri .crops{display:flex;gap:10px;overflow-x:auto;padding-top:8px}.tri .crops:empty{display:none}
-.tri .crops a{flex:0 0 auto;text-align:center;font-size:13px;color:var(--mut);text-decoration:none}
+.tri .crops a{flex:0 0 auto;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px}.tri .crops>.btn.main{flex:0 0 auto;align-self:center}
 .tri .crops img{display:block;height:240px;border-radius:6px;border:1px solid var(--line);margin-bottom:4px}
 .tri .tp{font:16px/1.6 "EB Garamond",Georgia,serif;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:4px 0 8px}
 .tri p.m{margin-bottom:18px}
@@ -1357,22 +1357,46 @@ function strips(n){
   Object.assign(S,keep);$('sub').value=S.sub;update();
   $('triOut').innerHTML='<h3>Strip series</h3><p class="m">For X\u2019s swipeable row of tall strips. Render each one at 9:16, then crop them all to 1:5 below and post them in order.</p>'
    +'<div class="sn">'+[6,8,10,12].map(k=>`<button class="btn${k===SN?' on':''}" data-sn="${k}" type="button">${k} strips</button>`).join('')+'</div>'
-   +'<div class="crop"><label class="btn" for="cropIn">Crop images to 1:5</label><input type="file" id="cropIn" accept="image/*" multiple hidden><span class="m"> Pick your rendered images; each is trimmed to its center 1:5 strip, ready to save.</span><div class="crops" id="crops"></div></div>'
+   +'<div class="crop"><label class="btn" for="cropIn">Crop images to 1:5</label><input type="file" id="cropIn" accept="image/*" multiple hidden><span class="m"> Pick your rendered images; each is trimmed to its center 1:5 strip, ready to save.</span><p class="m" id="cropMsg"></p><div class="crops" id="crops"></div></div>'
    +out.map((o,i)=>`<div class="m">Strip ${i+1} · ${esc(o.n)}</div><div class="tp" id="tri${i}">${esc(o.t)}</div><button class="btn" data-tc="${i}" type="button">Copy</button>`).join('');
 }
 $('stripBtn').addEventListener('click',()=>strips());
 document.addEventListener('click',e=>{const b=e.target.closest('[data-sn]');if(b)strips(+b.dataset.sn)});
+// The artifact viewer doesn't allow plain download links, so saves go through the downloads capability.
+let CROPS=[];
+const dlNs=async()=>{try{return window.claude&&window.claude.use?await window.claude.use('downloads'):null}catch(e){return null}};
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+const crc32=b=>{let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=CRC[(c^b[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0};
+async function zipOf(files){ // store-only zip, enough for PNGs
+  const enc=new TextEncoder(),parts=[],cent=[];let off=0;
+  for(const f of files){const d=new Uint8Array(await f.blob.arrayBuffer()),nm=enc.encode(f.name),c=crc32(d);
+    const h=new DataView(new ArrayBuffer(30));h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint32(14,c,true);h.setUint32(18,d.length,true);h.setUint32(22,d.length,true);h.setUint16(26,nm.length,true);
+    parts.push(h,nm,d);
+    const ch=new DataView(new ArrayBuffer(46));ch.setUint32(0,0x02014b50,true);ch.setUint16(4,20,true);ch.setUint16(6,20,true);ch.setUint32(16,c,true);ch.setUint32(20,d.length,true);ch.setUint32(24,d.length,true);ch.setUint16(28,nm.length,true);ch.setUint32(42,off,true);
+    cent.push(ch,nm);off+=30+nm.length+d.length}
+  const size=cent.reduce((a,x)=>a+(x.byteLength??x.length),0),end=new DataView(new ArrayBuffer(22));
+  end.setUint32(0,0x06054b50,true);end.setUint16(8,files.length,true);end.setUint16(10,files.length,true);end.setUint32(12,size,true);end.setUint32(16,off,true);
+  return new Blob([...parts,...cent,end],{type:'application/zip'})}
+const cropMsg=t=>{const m=$('cropMsg');if(m)m.textContent=t};
+async function saveFile(filename,data){
+  const dl=await dlNs();if(!dl){cropMsg('Saving isn\u2019t available here. Long-press or right-click a strip to save it.');return}
+  try{await dl.save({filename,data});cropMsg('Saved '+filename+'.')}
+  catch(err){const c=err&&err.code;if(c==='declined')return;cropMsg(c==='rate_limited'?'One save is still waiting for your answer. Try again in a moment.':c==='host_unavailable'?'This app can\u2019t save files. Open the generator in a browser to save them.':'Couldn\u2019t save that file here. Long-press or right-click a strip to save it.')}}
 document.addEventListener('change',async e=>{
-  if(e.target.id!=='cropIn')return;const box=$('crops');box.innerHTML='';
+  if(e.target.id!=='cropIn')return;const box=$('crops');box.innerHTML='';CROPS=[];cropMsg('');
   const files=[...e.target.files].sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true}));
   for(const [i,f] of files.entries()){
     try{const bm=await createImageBitmap(f),w=bm.width,h=bm.height;let sx=0,sy=0,cw=w,ch=h;
       if(w/h>0.2){cw=Math.round(h*0.2);sx=Math.round((w-cw)/2)}else{ch=Math.round(w*5);sy=Math.round((h-ch)/2)}
       const c=document.createElement('canvas');c.width=cw;c.height=ch;c.getContext('2d').drawImage(bm,sx,sy,cw,ch,0,0,cw,ch);
-      const blob=await new Promise(r=>c.toBlob(r,'image/png')),url=URL.createObjectURL(blob),name=`strip-${String(i+1).padStart(2,'0')}.png`;
-      const a=document.createElement('a');a.href=url;a.download=name;a.innerHTML=`<img src="${url}" alt="Strip ${i+1}">Save ${name}`;box.appendChild(a)}
+      const blob=await new Promise(r=>c.toBlob(r,'image/png')),name=`strip-${String(i+1).padStart(2,'0')}.png`;CROPS.push({name,blob});
+      const fig=document.createElement('a'),img=document.createElement('img'),b=document.createElement('button');
+      img.src=URL.createObjectURL(blob);img.alt='Strip '+(i+1);b.className='btn';b.type='button';b.dataset.sv=CROPS.length-1;b.textContent='Save '+name;fig.append(img,b);box.appendChild(fig)}
     catch(err){const p=document.createElement('p');p.className='m';p.textContent=`Couldn\u2019t read ${f.name}.`;box.appendChild(p)}}
+  if(CROPS.length>1){const all=document.createElement('button');all.className='btn main';all.type='button';all.dataset.sv='all';all.textContent=`Save all ${CROPS.length} as one .zip`;box.prepend(all)}
 });
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-sv]');if(!b)return;
+  if(b.dataset.sv==='all')await saveFile('drowned-arcadia-strips.zip',await zipOf(CROPS));else{const f=CROPS[+b.dataset.sv];if(f)await saveFile(f.name,f.blob)}});
 $('rollAll').addEventListener('click',()=>{
   S.level=pick([1,2,3]);S.pal=pick(PAL).id;S.fin=S.level===3&&Math.random()<.25?pick(SOFT3):pick(S.level===3?[...BEST3,...BEST3,'crt','disp','vhs']:REC[S.level]);
   S.ar=pick(AR).v;S.decay='random';S.lim=S.level>=2&&Math.random()<.5?pick(['acc','thr','on','nob']):'none';
