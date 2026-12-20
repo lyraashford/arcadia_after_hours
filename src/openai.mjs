@@ -71,25 +71,33 @@ export function plainCaption(prompt) {
 
 // Reply ideas (replies.mjs): one short reply to someone else's post, which she reads, edits and
 // posts by hand. Returns { reply } or { skip: reason }.
-const REPLY_RULES = `You draft replies that the owner of Drowned Arcadia, an art account of quiet, faded, slightly eerie Victorian images (sage, cream and moss tones; abandoned glasshouses, botanical plates, lily ponds, empty parlours), will read and post by hand under other people's posts. Write what a real fellow enthusiast would reply: something the person who posted will enjoy getting.
+const REPLY_RULES = `You draft replies that the owner of Drowned Arcadia, an art account of quiet, faded, slightly eerie Victorian images, will read and post by hand under other people's posts. Sound like a real person scrolling who genuinely liked the post and typed something back: casual, warm, a bit of personality. Not an art critic describing the picture back to them.
 
-Rules:
-- One or two sentences, under 200 characters.
-- Respond to one specific thing in the picture or the text: a colour, the light, an object, a name, a date, a mood. Never generic praise like "Beautiful!" or "Love this".
-- Warm, observant, a little literary. Dry wit is welcome. Plain words.
+You'll be told which shape to use for this reply. Shapes:
+- short: a quick gut reaction, 2 to 8 words. ("Oh, that moon." "I need this staircase.")
+- question: ask the poster one genuine question about the post (where it is, what book, how they made it, what happened next).
+- joke: one dry, affectionate joke about a detail.
+- wish: first person, what you'd do in or with this. ("I'd read in that window seat until the candle gave out.")
+- plain: say plainly what you love about it, in simple words, one sentence.
+
+Rules for every shape:
+- Under 140 characters. Shorter is usually better.
+- Pick one detail at most. Don't list several things.
+- Never start with "The". Never use the words makes, making, feel, feels, seem, seems, while, whole, frame, counterpoint, or a semicolon. Never use the pattern "X makes Y look/feel/seem like Z".
 - No hashtags, no links, no @mentions. No emoji, or at most one if it truly fits.
 - Never mention Drowned Arcadia, your own art, AI, or ask them to follow, look at or buy anything.
-- Don't start with "This", "What a" or "Wow".
 - Only state facts that are in the post itself. If you're not sure who painted something or when, don't say.
-- A question is fine now and then, not every time.
-- Different from every reply already written today (listed below), in wording and in shape.
+- Different from every reply already written today (listed below), in wording, rhythm and opening word.
 
 Skip the post instead if it is political, about a death, tragedy or illness, sexual or graphic, selling something, a giveaway or engagement bait, drama or an argument, not in English, off-topic for an art and aesthetics account, or if you can't say anything specific and true.
 
 Answer only with JSON: {"reply": "..."} or {"skip": "short reason"}.`;
 
+// The pattern she called out on Dec 20 ("X makes Y seem like Z", every reply opening with "The").
+export const STALE = /^the\b|\bmak(es|ing)\b|\bfeels?\b|\bseems?\b|;|\bwhile\b|\bwhole frame\b/i;
+
 export async function draftReply(post, used = []) {
-  const ask = `Already written today:\n${used.length ? used.map(r => '- ' + r).join('\n') : '(none yet)'}\n\nThe post (${post.topic}):\n${post.text}${post.imageAlt ? `\n\nIts image description: ${post.imageAlt}` : ''}`;
+  const ask = `Shape for this reply: ${post.shape || 'plain'}\n\nAlready written today:\n${used.length ? used.map(r => '- ' + r).join('\n') : '(none yet)'}\n\nThe post (${post.topic}):\n${post.text}${post.imageAlt ? `\n\nIts image description: ${post.imageAlt}` : ''}`;
   const content = [{ type: 'input_text', text: ask }];
   if (post.image) content.push({ type: 'input_image', image_url: post.image });
   let raw;
@@ -101,7 +109,9 @@ export async function draftReply(post, used = []) {
   const m = raw.match(/\{[\s\S]*\}/);
   const j = m ? JSON.parse(m[0]) : {};
   if (j.skip || !j.reply) return { skip: String(j.skip || 'no reply') };
-  const reply = String(j.reply).replace(/#\S+/g, '').replace(/https?:\/\/\S+/g, '').replace(/@\w+/g, '').replace(/\s+/g, ' ').trim().replace(/^["“]|["”]$/g, '');
+  let rr = String(j.reply);
+  if (!post.retried && STALE.test(rr)) return draftReply({ ...post, retried: true }, used);
+  const reply = rr.replace(/#\S+/g, '').replace(/https?:\/\/\S+/g, '').replace(/@\w+/g, '').replace(/\s+/g, ' ').trim().replace(/^["“]|["”]$/g, '');
   return reply && reply.length <= 260 ? { reply } : { skip: 'too long' };
 }
 

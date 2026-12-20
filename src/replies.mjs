@@ -59,6 +59,13 @@ export function choose(byTopic, n, { seenPosts = new Set(), recentAuthors = new 
   return out;
 }
 
+export const SHAPES = ['short', 'question', 'joke', 'wish', 'plain'];
+export function shapeDeck(n) {
+  const out = [];
+  while (out.length < n) out.push(...SHAPES.map(v => [Math.random(), v]).sort((a, b) => a[0] - b[0]).map(v => v[1]));
+  return out.slice(0, n);
+}
+
 export const intentUrl = (id, text) => `https://x.com/intent/tweet?in_reply_to=${id}&text=${encodeURIComponent(text)}`;
 const k = n => n >= 1e6 ? (n / 1e6).toFixed(1).replace(/\.0$/, '') + 'M' : n >= 1e3 ? (n / 1e3).toFixed(1).replace(/\.0$/, '') + 'K' : String(n);
 const ago = (iso, now) => { const h = Math.max(0, Math.round((now - Date.parse(iso)) / 36e5)); return h < 1 ? 'just now' : h < 24 ? `${h}h ago` : `${Math.round(h / 24)}d ago`; };
@@ -120,10 +127,12 @@ export async function makeReplyIdeas(now = new Date(), log = console.log) {
 
   // Draft until there are n good ones; the model skips posts it shouldn't reply to.
   const pool = choose(byTopic, n + 10, { seenPosts, recentAuthors, now }), ideas = [], used = [];
-  for (const t of pool) {
+  // Each reply gets a shape, dealt out so a day's replies don't all sound alike (Dec 20, her note).
+  const shapes = shapeDeck(pool.length);
+  for (const [idx, t] of pool.entries()) {
     if (ideas.length >= n) break;
     try {
-      const d = await draftReply(t, used);
+      const d = await draftReply({ ...t, shape: shapes[idx] }, used);
       if (d.reply) { ideas.push({ ...t, reply: d.reply }); used.push(d.reply); }
       else log(`  skipped ${t.id}: ${d.skip}`);
     } catch (e) { log(`  couldn't draft for ${t.id}: ${e.message}`); }
