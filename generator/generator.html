@@ -837,10 +837,31 @@ const WINX=[[/moss grown (up )?over/,'snow drifted undisturbed over'],[/moss set
  [/moss has grown/,'frost has formed'],[/moss furring/,'frost furring'],[/moss creeping over/,'frost creeping over'],
  [/gone soft and green with moss/,'gone white with frost'],[/swollen and sprouting moss/,'swollen and rimed with frost'],
  [/furred with moss/,'rimed with frost'],[/moss-furred/,'frost-furred'],[/moss-covered/,'snow-dusted'],[/\bmossy\b/,'frost-rimed'],
- [/\bmoss\b/,'snow-dusted moss'],
+ [/\bmoss\b(?!-)/,'snow-dusted moss'],
  [/small lily pads/,'dead leaves'],[/(?:water )?lily pads/,'dead reeds'],[/(?:the )?water lilies/,'the dead reeds'],[/the lilies/,'the dead reeds']];
 // Case-insensitive, keeping a capital where the sentence starts with it.
 const winterize=t=>WINX.reduce((x,[re,r])=>x.replace(new RegExp(re.source,'gi'),m=>/^[A-Z]/.test(m)?r[0].toUpperCase()+r.slice(1):r),t||'');
+// Winter and Christmas, outdoors only: dress the people for the cold. Otherworldly cast (fae, statues, the bride, Hylas, the Host and Hostess) keep their usual dress.
+const COLDX=[[/in a long olive greatcoat/,'in a long olive greatcoat with the collar turned up, a wool scarf and leather gloves,'],
+ [/in a cream lace dress and a straw hat/,'in a long cream wool mantle over her lace dress, kid gloves and a fur-trimmed bonnet,'],
+ [/in wire spectacles and a taupe waistcoat/,'in wire spectacles, a taupe wool overcoat and a knitted scarf,'],
+ [/in a sage hooded cloak/,'in a heavy sage wool hooded cloak lined with fur, and gloves,'],
+ [/in a cream poet shirt/,'in a taupe wool greatcoat over a cream poet shirt, with a knitted scarf,'],
+ [/in a moss-green waistcoat/,'in a heavy wool overcoat over a moss-green waistcoat, with a scarf,'],
+ [/in a loose cream gown with her long (.+?) hair unbound,/,'in a long cream wool cloak over a loose gown, her long $1 hair unbound,'],
+ [/in a cream lace gown with a veil of flowering stems,/,'in a cream lace gown under a long fur-trimmed cream cape, with a veil of flowering stems,'],
+ [/in a cream lace gown and a man/,'in a cream lace gown under a fur-trimmed wool mantle and a man'],
+ [/in a taupe frock coat,/,'in a taupe wool greatcoat and scarf,'],
+ [/a small child with (.+?) hair in a cream pinafore/,'a small child with $1 hair in a wool coat over a cream pinafore, with a knitted bonnet and mittens,'],
+ [/in a tailored dove-grey frock coat/,'in a tailored dove-grey overcoat with a fur collar and leather gloves,'],
+ [/a woman in a cream dress standing at the farthest/,'a woman in a long cream wool cloak over her dress, standing at the farthest'],
+ [/figures in cream and taupe Victorian dress/,'figures in cream and taupe Victorian winter coats, fur-trimmed mantles and bonnets'],
+ [/veiled riders on pale horses/,'veiled riders in long wool riding cloaks on pale horses'],
+ [/a woman in a cream dress walking away/,'a woman in a long cream wool cloak walking away'],
+ [/a small child in a cream pinafore standing/,'a small child in a wool coat and knitted bonnet over a cream pinafore, standing'],
+ [/in faded dove-grey half-mourning,/,'in faded dove-grey half-mourning under a long dove-grey wool mantle,'],
+ [/a woman in a cream dress stands just behind/,'a woman in a cream dress and a long wool cloak stands just behind']];
+const coldDress=t=>COLDX.reduce((x,[re,r])=>x.replace(new RegExp(re.source,'i'),(...a)=>{const o=r.replace(/\$(\d)/g,(_,n)=>a[n]);return /^[A-Z]/.test(a[0])?cap(o):o}),t||'');
 const ageMatch=(t,dt)=>(AGEX[dt]||[]).reduce((s,[re,r])=>s.replace(re,r),t||'');
 function wrong3(dt,F){const ins=F.has('i')&&!F.has('o'),W=[["standing perfectly still with a smile that doesn't reach their flat, unblinking eyes, their proportions a little too long"],[ins?'standing perfectly still while a draft stirs the curtains around them, a pale moth resting undisturbed on one cheek, eyes flat and unblinking':'standing perfectly still while the leaves and grass around them stir, a pale moth resting undisturbed on one cheek, eyes flat and unblinking'],["standing perfectly still, moss grown up over their shoes as if they haven't moved in years, eyes flat and unblinking",'over'],['standing perfectly still, dust lying undisturbed on their shoulders, head turned toward the viewer a little too far','dust'],['standing perfectly still, a faint tide line stained across their clothes at the same height as everything else, eyes flat and unblinking','water'],['standing perfectly still, their clothes sun-bleached to the same pale khaki as everything around them, eyes flat and unblinking','sun'],['standing perfectly still, every button and buckle gone green with verdigris, head turned toward the viewer a little too far','tarn'],['standing perfectly still, beads of damp from the misty air settled on their hair and shoulders, eyes flat and unblinking','fog']],ty=W.filter(w=>w[1]&&w[1]===dt),nu=W.filter(w=>!w[1]);return pick(dt?[...ty,...ty,...nu]:W.filter(w=>!w[1]||w[1]==='over'||w[1]==='dust'))[0]}
 
@@ -1044,7 +1065,7 @@ function build(){if(S.mb&&S.mb!=='off'&&S.fin!=='bot')return buildBoard();
     if(S.level===3&&L.cast)out.push(placeFix(L.cast,L.key));
     const kp=L.keepId&&KEEP.find(x=>x.id===L.keepId);if(kp)out.push(keepP(kp,S.level));
   }
-  {const F=feats(),sz2=(S.layer||{}).seaId;if((sz2==='winter'||sz2==='xmas')&&F.has('o'))for(let i=1;i<out.length;i++)out[i]=winterize(out[i])}
+  {const F=feats(),sz2=(S.layer||{}).seaId;if((sz2==='winter'||sz2==='xmas')&&F.has('o')){for(let i=1;i<out.length;i++)out[i]=winterize(out[i]);if(!F.has('i'))for(let i=0;i<out.length;i++)out[i]=coldDress(out[i])}}
   if(S.level>=2&&S.lim!=='none'&&S.fin!=='bot'&&!(S.lim==='acc'&&(L.near||midNow(L)))){const F=feats(),v=LIMT[S.lim];out.push(F.has('i')&&!F.has('o')&&v.i||F.has('o')&&!F.has('i')&&v.o||v.b)}
   const era=eraLine(L);if(era)out.push(era);
   let sh=p.sh;
