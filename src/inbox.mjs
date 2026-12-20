@@ -17,11 +17,11 @@ const PREVIEW_RE = /<!-- inbox-preview:(\d+) -->/;
 export const INBOX_BODY = `**Drop your own images here and the bot posts them for you.**
 
 - **One image per comment.** Attach it the usual way (the image button in the GitHub app, or drag it into the comment box on a computer).
-- **Caption:** whatever you type in the comment becomes the caption. Put hashtags at the end if you want your own, for example \`Moss on the stair #DrownedArcadia #victorian\`. Your own caption posts as written, no preview needed.
-- **No caption? You get a preview first.** Within the hour the bot replies under your comment with the title, hashtags and alt text it wrote. Nothing posts until you tick **Post it** in that reply. To change the title or hashtags first, edit the bot's reply and rewrite its \`>\` line (or add your own caption to your comment, which wins).
+- **Caption:** whatever you type in the comment becomes the caption. The bot's own posts have no hashtags, but any you put at the end of your caption still post, for example \`Moss on the stair #victorian\`. Your own caption posts as written, no preview needed.
+- **No caption? You get a preview first.** Within the hour the bot replies under your comment with the title and alt text it wrote. Nothing posts until you tick **Post it** in that reply. To change the title first, edit the bot's reply and rewrite its \`>\` line (or add your own caption to your comment, which wins).
 - **Notes that don't get posted:** put them under a line of just \`---\` (or start a line with \`Notes:\`). Everything below it, like the prompt you used, is saved in the archive with the image and never posted.
 - **Your images jump the line:** each one takes the next posting slot, before the batch images.
-- **Give it a level (optional):** add a line of just \`Level 1\`, \`Level 2\` or \`Level 3\` (\`level 3\`, \`L3\` and \`Level three\` work too), anywhere in the comment, above or below the \`---\`. It's the one line above the \`---\` that never gets posted: the bot removes it before posting, files the image under that level (it waits for that level's hours: Level 2 in the evening, Level 3 overnight) and uses that level's hashtags. With no level line, it takes the very next slot, whatever the time.
+- **Give it a level (optional):** add a line of just \`Level 1\`, \`Level 2\` or \`Level 3\` (\`level 3\`, \`L3\` and \`Level three\` work too), anywhere in the comment, above or below the \`---\`. It's the one line above the \`---\` that never gets posted: the bot removes it before posting, files the image under that level (it waits for that level's hours: Level 2 in the evening, Level 3 overnight). With no level line, it takes the very next slot, whatever the time.
 - **Example comment:**
 
   \`\`\`
@@ -32,7 +32,7 @@ export const INBOX_BODY = `**Drop your own images here and the bot posts them fo
   The prompt I used, or any other notes
   \`\`\`
 
-  This posts as "Moss on the stair" with the bot's hashtags, in a Level 3 hour. Everything below the \`---\` stays private.
+  This posts as "Moss on the stair" in a Level 3 hour. Everything below the \`---\` stays private.
 - **When it's posted,** the bot replies under your comment with a ✅ and the link. To cancel one before then, delete your comment.
 
 Only your comments count, and this issue is locked so nobody else can add to it. Leave it open and pinned. Like everything in this repo, comments here are public to anyone who finds the repo.`;

@@ -50,6 +50,7 @@ export const cfg = {
   maxPlates: Math.max(0, parseInt(v('MAX_PLATES', '1'), 10) || 0),
   maxLevel3: Math.max(0, parseInt(v('MAX_LEVEL3', '2'), 10) || 0),
   baseTag: v('BASE_HASHTAG', '#DrownedArcadia'),
+  hashtags: v('HASHTAGS', 'on').toLowerCase(),
   concurrency: Math.max(1, +v('IMAGE_CONCURRENCY', '3')),
   // An unapproved batch stays open this long before it's closed.
   batchLifeHours: +v('BATCH_LIFE_HOURS', '22'),

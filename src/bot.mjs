@@ -102,7 +102,8 @@ export async function generate(now = new Date()) {
   // Extra hashtags: Christmas wins; otherwise the finish's own tag about half the time, else the level's.
   // Christmas means the prompt actually has Christmas in it, not just a Christmas roll: botanical
   // plates ignore the season, so a "Christmas" liquorice plate is just liquorice (Dec 18 fix).
-  const tagsFor = m => {
+  const tagsFor = m => botTags(tagsAll(m));
+  const tagsAll = m => {
     const lv = rotate(TAGS[m.level] || TAGS[1]), fin = FINISH_TAGS[m.finish];
     const xmas = m.season === 'xmas' && /\bchristmas\b/i.test(m.prompt);
     const light = !xmas && m.level === 1 && isOutdoor(m.prompt) && Math.random() < 0.5;
@@ -214,7 +215,7 @@ export async function makePreviews(box) {
       const img = await inbox.download(own.url);
       const p = await writePost({ level: own.level || 1, finish: 'unknown', prompt: "(No prompt: this is the account owner's own image. Title and describe it from the picture.)" }, img, used);
       const pool = TAGS[own.level] || TAGS[1];
-      const tags = [cfg.baseTag, pool[Math.floor(Math.random() * pool.length)]];
+      const tags = botTags([cfg.baseTag, pool[Math.floor(Math.random() * pool.length)]]);
       const body = inbox.previewBody(id, { caption: cfg.captionStyle === 'none' ? '' : p.caption, tags, alt: p.alt, level: own.level });
       const c = await gh.createComment(box.issue.number, body);
       box.comments.push(c || { body });
@@ -224,20 +225,30 @@ export async function makePreviews(box) {
   }
 }
 
+// HASHTAGS in settings.txt: on = the brand tag plus one more (the old way), brand = BASE_HASHTAG only,
+// none = no hashtags (Dec 20, her call: X's Grok-based ranking reads the post and the image itself, so tags
+// add nothing). Applied at posting time too, so images already queued with tags post without them.
+// Hashtags she types at the end of her own comment's caption always post: those are hers.
+function botTags(tags) {
+  if (cfg.hashtags === 'none') return [];
+  if (cfg.hashtags === 'brand') return [cfg.baseTag];
+  return tags || [];
+}
+
 // Posts one of her own images. Returns true if this slot was used.
 async function postOwn(issue, own, now) {
   const id = String(own.comment.id);
   try {
     const img = await inbox.download(own.url);
     let caption = own.caption, tags = own.tags, alt = '';
-    if (own.preview) { caption = own.preview.caption; tags = own.preview.tags; alt = own.preview.alt; }
+    if (own.preview) { caption = own.preview.caption; tags = botTags(own.preview.tags); alt = own.preview.alt; }
     else try {
       const p = await writePost({ level: own.level || 1, finish: 'unknown', prompt: "(No prompt: this is the account owner's own image. Title and describe it from the picture.)" }, img, []);
       if (!caption) caption = p.caption;
       alt = p.alt;
     } catch (e) { log(`Own image: couldn't write a caption or alt text (${e.message})`); }
     const pool = TAGS[own.level] || TAGS[1];
-    if (!tags.length) tags = [cfg.baseTag, pool[Math.floor(Math.random() * pool.length)]];
+    if (!tags.length) tags = botTags([cfg.baseTag, pool[Math.floor(Math.random() * pool.length)]]);
     const text = postText(caption || '', tags);
     const note = own.extra ? `\n\n(Only the first image in a comment is used. Put the others in comments of their own.)` : '';
     if (cfg.dryRun) {
@@ -316,7 +327,7 @@ export async function post(now = new Date(), { force = false } = {}) {
       if (!imgAsset) throw new Error(`The image file for #${it.n} is missing from release ${tag}`);
       const buf = await gh.downloadAsset(imgAsset);
       const type = imgAsset.name.endsWith('.png') ? 'image/png' : 'image/jpeg';
-      const text = postText(it.caption || m.caption || '', it.tags);
+      const text = postText(it.caption || m.caption || '', botTags(it.tags));
       let note;
       const stamp = ` <!-- at:${now.toISOString()} -->`;
       if (cfg.dryRun) {
