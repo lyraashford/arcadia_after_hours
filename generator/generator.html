@@ -312,6 +312,8 @@ const FIN=[
  {id:'crt',g:2,n:'Photo of a CRT screen',t:'photographed off an old CRT television screen, faint rainbow moiré rippling across the picture, fine scanlines, soft color fringing toward the edges, gentle glow',x:[]},
  {id:'dig',g:2,n:'Early digital camera',t:'an old 3-megapixel point-and-shoot photo, dull muddy colors, noisy grain in the shadows, blocky compression, slightly out of focus, overcast daylight'},
  {id:'trail',g:2,n:'Trail camera',t:'a daytime trail camera photo, washed-out color, slight motion blur, faint timestamp text along the bottom',x:[{id:'tree',l:'Taken from low on a tree',t:'taken from low on a tree',d:1}]}];
+// CRT is always 4:3 (Dec 21, her call). The chosen aspect ratio is kept and comes back when the finish changes.
+const arNow=()=>S.fin==='crt'&&!DECK?'4:3':S.ar;
 const MODERN={auto:1,s70:1,vhs:1,cam:1,disp:1,crt:1,dig:1,trail:1};
 const NOPPL=['c:stag','c:hare','c:statue','c:angel','c:bust','c:nymph'];
 const PPL_RE=/\b(man|men|woman|women|girl|boy|lady|ladies|gentleman|gentlemen|child|children|figure|people|couple|bride|person|he|she)\b/i;
@@ -1000,7 +1002,7 @@ function renderControls(){
   const sn=s=>cap(s.t.replace(/^(an?|the) /i,''));
   $('set').innerHTML=opt('','From your subject',S.setId==null)+[['Indoors',1],['Outdoors',0]].map(([g,v])=>`<optgroup label="${g}">${SET.map((s,i)=>[s,i]).filter(([s])=>!!s.i===!!v).sort((a,b)=>sn(a[0]).localeCompare(sn(b[0]))).map(([s,i])=>opt(i,sn(s),S.setId===i)).join('')}</optgroup>`).join('');
   $('set').disabled=S.fin==='bot';
-  $('ar').innerHTML=AR.map(a=>opt(a.v,a.n,S.ar===a.v)).join('');
+  $('ar').innerHTML=AR.map(a=>opt(a.v,a.n,arNow()===a.v)).join('');$('ar').disabled=S.fin==='crt';$('ar').title=S.fin==='crt'?'CRT is always 4:3':'';
   $('levels').innerHTML=LEVELS.map(l=>`<button type="button" class="lvb" data-k="level" data-v="${l.v}" aria-pressed="${S.level===l.v}"><small>Level ${l.v}</small><span>${esc(l.s)}</span></button>`).join('');
   $('lvHint').textContent=LEVELS[S.level-1].h;
   const w=$('who');
@@ -1080,7 +1082,7 @@ function build(){if(S.mb&&S.mb!=='off'&&S.fin!=='bot')return buildBoard();
   let ft=f.t.replace('{label}',(S.label||'Specimen').replace(/'/g,'’'));
   const xs=(f.x||[]).filter(x=>exOn(f.id,x)).map(x=>x.t);
   out.push('Low contrast, quiet, '+[ft,...xs].join(', ')+'.');
-  if(S.arIn)out.push(AR.find(a=>a.v===S.ar).t);
+  if(S.arIn)out.push(AR.find(a=>a.v===arNow()).t);
   if(S.level===2)out.push('Empty, no people.');
   if(/["“”]/.test(S.sub))out.push('No ink splatters or speckles.');
   return out.join(' ');
@@ -1104,7 +1106,7 @@ const MEN=[['a young man with {C} curls in a dark coat and an open poet shirt, l
 const WOMEN=[['a young woman with {C} hair in a cream lace dress trailing her fingers through water lilies in a pond','a straw hat floating among the water lilies of a pond'],['a young woman with {C} hair in a sage hooded cloak crossing a mossy footbridge with a basket of ferns','a basket of ferns left on a mossy footbridge'],['a young woman with {C} hair reading on a window seat with faded sage cushions, lace curtains behind her','a book left open on a window seat with faded sage cushions'],['a young woman with long, unbound {C} hair in a loose cream gown lying in the long grass, gazing at the sky','a loose cream gown lying in the long grass'],['a young woman with {C} hair at a mahogany vanity, pinning up her hair, catching the viewer’s eye in the mirror','a hairbrush and unclasped pearls on a mahogany vanity'],['a young woman with {C} hair in a straw hat and cream dress holding a lace parasol in a walled garden of cream foxgloves','a lace parasol leaning against an old brick wall'],['a young woman with {C} hair playing an upright piano in a music room with sage damask wallpaper','an upright piano with the lid open and the bench pushed back'],['a young woman with {C} hair embroidering at a hoop by a window, glancing up with a small smile','an embroidery hoop with the needle still threaded on a chair by the window'],['a young woman with {C} hair in a cream gown, painted as an oval portrait in a gilt frame','an empty oval gilt frame on a damask wall'],['a young woman with {C} hair picking pears in an old orchard, a wicker basket on her arm','a wicker basket of pears left under an espaliered tree'],['a young woman with {C} hair in a cream lace dress in a glasshouse of ferns and pale cream climbing roses','a pair of lace gloves on a bench in a glasshouse of ferns']];
 const COUPLES=[['waltzing slowly in an empty ballroom with tall windows','an empty ballroom with two chairs pushed together by the tall windows'],['sharing a plain cream teacup at a lace-covered table in a parlor','two plain cream teacups side by side on a lace-covered table'],['walking arm in arm under a lace parasol through a meadow','a lace parasol lying open in a meadow'],['caught a moment before a kiss among the shelves of a library','a book of poems open on a library floor'],['in a punt on a willow-hung river, him at the pole and her trailing a hand in the water','an empty punt moored under a weeping willow, a straw hat on the cushion'],['sitting close on a mossy stone bench in a statue garden','two pairs of gloves on a mossy stone bench in a statue garden'],['dancing slowly in a music room, the piano behind them','a music room with the piano lid open and two pairs of gloves on the bench'],['saying goodbye on a railway platform, a leather trunk at her feet','a leather trunk left alone on a railway platform'],['reading together on a window seat, her head on his shoulder','a window seat with two cushions still dented']];
 const GRIDK=[['men','Gentlemen'],['women','Ladies'],['couples','Couples'],['rooms','Rooms'],['outdoors','Outdoor scenes'],['mixed','A mix']];
-const dims=()=>({'1:1':[3,3],'16:9':[4,2],'3:2':[3,2],'4:3':[3,2],'2:3':[2,3],'9:16':[2,4]})[S.ar]||[3,3];
+const dims=()=>({'1:1':[3,3],'16:9':[4,2],'3:2':[3,2],'4:3':[3,2],'2:3':[2,3],'9:16':[2,4]})[arNow()]||[3,3];
 const tagOk=(tg,dt)=>!tg||(!!dt&&tg.includes(dt));
 function pickT(L,dt,n,sea){const ok=L.filter(x=>tagOk(x[1],dt)&&seaOk(x[0],sea)),ty=ok.filter(x=>x[1]),pool=shuf([...ty,...ty,...ok.filter(x=>!x[1])]),out=[];for(const x of pool){if(!out.includes(x[0]))out.push(x[0]);if(out.length>=n)break}return out}
 const WRP=[['{P} eyes flat and unblinking, staring straight out of the panel'],['with a smile that doesn’t reach {P} flat, unblinking eyes, {P} proportions a little too long'],['pale moths resting undisturbed on {P} face and hands, eyes flat and unblinking'],['moss grown up over {P} shoes as if no one has moved in years, eyes flat and unblinking',['over']],['dust lying undisturbed on {P} shoulders, head turned toward the viewer a little too far',['dust']],['{P} clothes soaked and dripping though nothing around is wet, eyes flat and unblinking',['water']]];
@@ -1132,7 +1134,7 @@ function genBoard(){
 function buildBoard(){
  if(!S.board)genBoard();
  {const [gc,gr]=dims();if(S.mb==='grid'&&(!S.board.grid||S.board.grid.k!==S.grid||S.board.grid.c!==gc||S.board.grid.r!==gr))genBoard()}
- const B=S.board,p=PAL.find(x=>x.id===S.pal),f=FIN.find(x=>x.id===S.fin),lv=S.level,pin=S.mbStyle!=='layered',tall=['2:3','9:16'].includes(S.ar);
+ const B=S.board,p=PAL.find(x=>x.id===S.pal),f=FIN.find(x=>x.id===S.fin),lv=S.level,pin=S.mbStyle!=='layered',tall=['2:3','9:16'].includes(arNow());
  let op=p.o;if(B.sea&&B.sea!=='summer')op=op.replace('flat late-summer daylight','flat daylight');if(B.sea==='winter'||B.sea==='xmas')op=op.replace('filtered through leaves','filtered through bare branches');
  const med=[f.t.replace('{label}','Specimen'),...(f.x||[]).filter(x=>!['hip','tree','chair'].includes(x.id)&&exOn(f.id,x)).map(x=>x.t)].join(', ');
  const out=[op];
@@ -1157,16 +1159,16 @@ function buildBoard(){
  let sh=p.sh;if(p.id==='bruise'&&S.bruise==='brown')sh='Slate and dusty brown-mauve only in the deepest shadows.';if(p.id==='bruise'&&S.bruise==='drop')sh='Slate and mahogany only in the deepest shadows.';
  out.push(sh);
  out.push(S.mb==='grid'?'Low contrast, quiet, consistent color and light across every panel.':'Low contrast, quiet, an overhead flat-lay photograph of the whole board in soft, even daylight.');
- if(S.arIn)out.push(AR.find(a=>a.v===S.ar).t);
+ if(S.arIn)out.push(AR.find(a=>a.v===arNow()).t);
  if(lv===2)out.push(S.mb==='grid'?'No people in any panel.':'No people in any of the pictures.');
  if(lv===3)out.push(S.mb==='grid'?'Only one panel is wrong; the rest are lovely and ordinary.':'Only one picture is wrong; everything else is lovely and ordinary.');
  return out.join(' ');
 }
 function boardLint(){
- const n=[],tall=['2:3','9:16'].includes(S.ar);
+ const n=[],tall=['2:3','9:16'].includes(arNow());
  n.push(['i',S.mb==='grid'?'Grids sometimes repeat or merge panels. If two come out alike, regenerate.':'Mood boards pack many small pictures into one image, so a few details may get skipped. Regenerate until the ones you care about land.']);
  if(S.mb==='collage'&&S.mbStyle!=='layered'&&S.mbIcons)n.push(['i',`The ${tall?'top':'left'} third is left empty for ${tall?'phone':'desktop'} icons. If the model fills it, regenerate.`]);
- if(!['16:9','9:16'].includes(S.ar))n.push(['i','For wallpapers, pick 16:9 for a desktop or 9:16 for a phone.']);
+ if(!['16:9','9:16'].includes(arNow()))n.push(['i','For wallpapers, pick 16:9 for a desktop or 9:16 for a phone.']);
  if(S.level===3)n.push(['i',`Level 3: only one ${S.mb==='grid'?'panel':'picture'} is wrong. If the wrongness spreads to the others, regenerate.`]);
  if(S.mb==='grid'&&S.level===2&&['men','women','couples'].includes(S.grid))n.push(['i','Level 2 shows the empty spot each one left behind, so there are no people in it.']);
  if(S.mb==='grid'&&S.setId==null&&S.sub.trim())n.push(['i','Grids ignore the subject box. Pick what the grid is of instead.']);
@@ -1222,7 +1224,8 @@ function lint(){
   {const L2=S.layer||{},hip=f==='cam'&&exOn('cam',{id:'hip',d:'far3'}),acc=S.level>=2&&S.lim==='acc';
    if((hip||acc)&&(S.level===2||(S.level===1&&L2.fig)||(S.level===3&&(L2.near||midNow(L2)||L2.key==='c:bust'))))n.push(['i',`<b>${hip?'Hip height':'Shot by accident'}</b> aims the camera at nothing in particular, which fights a clear subject. Turn it off unless the figure is far away.`])}
   if(f==='vhs')n.push(['i',`If VHS comes out rosy or the window blows out, turn on the two options under the finish.`]);
-  if((f==='vhs'||f==='crt')&&S.ar!=='4:3')n.push(['i',`VHS and CRT like a 4:3 frame. Pick 4:3 to avoid letterboxing.`]);
+  if(f==='vhs'&&S.ar!=='4:3')n.push(['i',`VHS likes a 4:3 frame. Pick 4:3 to avoid letterboxing.`]);
+  if(f==='crt')n.push(['i',`CRT is always 4:3, so the aspect ratio is locked while it's picked.`]);
   if(f==='oil'&&((L.fig&&S.weave&&!L.figT)||(/\b(man|woman|he|she|his|her|gentleman|lady|girl|boy|portrait)\b/i.test(t)&&!/\bhair\b/i.test(t))))n.push(['i',`Oil paintings warm up skin and hair. Name the hair color if it matters.`]);
   if(/["“”]/.test(t))n.push(['i',`Text in quotes: describe the lettering's color, style and placement.`]);
   return n;
@@ -1235,7 +1238,7 @@ function update(){
   const p=PAL.find(x=>x.id===S.pal),f=FIN.find(x=>x.id===S.fin).n;
   for(const im of $('wash').querySelectorAll('img'))im.classList.toggle('on',+im.dataset.l===S.level);
   $('strip').innerHTML=cols(p).map(c=>`<i style="background:${C[c]}"></i>`).join('');
-  $('meta').innerHTML=[`Level ${S.level}`,p.n,f,S.ar,`${pr.split(/\s+/).length} words`].map(x=>`<span>${esc(x)}</span>`).join('');
+  $('meta').innerHTML=[`Level ${S.level}`,p.n,f,arNow(),`${pr.split(/\s+/).length} words`].map(x=>`<span>${esc(x)}</span>`).join('');
   const n=S.mb&&S.mb!=='off'&&S.fin!=='bot'?boardLint():lint();
   $('notes').innerHTML=n.length?`<ul>${n.map(([k,h])=>`<li class="${k==='w'?'warn':''}">${h}</li>`).join('')}</ul>`:`<p class="ok">Clean. Nothing to flag on this one.</p>`;
   $('savedN').textContent=H.length?`(${H.length})`:'';
@@ -1309,7 +1312,7 @@ $('copy').addEventListener('click',e=>copy($('prompt').textContent,e.currentTarg
 $('copy2').addEventListener('click',e=>copy($('prompt').textContent,e.currentTarget));
 $('save').addEventListener('click',e=>{
   const d=new Date(),p=PAL.find(x=>x.id===S.pal).n,f=FIN.find(x=>x.id===S.fin).n;
-  H.unshift({t:$('prompt').textContent,m:`Level ${S.level} · ${p} · ${f} · ${S.ar}`,d:d.toLocaleDateString(undefined,{month:'short',day:'numeric'})+' '+d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})});
+  H.unshift({t:$('prompt').textContent,m:`Level ${S.level} · ${p} · ${f} · ${arNow()}`,d:d.toLocaleDateString(undefined,{month:'short',day:'numeric'})+' '+d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})});
   H=H.slice(0,40);storeH();renderHist();
   const b=e.currentTarget,o=b.textContent;b.textContent='Saved';setTimeout(()=>b.textContent=o,1400);
 });
@@ -1334,7 +1337,7 @@ function chainOf(key,F){
 function triFin(lv,F){const ins=F.has('i')&&!F.has('o'),P={1:['oil','story','auto','s70','vhs'],2:ins?['cam','disp','crt','s70','vhs']:['trail','disp','cam','crt','s70','vhs'],3:ins?['cam','cam','crt','disp','vhs']:['trail','trail','cam','cam','crt','disp','vhs']};return pick(P[lv])}
 function tri(){
   if(S.fin==='bot'){$('triOut').innerHTML='<p class="m">The botanical plate is Level 1 only. Pick another finish for all three levels.</p>';return}
-  if(S.mb!=='off'){const kp={level:S.level,fin:S.fin},F=feats(),out=[];if(!S.board)genBoard();for(const lv of [1,2,3]){S.level=lv;S.fin=REC[lv].includes(kp.fin)?kp.fin:triFin(lv,F);out.push({lv,f:FIN.find(x=>x.id===S.fin).n,t:build()})}S.level=kp.level;S.fin=kp.fin;$('triOut').innerHTML=`<h3>Same ${S.mb==='grid'?'grid':'board'}, three levels</h3>`+out.map((o,i)=>`<div class="m">${esc(LEVELS[o.lv-1].n)} · ${esc(o.f)}</div><div class="tp" id="tri${i}">${esc(o.t)}</div><button class="btn" data-tc="${i}" type="button">Copy</button>`).join('');return}
+  if(S.mb!=='off'){const kp={level:S.level,fin:S.fin},F=feats(),out=[];if(!S.board)genBoard();for(const lv of [1,2,3]){S.level=lv;S.fin=REC[lv].includes(kp.fin)?kp.fin:triFin(lv,F);out.push({lv,f:FIN.find(x=>x.id===S.fin).n+(S.fin==='crt'&&S.ar!=='4:3'?' · 4:3':''),t:build()})}S.level=kp.level;S.fin=kp.fin;$('triOut').innerHTML=`<h3>Same ${S.mb==='grid'?'grid':'board'}, three levels</h3>`+out.map((o,i)=>`<div class="m">${esc(LEVELS[o.lv-1].n)} · ${esc(o.f)}</div><div class="tp" id="tri${i}">${esc(o.t)}</div><button class="btn" data-tc="${i}" type="button">Copy</button>`).join('');return}
   if(!S.weave){$('triOut').innerHTML='<p class="m">Turn on “Weave these into the prompt” under Scene details first. The three versions are built from those details.</p>';return}
   const keep={level:S.level,fin:S.fin,layer:S.layer},out=[],F=feats(),L0=S.layer||{};
   let dt=L0.dtype;if(!dt&&S.decay!=='none'){const st=S.setId!=null?SET[S.setId]:null;dt=S.decay==='random'?pick(st?st.dc:DKEYS):S.decay}
@@ -1359,7 +1362,7 @@ function tri(){
     S.level=lv;
     S.fin=lv===3&&SOFTCAST.includes(ck)&&(SOFT3.includes(keep.fin)||(!REC[3].includes(keep.fin)&&Math.random()<.4))?(SOFT3.includes(keep.fin)?keep.fin:pick(SOFT3)):REC[lv].includes(keep.fin)?keep.fin:triFin(lv,F);
     S.layer=Object.assign({key:lv===3&&ck&&ck.startsWith('c:')?ck:undefined},{decay:lv===1?soft:full,aged:lv>=2?agedT:'',seaId:L0.seaId,natId:L0.natId,keepId:L0.keepId},v[lv]);
-    out.push({lv,f:FIN.find(x=>x.id===S.fin).n,t:build()});
+    out.push({lv,f:FIN.find(x=>x.id===S.fin).n+(S.fin==='crt'&&S.ar!=='4:3'?' · 4:3':''),t:build()});
   }
   S.level=keep.level;S.fin=keep.fin;S.layer=keep.layer;
   $('triOut').innerHTML='<h3>Same scene, three levels</h3>'+out.map((o,i)=>`<div class="m">${esc(LEVELS[o.lv-1].n)} · ${esc(o.f)}</div><div class="tp" id="tri${i}">${esc(o.t)}</div><button class="btn" data-tc="${i}" type="button">Copy</button>`).join('')+'<p class="m"></p>';
@@ -1374,6 +1377,7 @@ const STRIPT='Composed as a tall, narrow strip: a tall 9:16 frame that will be c
 let SN=8;
 function strips(n){
   SN=n||SN;
+  if(S.fin==='crt'){$('triOut').innerHTML='<p class="m">CRT is always 4:3, and strips need a tall frame. Pick another finish for a strip series.</p>';return}
   if(S.mb!=='off'){$('triOut').innerHTML='<p class="m">Strip series works with Single image. Switch Format back to Single image first.</p>';return}
   const keep={sub:S.sub,setId:S.setId,indoor:S.indoor,layer:S.layer,ar:S.ar,arIn:S.arIn,label:S.label},F0=feats(),ins=F0.has('i')&&!F0.has('o');
   let idx=[];
