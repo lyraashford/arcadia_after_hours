@@ -574,7 +574,7 @@ const ACTX={'holding a brass lantern':'a brass lantern gone cold','with a book o
 const STORY={
  'c:hostess':{w:"the lady who used to pour the tea",x:["a moss-covered settee with its cushion still dented","a plain cream teacup with a sage-green rim, full of pond water","a teapot furred with mildew"],l1:"a young woman in a cream lace dress seated on a moss-green settee, holding a plain cream teacup with a sage-green rim, smiling at the viewer like a hostess welcoming a guest"},
  'c:host':{w:"a gentleman who loved to entertain",x:["a chair pulled out from a lace-covered table","a plain cream teacup with a sage-green rim, still full","a cream cravat folded beside the saucer"],l1:"a handsome gentleman in a cream Victorian frock coat and cravat, holding out a plain cream teacup to the viewer with a warm, slightly flirtatious smile"},
- 'c:statue':{w:"a sculptor",x:["a chisel and mallet gone to rust","a half-finished marble hand","a canvas apron draped over a stone bench"],l1:"a serene marble statue of a seated figure on a stone bench, softly streaked with lichen, beautiful and perfectly ordinary"},
+ 'c:statue':{w:"a sculptor",x:["a chisel and mallet gone to rust","{unf}","a canvas apron draped over a stone bench"],l1:"a serene marble statue of a seated figure on a stone bench, softly streaked with lichen, beautiful and perfectly ordinary"},
  'c:fae':{w:"someone who followed a stranger into the woods",x:["a ring of pale mushrooms in the grass","a single cream glove dropped inside it","a brass lantern gone cold"],l1:"a tall, graceful young man in a pale Victorian frock coat at the edge of the trees, glancing back at the viewer with a mischievous, inviting smile",in:{w:"someone who followed a stranger out of this room and never came back",x:["a ring of pale mushrooms grown up through the floorboards","a single cream glove dropped inside it","a candle burned down to a puddle"],l1:"a tall, graceful young man in a pale Victorian frock coat at the far end of the room, half turned toward the open door, glancing back at the viewer with a mischievous, inviting smile"}},
  'c:door':{w:"the young woman of the house",x:["a cream ribbon caught on a door latch","a pair of cream slippers at the threshold","a candle burned down to a puddle"],l1:"a young woman in a cream dress at the far end of the scene, glancing back at the viewer with a warm smile"},
  'c:bride':{w:"a bride",x:["a veil of dried flowering stems","a bouquet of dried cream flowers","a single cream satin slipper"],l1:"a bride in a cream lace gown with a veil of flowering stems pushed back from her face, laughing at the viewer"},
@@ -638,7 +638,7 @@ OCC.push(
  {id:'mini',pl:['library','house','attic','workroom','gallery'],n:'A miniaturist',w:'a painter of portrait miniatures',x:['tiny oval ivory blanks in a row','brushes no thicker than an eyelash','a magnifying lens on a brass stand']},
  {id:'doctor',pl:['bedroom','house','shop','library','spa','hotel'],n:'A physician',w:'a country physician',x:['a doctor’s bag left open','a brass stethoscope','brown glass bottles with handwritten labels']},
  {id:'scholar',pl:['library','museum','observatory','house','ruin','chapel'],n:'A scholar',w:'a scholar',x:['a stack of annotated books bristling with paper slips','a magnifying glass on a cord','a candle stub in a brass holder']},
- {id:'sculptor',pl:['garden','attic','gallery','workroom','ruin'],n:'A sculptor',w:'a sculptor',x:['a chisel and mallet','a half-finished marble hand','a canvas apron draped over a stone block']});
+ {id:'sculptor',pl:['garden','attic','gallery','workroom','ruin'],n:'A sculptor',w:'a sculptor',x:['a chisel and mallet','{unf}','a canvas apron draped over a stone block']});
 {const PLX={violin:['chapel','gallery','tearoom'],letter:['tearoom'],seam:['workroom','nursery'],moth:['yard'],baker:['tearoom'],painter:['gallery','yard'],poet:['yard','chapel','gallery','tearoom'],vanity:['bath'],chem:['bath'],reader:['tearoom','chapel','nursery','gallery','yard'],pianist:['chapel','tearoom'],lace:['workroom','nursery'],birder:['yard'],watch:['gallery'],travel:['tearoom'],photo:['gallery','yard'],hat:['workroom']};for(const o of OCC)if(PLX[o.id])o.pl.push(...PLX[o.id])}
 Object.assign(STORY,{
  'o:architect':{l1:"an architect in shirtsleeves at a drafting table, a pencil behind his ear, glancing up at the viewer with a bored half-smile",l3:"an architect standing perfectly still at his drafting table, the plans on it showing this very room with a small figure drawn exactly where the viewer stands, his eyes flat and unblinking"},
@@ -695,7 +695,7 @@ const OX={
  mini:['a finished miniature of a stranger','a tray of tiny paint cakes','a lined case with one empty slot'],
  doctor:['a prescription pad with the last page torn off','a pocket watch for taking a pulse','a glass vial of smelling salts'],
  scholar:['a page of notes in Latin','a reading lamp left on','a letter from a university, unopened'],
- sculptor:['a clay maquette under a damp cloth','a plaster cast of a hand','a measuring caliper on a stool']};
+ sculptor:['a clay maquette under a damp cloth','plaster casts of acanthus leaves on a shelf','a measuring caliper on a stool','rasps and rifflers laid out on a cloth','a pointing machine beside a plaster model']};
 for(const o of OCC)if(OX[o.id])o.x.push(...OX[o.id]);
 const SX={
  'c:hostess':['a lace-covered tea table set for two','a sugar bowl with silver tongs','a folded napkin at the empty place'],
@@ -904,7 +904,9 @@ function pickCast(pool){let t=0;for(const c of pool)t+=CAST_W[c.id]??1;let r=Mat
 function rollFig(){let i=Math.floor(Math.random()*FIGS.length);if(i===7&&Math.random()<.6)i=Math.floor(Math.random()*FIGS.length);return i}
 const shuf=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]);
 const cap=s=>s?s[0].toUpperCase()+s.slice(1):s;
-const list=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
+// The sculptor's unfinished piece varies (Dec 21, her note: it was always a marble hand).
+const UNF=['a half-finished marble hand','a half-carved marble bust of a woman, her face still rough','an unfinished marble rose, its petals still locked in the block','a marble dove half freed from its block','a half-carved cherub with only one wing finished','a roughed-out marble torso chalked with guide marks','an unfinished marble relief of ivy leaves','a half-carved marble lamb, its back still raw stone','a marble face just emerging from an uncut block','a half-carved marble foot resting on a sandbag','a marble urn with its garland only half cut'];
+const list=a=>{a=a.map(x=>x.replace('{unf}',()=>pick(UNF)));return a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1]};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const opt=(v,n,on)=>`<option value="${esc(v)}"${on?' selected':''}>${esc(n)}</option>`;
 
