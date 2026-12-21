@@ -307,7 +307,7 @@ const FIN=[
  {id:'auto',g:1,n:'Autochrome',t:'an early 1910s autochrome photograph, soft grainy pointillist texture, muted dreamy color, slightly soft focus'},
  {id:'s70',g:1,n:'Faded 1970s photo',t:'faded 1970s photograph',x:[{id:'round',l:'Rounded-corner print',t:'an aged print with worn, soft rounded corners',d:'soft3'}]},
  {id:'vhs',g:1,n:'VHS still',t:'grainy VHS still from a Victorian period drama',x:[{id:'neut',l:'Keep it from going rosy',t:'neutral warm VHS tones',d:0},{id:'win',l:'Soft overcast window light',t:'soft overcast light through the window',d:0}]},
- {id:'cam',g:2,n:'Camcorder home video',t:'a frame from a 1990s Hi8 home video, soft focus, slight motion blur, a faint pale timestamp in the corner',x:[{id:'hip',l:'Held at hip height, crooked',t:'held at hip height and slightly crooked',d:'far3'}]},
+ {id:'cam',g:2,n:'Camcorder home video',t:'a frame from a 1990s Hi8 home video, soft focus, slight motion blur, a faint pale timestamp in the corner',x:[{id:'hip',l:'Held at hip height, crooked',t:'filmed from hip height while walking, the frame tilted at a careless angle, the focus caught on the near foreground, things cut off awkwardly at the edges',d:'far3'}]},
  {id:'disp',g:2,n:'Disposable camera',t:'shot on a cheap disposable camera in daylight, no flash, soft grain, slightly overexposed, washed-out highlights, a faint light leak at one edge',x:[{id:'stamp',l:'Amber date stamp',t:'a faded amber date stamp',d:0}]},
  {id:'crt',g:2,n:'Photo of a CRT screen',t:'photographed off an old CRT television screen, faint rainbow moiré rippling across the picture, fine scanlines, soft color fringing toward the edges, gentle glow',x:[]},
  {id:'dig',g:2,n:'Early digital camera',t:'an old 3-megapixel point-and-shoot photo, dull muddy colors, noisy grain in the shadows, blocky compression, slightly out of focus, overcast daylight'},
@@ -753,7 +753,7 @@ const SEA=[
  {id:'spring',n:'Spring',o:'early spring, pale cream blossom on the branches and fresh green leaves',i:'early spring light, a jug of pale cream blossom on the sill'},
  {id:'summer',n:'Late summer',o:'late summer, grasses gone to seed and the light soft and golden',i:'late-summer light, a window propped open to the warm air'},
  {id:'autumn',n:'Autumn',o:'autumn, copper and tan leaves drifting down',i:'autumn light, a bowl of windfall apples in muted gold and green'},
- {id:'winter',n:'Winter',o:'winter, a light dusting of old snow under a pale sky, bare grey branches',i:'winter, frost feathering the edges of the window panes'},
+ {id:'winter',n:'Winter',o:'winter, a light dusting of old snow under a pale sky, bare grey branches',i:['winter, frost feathering the edges of the window panes','winter, heavy snow falling past the windows, the room lit by its pale grey light','winter, snow banked deep against the window outside, the light cold and blue-white','winter, snow-laden branches pressed against the glass outside','winter, icicles hanging past the window and a white garden beyond it','winter, a hushed snowy landscape visible through the window under a heavy pale sky']},
  {id:'xmas',n:'Victorian Christmas',xm:1}];
 const NAT=[
  {id:'rabbit',n:'Rabbit',a:1,o:'a grey-brown rabbit sitting up in the grass',i:'a grey-brown rabbit sitting in the middle of the floor'},
@@ -811,7 +811,8 @@ function xmasP(lv,ins){
   const tree=lv>=2?`a fir dropped to bare twigs with ${xpick(XM.o,3,lv)}`:`a small fir hung with ${xpick(XM.o,3,lv)}`;
   return lv>=2?`Christmas decorations still up years later: ${xpick(XM.g,0,lv)}, ${xpick(XM.l,1,lv)}, ${xpick(XM.t,2,lv)}, and ${tree}`
     :`Victorian Christmas, ${xpick(XM.g,0,lv)}, ${xpick(XM.l,1,lv)}, ${xpick(XM.t,2,lv)}, and ${tree}`}
-function seaP(s,lv,F){const ins=F.has('i')&&!F.has('o');if(s.xm)return xmasP(lv,ins);if(lv>=2&&s.o2)return ins?s.i2:s.o2;return ins?s.i:s.o}
+// A season line can be a list (indoor winter, Dec 21, her note: frost on the panes was the only sign); the layer's seaK picks one, so it stays put until the next roll.
+function seaP(s,lv,F,k=Math.random()){const ins=F.has('i')&&!F.has('o');if(s.xm)return xmasP(lv,ins);const v=lv>=2&&s.o2?(ins?s.i2:s.o2):(ins?s.i:s.o);return Array.isArray(v)?v[Math.floor(k*v.length)]:v}
 const KEEP=[
  {id:'ferns',n:'Pressed ferns',l1:'pressed ferns laid between the pages of an open book',l2:'pressed ferns crumbling between the pages of a swollen book'},
  {id:'watch',n:'A pocket watch',l1:'a pocket watch on a worn silk cord',l2:'a pocket watch on a frayed silk cord, stopped'},
@@ -899,7 +900,7 @@ CAST.push(
 const TELL=[['Their proportions are a little too long.','b'],['A flat, unblinking gaze with predator-set eyes.','b',1],['Moss has grown in a ring around where they stand.','b'],['No footprints in the dew on the grass around them.','g'],['Wind-blurred grass in the foreground while they stay perfectly still.','g'],['The leaves around them stir in the wind while they stay perfectly still.','t'],['The dust on the floor around them is undisturbed, with no footprints.','i'],['A draft stirs the curtains while they stay perfectly still.','i']];
 
 const LIM={none:'None',acc:'Shot by accident',thr:'Through a doorway',on:'Something left on',nob:'The photo nobody would take'};
-const LIMT={acc:{b:'Shot by accident from hip height, slightly crooked, the subject a little off-center.'},thr:{i:'Seen through the open doorway of the next room.',o:'Seen through an open garden gate.',b:'Seen from a threshold, through an open doorway or gate.'},on:{i:'A lamp left lit in broad daylight.',o:'A lantern left lit in broad daylight.',b:'A lamp left lit in broad daylight.'},nob:{i:'An unremarkable angle on the space, like a corner or the back of a settee.',o:'An unremarkable angle on the place, like a patch of ground or the back of a bench.',b:'An unremarkable angle nobody would choose to photograph.'}};
+const LIMT={acc:{i:'An accidental snapshot, as if the shutter went off by mistake: tilted at a careless angle, the focus caught on the floorboards in the near foreground so everything beyond is soft, the middle of the frame empty, the edges cutting awkwardly through the furniture.',o:'An accidental snapshot, as if the shutter went off by mistake: tilted at a careless angle, the focus caught on the ground in the near foreground so everything beyond is soft, the middle of the frame empty, the edges cutting awkwardly through the scene.',b:'An accidental snapshot, as if the shutter went off by mistake: tilted at a careless angle, the focus caught on something in the near foreground so everything beyond is soft, the middle of the frame empty, the edges cutting awkwardly through the scene.'},thr:{i:'Seen through the open doorway of the next room.',o:'Seen through an open garden gate.',b:'Seen from a threshold, through an open doorway or gate.'},on:{i:'A lamp left lit in broad daylight.',o:'A lantern left lit in broad daylight.',b:'A lamp left lit in broad daylight.'},nob:{i:'An unremarkable angle on the space, like a corner or the back of a settee.',o:'An unremarkable angle on the place, like a patch of ground or the back of a bench.',b:'An unremarkable angle nobody would choose to photograph.'}};
 
 const $=id=>document.getElementById(id);
 const pick=a=>a[Math.floor(Math.random()*a.length)];
@@ -964,7 +965,7 @@ function deal(a,tag){if(!DECK||!a.length)return pick(a);const u=DECK[tag]||(DECK
 function genLayer(){XK=null;
   const L={},F=feats();
   if(S.fin==='bot'){S.layer=L;return}
-  if(S.season!=='none')L.seaId=S.season==='random'?pick(SEA).id:S.season;
+  if(S.season!=='none')L.seaId=S.season==='random'?pick(SEA).id:S.season;L.seaK=Math.random();
   if(S.setId!=null&&L.seaId){const st=SET[S.setId];if(S.sub.startsWith(st.t)&&!seaOk(S.sub.slice(st.t.length),L.seaId)){const ok=st.d.filter(d=>seaOk(d,L.seaId));S.sub=`${st.t}: ${list(shuf(ok).slice(0,3))}.`;$('sub').value=S.sub}}
   const dk=S.level===1?S.decay1:S.decay;
   if(dk!=='none'){
@@ -1082,7 +1083,7 @@ function build(){if(S.mb&&S.mb!=='off'&&S.fin!=='bot')return buildBoard();
     const F=feats();
     if(L.decay)out.push(cap(L.decay)+'.');
     if(S.level>=2&&L.aged)out.push(cap(L.aged)+'.');
-    const se=L.seaId&&SEA.find(x=>x.id===L.seaId);if(se)out.push(cap(seaP(se,S.level,F))+'.');
+    const se=L.seaId&&SEA.find(x=>x.id===L.seaId);if(se)out.push(cap(seaP(se,S.level,F,L.seaK))+'.');
     const na=L.natId&&NAT.find(x=>x.id===L.natId),nt=na?natP(na,S.level,F,L.seaId||null):'';if(nt)out.push('Small in the background, easy to miss: '+nt+'.');
     if(S.level===1&&L.fig)out.push(cap(L.fig)+'.');
     if(S.level===2&&L.occ)out.push(L.occ);
