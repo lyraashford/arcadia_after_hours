@@ -936,7 +936,16 @@ const PLRE={parlor:/\b(parlou?r|drawing room|sitting room|salon)\b/i,library:/\b
 const PL_IN=['parlor','library','music','glass','kitchen','attic','bedroom','house','museum','hotel','observatory','millinery','spa','shop','photo','chapel','bath','tearoom','workroom','gallery','nursery'];
 function places(){const set=S.setId!=null?SET[S.setId]:null;if(set&&set.p)return set.p.split(' ');return Object.keys(PLRE).filter(k=>PLRE[k].test(S.sub))}
 function occFits(o,P,F){if(!o||!o.pl)return true;if(P.length)return o.pl.some(p=>P.includes(p));if(F.has('i')&&!F.has('o'))return o.pl.some(p=>PL_IN.includes(p));if(F.has('o')&&!F.has('i'))return o.pl.some(p=>!PL_IN.includes(p));return true}
-function occPool(F){const P=places(),ok=OCC.filter(o=>occFits(o,P,F));return ok.length?ok:OCC}
+// Left-behind items have to belong in the scene (Dec 21, her catch, batch #18): "a riding crop on the
+// hall table" in a statue garden made the image model add a second panel of a hallway. Items that
+// name an indoor fixture stay out of outdoor scenes and the reverse, and an occupant with fewer
+// than three items that fit isn't picked there.
+const ITEM_IN=/\b(hall table|on the table|across the table|shelf|on the wall|to the wall|peg|hook|windowsill|wardrobe|on the bed|desk|mantel|fireplace|counter|upright piano|piano’s|posing chair|drafting table|schoolroom|chair back|arm of a chair|on a chair|on the chair|cushion|carpet runner|stair)\b/i;
+const ITEM_OUT=/\b(in the soil|in the grass|on the lawn|on the path|in the hedge)\b/i;
+function itemsFor(x,F){const ins=F.has('i')&&!F.has('o'),out=F.has('o')&&!F.has('i');return x.filter(t=>!(out&&ITEM_IN.test(t))&&!(ins&&ITEM_OUT.test(t)))}
+function leftItems(x,F){const ok=itemsFor(x,F);return shuf(ok.length>=3?ok:x).slice(0,3)}
+const hereP=F=>F.has('o')&&!F.has('i')?'All of it lying out here in the open, in this same view.':'All of it here in this same room, in this same view.';
+function occPool(F){const P=places(),ok=OCC.filter(o=>occFits(o,P,F)&&itemsFor(o.x,F).length>=3);return ok.length?ok:OCC}
 function decayPhrase(type,lv,sea){
   const f=feats(),P=places(),ok=(lv===1?DECAY1[type]:DECAY[type].p).filter(p=>fits(p[1],f)&&seaOk(p[0],sea)&&!(S.pal==='dust'&&/dust motes/.test(p[0]))&&(!p[2]||p[2].some(x=>P.includes(x))));
   return ok.length?pick(ok)[0]:'';
@@ -968,7 +977,7 @@ function genLayer(){XK=null;
   }
   if(S.level===2){
     const o=S.occ==='random'?deal(occPool(F),'occ'):OCC.find(x=>x.id===S.occ);L.key='o:'+o.id;
-    L.occ=`Left behind by ${o.w}: ${ageMatch(list(shuf(o.x).slice(0,3)),L.dtype)}. ${clockFor(L.dtype,F)}`;
+    L.occ=`Left behind by ${o.w}: ${ageMatch(list(leftItems(o.x,F)),L.dtype)}. ${hereP(F)} ${clockFor(L.dtype,F)}`;
   }
   if(S.level===3){
     let pool=CAST.filter(x=>castFits(x,F));
@@ -1331,10 +1340,10 @@ function chainOf(key,F){
   if(key==='c:fae'&&S.fae==='f')st=Object.assign({},st,{l1:st.l1.replace('young man','young woman').replace('frock coat','gown')});
   if(k==='c'){
     const c=CAST.find(x=>x.id===id),ct=id==='fae'&&S.fae==='any'?faeText('m'):castT(c),pre=preOf(c);
-    return{l1:one(st.l1),l2:`Left behind by ${st.w}: ${list(shuf(st.x).slice(0,3))}.`,l3:(pre?`${pre}: ${ct}.`:cap(ct)+'.')+(c.nt?'':' '+tellFor(c,F))};
+    return{l1:one(st.l1),l2:`Left behind by ${st.w}: ${list(leftItems(st.x,F))}. ${hereP(F)}`,l3:(pre?`${pre}: ${ct}.`:cap(ct)+'.')+(c.nt?'':' '+tellFor(c,F))};
   }
   const o=OCC.find(x=>x.id===id);
-  return{l1:one(st.l1),l2:`Left behind by ${o.w}: ${list(shuf(o.x).slice(0,3))}.`,l3:`Small in the frame, far away: ${st.l3}.`};
+  return{l1:one(st.l1),l2:`Left behind by ${o.w}: ${list(leftItems(o.x,F))}. ${hereP(F)}`,l3:`Small in the frame, far away: ${st.l3}.`};
 }
 function triFin(lv,F){const ins=F.has('i')&&!F.has('o'),P={1:['oil','story','auto','s70','vhs'],2:ins?['cam','disp','crt','s70','vhs']:['trail','disp','cam','crt','s70','vhs'],3:ins?['cam','cam','crt','disp','vhs']:['trail','trail','cam','cam','crt','disp','vhs']};return pick(P[lv])}
 function tri(){
@@ -1352,7 +1361,7 @@ function tri(){
   else if(keep.level===2&&key){ch=chainOf(key,F);v[2]={occ:L0.occ}}
   else{
     if(keep.level===1&&L0.link)ch=chainOf(L0.link,F);
-    else if(keep.level===1&&L0.fi!=null){const a=ACTS[L0.ai]||[],it=L0.fi===8?shuf(COUPLEX[L0.mood||'playful']).slice(0,2):[pick(FIGX[L0.fi]),ACTX[a[0]]].filter(Boolean);ch={l2:`Left behind by ${FIGW[L0.fi]}: ${list(it)}.`,l3:`Small in the frame, far away: ${(L0.figT||fillFig(L0.fi)).replace(/,$/,'')}, ${wrong3(dt,F)}.`}}
+    else if(keep.level===1&&L0.fi!=null){const a=ACTS[L0.ai]||[],it=L0.fi===8?shuf(COUPLEX[L0.mood||'playful']).slice(0,2):[pick(FIGX[L0.fi]),ACTX[a[0]]].filter(Boolean);ch={l2:`Left behind by ${FIGW[L0.fi]}: ${list(it)}. ${hereP(F)}`,l3:`Small in the frame, far away: ${(L0.figT||fillFig(L0.fi)).replace(/,$/,'')}, ${wrong3(dt,F)}.`}}
     else{ck=pick([...CAST.filter(x=>castFits(x,F)).map(x=>'c:'+x.id),...occPool(F).map(x=>'o:'+x.id)]);ch=chainOf(ck,F)}
     if(keep.level===1)v[1]={fig:L0.fig};
   }
