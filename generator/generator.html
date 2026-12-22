@@ -842,7 +842,7 @@ const AGEX={over:[[DUSTRE,(m,mb,a,b)=>mb?m:`moss grown over ${a} ${b}`]],water:[
 // Her catch (Dec 18): outdoors in winter or at Christmas, moss on figures and their things stays bright green while
 // everything around it is under snow, so it looks pasted in. Swap it for snow and frost (and winter-dead lilies for
 // reeds). Only the scene text is touched, never the recipe's opening color line ("Moss, sage and pale olive tones").
-const WINX=[[/sun-bleached to (the same )?pale khaki/,'weathered to $1pale grey'],[/moss grown (up )?over/,'snow drifted undisturbed over'],[/moss settled on/,'snow settled undisturbed on'],
+const WINX=[[/(?<!marble )dust lying (?:undisturbed|thick) on/,'snow settled undisturbed on'],[/sun-bleached to (the same )?pale khaki/,'weathered to $1pale grey'],[/moss grown (up )?over/,'snow drifted undisturbed over'],[/moss settled on/,'snow settled undisturbed on'],
  [/moss growing only where a hand would rest/,'frost over all of it except where a hand would rest'],
  [/moss has grown/,'frost has formed'],[/moss furring/,'frost furring'],[/moss creeping over/,'frost creeping over'],
  [/gone soft and green with moss/,'gone white with frost'],[/swollen and sprouting moss/,'swollen and rimed with frost'],
@@ -961,7 +961,7 @@ function leftItems(x,F){const ok=itemsFor(x,F);return shuf(ok.length>=3?ok:x).sl
 const scatP=F=>F.has('o')&&!F.has('i')?'scattered in different places around this one view rather than gathered together, each small, easy to miss and casually left where it was set down':'scattered in different places around this one room rather than gathered together, each small, easy to miss and casually left where it was set down';
 function occPool(F){const P=places(),ok=OCC.filter(o=>occFits(o,P,F)&&itemsFor(o.x,F).length>=3);return ok.length?ok:OCC}
 function decayPhrase(type,lv,sea){
-  const f=feats(),P=places(),ok=(lv===1?DECAY1[type]:DECAY[type].p).filter(p=>fits(p[1],f)&&seaOk(p[0],sea)&&!(S.pal==='dust'&&/dust motes/.test(p[0]))&&(!p[2]||p[2].some(x=>P.includes(x))));
+  const f=feats(),P=places(),ok=(lv===1?DECAY1[type]:DECAY[type].p).filter(p=>fits(p[1],f)&&seaOk(p[0],sea)&&!(coldOut(f,sea)&&/^(a soft veil of dust|dust settled)/.test(p[0]))&&!(S.pal==='dust'&&/dust motes/.test(p[0]))&&(!p[2]||p[2].some(x=>P.includes(x))));
   return ok.length?pick(ok)[0]:'';
 }
 // Strip series deals poses like cards: within one series each couple interaction, action, gaze,
@@ -979,7 +979,7 @@ function genLayer(){XK=null;
     const set=S.setId!=null?SET[S.setId]:null;
     const type=dk==='random'?pick(set?set.dc:DKEYS):dk;
     L.dtype=type;L.decay=decayPhrase(type,S.level,L.seaId);
-    if(!L.decay&&dk==='random')for(const k of shuf(DKEYS)){L.decay=decayPhrase(k,S.level,L.seaId);if(L.decay){L.dtype=k;break}}
+    if(!L.decay&&dk==='random')for(const k of [...shuf(set?set.dc:[]),...shuf(DKEYS)]){L.decay=decayPhrase(k,S.level,L.seaId);if(L.decay){L.dtype=k;break}}
   }
   {const st=S.setId!=null?SET[S.setId]:null;if(S.level>=2&&st&&st.a&&S.sub.startsWith(st.t))L.aged=pick(st.a)}
   if(S.level===1){
@@ -1366,6 +1366,8 @@ function tri(){
   if(!S.weave){$('triOut').innerHTML='<p class="m">Turn on “Weave these into the prompt” under Scene details first. The three versions are built from those details.</p>';return}
   const keep={level:S.level,fin:S.fin,layer:S.layer},out=[],F=feats(),L0=S.layer||{};
   let dt=L0.dtype;if(!dt&&S.decay!=='none'){const st=S.setId!=null?SET[S.setId]:null;dt=S.decay==='random'?pick(st?st.dc:DKEYS):S.decay}
+  // No dust outdoors in winter (Dec 21, her call): the three levels share another kind of aging instead.
+  if(dt==='dust'&&S.decay==='random'&&keep.level===1&&coldOut(F,L0.seaId)){const st=S.setId!=null?SET[S.setId]:null,o=(st?st.dc:DKEYS).filter(k=>k!=='dust');dt=pick(o.length?o:DKEYS.filter(k=>k!=='dust'))}
   const clk=()=>clockFor(dt,F,L0.seaId);
   let key=L0.key;
   if(!key&&keep.level===3&&L0.cast){const c=CAST.find(c=>[].concat(c.t).some(t=>L0.cast.includes(t)));if(c)key='c:'+c.id}
