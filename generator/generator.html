@@ -836,7 +836,7 @@ const KEEP=[
 const keepP=(k,lv)=>`${lv===2?'Left lying off to one side':'Off to one side'}, small and easy to miss: ${lv>=2?k.l2:k.l1}.`;
 const CLOCK=[['a plant has pushed up through a crack in the middle of everything','b',['over','water']],['moss creeping over everything','b',['over']],['every brass and copper thing gone green with verdigris','b',['tarn']],['a dried ring where a cup once stood','b'],['a pale moth resting somewhere in the scene, easy to miss','b',null,0.45],['dust thick enough to hold a fingerprint','i',['dust']],['fallen leaves drifted across everything','t',['over','sun','fog']],['a tide line stained across everything at the same height','b',['water']],['everything sun-bleached to the same pale khaki','b',['sun']],['a fine bloom of damp on everything','b',['fog','water']],
  // All-season, indoors or out (Dec 21, her call: the moth was in 27% of Level 2 images; now about 8%).
- ['unbroken cobwebs strung across every gap','b'],['a clean outline in the grime where something else once sat','b'],['a single pale feather lying where it drifted down','b'],['grit and seed heads blown in and drifted against everything','b'],['a snail trail dried to silver across the nearest surface','b'],['every color faded to the same soft chalk','b']];
+ ['a few fine cobwebs in the corners','i'],['a few fine cobwebs, barely visible, caught low among the stems','o'],['a clean outline in the grime where something else once sat','b'],['a single pale feather lying where it drifted down','b'],['grit and seed heads blown in and drifted against everything','b'],['a snail trail dried to silver across the nearest surface','b'],['every color faded to the same soft chalk','b']];
 // Outdoors in winter or at Christmas nothing small and alive has been through (Dec 21, her call): no moth, no snail trail.
  const coldOut=(F,sea)=>F.has('o')&&!F.has('i')&&(sea==='winter'||sea==='xmas');
  const clockFor=(dt,F,sea)=>{const cold=coldOut(F,sea),ok=CLOCK.filter(c=>fits(c[1],F)&&!(cold&&/moth|snail/.test(c[0]))&&(!dt||!c[2]||c[2].includes(dt))),ty=ok.filter(c=>c[2]);
@@ -1143,8 +1143,12 @@ function renderControls(){
   if(S.arIn)out.push(AR.find(a=>a.v===arNow()).t);
   if(S.level===2)out.push('Empty, no people.');
   if(/["“”]/.test(S.sub))out.push('No ink splatters or speckles.');
-  return out.join(' ');
+  return evenLight(out.join(' '));
 }
+// One light per prompt (Dec 21): an overcast recipe or finish was sharing prompts with golden, sunlit details.
+// Overcast wins, and the detail keeps its subject without the sun.
+const SUNX=[['the light soft and golden','bleached pale as straw'],['pollen drifting golden in the light','pale pollen drifting in the air'],['soft shafts of daylight','soft, even light between the trunks']];
+function evenLight(t){return /overcast/.test(t)?SUNX.reduce((x,[a,b])=>x.replace(new RegExp(a,'gi'),m=>/^[A-Z]/.test(m)?cap(b):b),t):t}
 
 // Levels 2–3: setting details are written to suit every level, so their metal ages here.
 // Copper goes green with verdigris; brass goes dark with tarnish (her call, Dec 16: a shiny copper
