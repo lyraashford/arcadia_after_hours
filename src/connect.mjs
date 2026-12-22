@@ -1,7 +1,7 @@
 // One-time "Connect X": gets the bot a token with every permission it needs,
 // including image uploads (media.write), which X's console token doesn't include.
 //
-// Triggered when Kelsey comments "connect" on the 🔑 Connect X issue. It replies with
+// Triggered when the account owner comments "connect" on the 🔑 Connect X issue. It replies with
 // a sign-in link, then watches the issue. After she approves on X, she lands back on
 // the issue with a code in the address bar and pastes that address as a comment.
 // X codes only live 30 seconds, so this checks every second and trades it at once.

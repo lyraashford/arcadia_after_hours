@@ -806,13 +806,16 @@ const XM={
     ['a small fir by the path hung with cream paper stars and a few deep burgundy bows','a small fir by the path dropped to bare brown twigs, a few faded bows still clinging']]};
 let XK=null;const xk=i=>{if(!XK)XK=[0,0,0,0,0].map(()=>Math.random());return XK[i]};
 const xpick=(arr,i,lv)=>arr[Math.floor(xk(i)*arr.length)][lv>=2?1:0];
-function xmasP(lv,ins){
-  if(!ins)return lv>=2?`Christmas decorations still up years later: ${xpick(XM.x,4,lv)}`:`Victorian Christmas, ${xpick(XM.x,4,lv)}, and a light dusting of snow`;
+// Christmas shares winter's weather (Dec 21, her call): always outdoors, about half the time through the window indoors,
+ // since the indoor line already carries four decorations. seaK picks it, so All three levels keeps the same weather.
+ const winW=(ins,k)=>{const a=SEA.find(x=>x.id==='winter')[ins?'i':'o'];return a[Math.floor(k*a.length)].replace(/^winter, /,'')};
+ function xmasP(lv,ins,k){const wx=ins?(k<.5?'. '+cap(winW(1,k*2)):''):'. '+cap(winW(0,k));
+  if(!ins)return(lv>=2?`Christmas decorations still up years later: ${xpick(XM.x,4,lv)}`:`Victorian Christmas, ${xpick(XM.x,4,lv)}`)+wx;
   const tree=lv>=2?`a fir dropped to bare twigs with ${xpick(XM.o,3,lv)}`:`a small fir hung with ${xpick(XM.o,3,lv)}`;
-  return lv>=2?`Christmas decorations still up years later: ${xpick(XM.g,0,lv)}, ${xpick(XM.l,1,lv)}, ${xpick(XM.t,2,lv)}, and ${tree}`
-    :`Victorian Christmas, ${xpick(XM.g,0,lv)}, ${xpick(XM.l,1,lv)}, ${xpick(XM.t,2,lv)}, and ${tree}`}
+  return(lv>=2?`Christmas decorations still up years later: ${xpick(XM.g,0,lv)}, ${xpick(XM.l,1,lv)}, ${xpick(XM.t,2,lv)}, and ${tree}`
+    :`Victorian Christmas, ${xpick(XM.g,0,lv)}, ${xpick(XM.l,1,lv)}, ${xpick(XM.t,2,lv)}, and ${tree}`)+wx}
 // A season line can be a list (indoor winter, Dec 21, her note: frost on the panes was the only sign); the layer's seaK picks one, so it stays put until the next roll.
-function seaP(s,lv,F,k=Math.random()){const ins=F.has('i')&&!F.has('o');if(s.xm)return xmasP(lv,ins);const v=lv>=2&&s.o2?(ins?s.i2:s.o2):(ins?s.i:s.o);return Array.isArray(v)?v[Math.floor(k*v.length)]:v}
+function seaP(s,lv,F,k=Math.random()){const ins=F.has('i')&&!F.has('o');if(s.xm)return xmasP(lv,ins,k);const v=lv>=2&&s.o2?(ins?s.i2:s.o2):(ins?s.i:s.o);return Array.isArray(v)?v[Math.floor(k*v.length)]:v}
 const KEEP=[
  {id:'ferns',n:'Pressed ferns',l1:'pressed ferns laid between the pages of an open book',l2:'pressed ferns crumbling between the pages of a swollen book'},
  {id:'watch',n:'A pocket watch',l1:'a pocket watch on a worn silk cord',l2:'a pocket watch on a frayed silk cord, stopped'},
@@ -1097,7 +1100,7 @@ function build(){if(S.mb&&S.mb!=='off'&&S.fin!=='bot')return buildBoard();
     if(S.level===3&&L.cast)out.push(placeFix(L.cast,L.key));
     const kp=L.keepId&&KEEP.find(x=>x.id===L.keepId);if(kp)out.push(keepP(kp,S.level));
   }
-  {const F=feats(),sz2=(S.layer||{}).seaId;if((sz2==='winter'||sz2==='xmas')&&F.has('o')){const wx=sz2==='winter'&&S.weave?seaP(SEA.find(x=>x.id==='winter'),S.level,F,S.layer.seaK):'';for(let i=1;i<out.length;i++)out[i]=weatherize(winterize(out[i]),wx);if(!F.has('i'))for(let i=0;i<out.length;i++)out[i]=coldDress(out[i])}}
+  {const F=feats(),sz2=(S.layer||{}).seaId;if((sz2==='winter'||sz2==='xmas')&&F.has('o')){const wx=S.weave&&S.layer.seaK!=null?winW(0,S.layer.seaK):'';for(let i=1;i<out.length;i++)out[i]=weatherize(winterize(out[i]),wx);if(!F.has('i'))for(let i=0;i<out.length;i++)out[i]=coldDress(out[i])}}
   if(S.level>=2&&S.lim!=='none'&&S.fin!=='bot'&&!(S.lim==='acc'&&(L.near||midNow(L)))){const F=feats(),v=LIMT[S.lim];out.push(F.has('i')&&!F.has('o')&&v.i||F.has('o')&&!F.has('i')&&v.o||v.b)}
   const era=eraLine(L);if(era)out.push(era);
   let sh=p.sh;

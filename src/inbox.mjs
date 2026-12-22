@@ -1,4 +1,4 @@
-// "📥 My own images": a pinned, locked issue where Kelsey drops her own generations.
+// "📥 My own images": a pinned, locked issue where the account owner drops her own generations.
 // Each comment of hers with an image is one post. Text in the comment becomes the
 // caption (hashtags at the end are used as the tags); with no text, the bot writes a
 // title and alt text itself. Her images jump the line: they take the next posting
