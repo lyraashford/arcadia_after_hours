@@ -753,7 +753,7 @@ const SEA=[
  {id:'spring',n:'Spring',o:'early spring, pale cream blossom on the branches and fresh green leaves',i:'early spring light, a jug of pale cream blossom on the sill'},
  {id:'summer',n:'Late summer',o:'late summer, grasses gone to seed and the light soft and golden',i:'late-summer light, a window propped open to the warm air'},
  {id:'autumn',n:'Autumn',o:'autumn, copper and tan leaves drifting down',i:'autumn light, a bowl of windfall apples in muted gold and green'},
- {id:'winter',n:'Winter',o:'winter, a light dusting of old snow under a pale sky, bare grey branches',i:['winter, frost feathering the edges of the window panes','winter, heavy snow falling past the windows, the room lit by its pale grey light','winter, snow banked deep against the window outside, the light cold and blue-white','winter, snow-laden branches pressed against the glass outside','winter, icicles hanging past the window and a white garden beyond it','winter, a hushed snowy landscape visible through the window under a heavy pale sky']},
+ {id:'winter',n:'Winter',o:['winter, a light dusting of old snow under a pale sky, bare grey branches','winter, heavy snow falling softly, the far distance fading out into pale grey','winter, deep, untouched snow lying in soft drifts under a heavy pale sky','winter, hoarfrost thick on every bare twig and blade of grass','winter, frost on the bare branches, a thin freezing mist far off in the distance','winter, a half-thaw, the last old snow lying in patches on wet brown ground'],i:['winter, frost feathering the edges of the window panes','winter, heavy snow falling past the windows, the room lit by its pale grey light','winter, snow banked deep against the window outside, the light cold and blue-white','winter, snow-laden branches pressed against the glass outside','winter, icicles hanging past the window and a white garden beyond it','winter, a hushed snowy landscape visible through the window under a heavy pale sky']},
  {id:'xmas',n:'Victorian Christmas',xm:1}];
 const NAT=[
  {id:'rabbit',n:'Rabbit',a:1,o:'a grey-brown rabbit sitting up in the grass',i:'a grey-brown rabbit sitting in the middle of the floor'},
@@ -831,7 +831,9 @@ const keepP=(k,lv)=>`${lv===2?'Left lying off to one side':'Off to one side'}, s
 const CLOCK=[['a plant has pushed up through a crack in the middle of everything','b',['over','water']],['moss creeping over everything','b',['over']],['every brass and copper thing gone green with verdigris','b',['tarn']],['a dried ring where a cup once stood','b'],['a pale moth resting somewhere in the scene, easy to miss','b',null,0.45],['dust thick enough to hold a fingerprint','i',['dust']],['fallen leaves drifted across everything','t',['over','sun','fog']],['a tide line stained across everything at the same height','b',['water']],['everything sun-bleached to the same pale khaki','b',['sun']],['a fine bloom of damp on everything','b',['fog','water']],
  // All-season, indoors or out (Dec 21, her call: the moth was in 27% of Level 2 images; now about 8%).
  ['unbroken cobwebs strung across every gap','b'],['a clean outline in the grime where something else once sat','b'],['a single pale feather lying where it drifted down','b'],['grit and seed heads blown in and drifted against everything','b'],['a snail trail dried to silver across the nearest surface','b'],['every color faded to the same soft chalk','b']];
-const clockFor=(dt,F)=>{const ok=CLOCK.filter(c=>fits(c[1],F)&&(!dt||!c[2]||c[2].includes(dt))),ty=ok.filter(c=>c[2]);
+// Outdoors in winter or at Christmas nothing small and alive has been through (Dec 21, her call): no moth, no snail trail.
+ const coldOut=(F,sea)=>F.has('o')&&!F.has('i')&&(sea==='winter'||sea==='xmas');
+ const clockFor=(dt,F,sea)=>{const cold=coldOut(F,sea),ok=CLOCK.filter(c=>fits(c[1],F)&&!(cold&&/moth|snail/.test(c[0]))&&(!dt||!c[2]||c[2].includes(dt))),ty=ok.filter(c=>c[2]);
   // Details that match the decay type count double; a fourth value scales one down (the moth).
   const W=ok.map(c=>(dt&&ty.length&&c[2]?2:1)*(c[3]??1));let r=Math.random()*W.reduce((a,b)=>a+b,0),i=0;while(i<ok.length-1&&(r-=W[i])>0)i++;
   return cap(ok[i][0])+'.'};
@@ -840,7 +842,7 @@ const AGEX={over:[[DUSTRE,(m,mb,a,b)=>mb?m:`moss grown over ${a} ${b}`]],water:[
 // Her catch (Dec 18): outdoors in winter or at Christmas, moss on figures and their things stays bright green while
 // everything around it is under snow, so it looks pasted in. Swap it for snow and frost (and winter-dead lilies for
 // reeds). Only the scene text is touched, never the recipe's opening color line ("Moss, sage and pale olive tones").
-const WINX=[[/moss grown (up )?over/,'snow drifted undisturbed over'],[/moss settled on/,'snow settled undisturbed on'],
+const WINX=[[/sun-bleached to (the same )?pale khaki/,'weathered to $1pale grey'],[/moss grown (up )?over/,'snow drifted undisturbed over'],[/moss settled on/,'snow settled undisturbed on'],
  [/moss growing only where a hand would rest/,'frost over all of it except where a hand would rest'],
  [/moss has grown/,'frost has formed'],[/moss furring/,'frost furring'],[/moss creeping over/,'frost creeping over'],
  [/gone soft and green with moss/,'gone white with frost'],[/swollen and sprouting moss/,'swollen and rimed with frost'],
@@ -848,7 +850,9 @@ const WINX=[[/moss grown (up )?over/,'snow drifted undisturbed over'],[/moss set
  [/\bmoss\b(?!-)/,'snow-dusted moss'],
  [/small lily pads/,'dead leaves'],[/(?:water )?lily pads/,'dead reeds'],[/(?:the )?water lilies/,'the dead reeds'],[/the lilies/,'the dead reeds']];
 // Case-insensitive, keeping a capital where the sentence starts with it.
-const winterize=t=>WINX.reduce((x,[re,r])=>x.replace(new RegExp(re.source,'gi'),m=>/^[A-Z]/.test(m)?r[0].toUpperCase()+r.slice(1):r),t||'');
+const winterize=t=>WINX.reduce((x,[re,r])=>x.replace(new RegExp(re.source,'gi'),(m,g)=>{const o=r.replace('$1',typeof g==='string'?g:'');return /^[A-Z]/.test(m)?o[0].toUpperCase()+o.slice(1):o}),t||'');
+ // Keep the small details in step with the winter weather that was rolled: frost where there's no snow, snow where it lies deep.
+ const weatherize=(t,w)=>/hoarfrost|freezing mist/.test(w)?t.replace(/snow-dusted/g,'frosted').replace(/snow (?:drifted|settled) undisturbed/g,'frost settled undisturbed'):/heavy snow falling|untouched snow/.test(w)?t.replace('in the frost on the grass around them','in the snow around them'):t;
 // Winter and Christmas, outdoors only: dress the people for the cold. Otherworldly cast (fae, statues, the bride, Hylas, the Host and Hostess) keep their usual dress.
 const COLDX=[[/in a long olive greatcoat/,'in a long olive greatcoat with the collar turned up, a wool scarf and leather gloves,'],
  [/in a cream lace dress and a straw hat/,'in a long cream wool mantle over her lace dress, kid gloves and a fur-trimmed bonnet,'],
@@ -871,7 +875,7 @@ const COLDX=[[/in a long olive greatcoat/,'in a long olive greatcoat with the co
  [/a woman in a cream dress stands just behind/,'a woman in a cream dress and a long wool cloak stands just behind']];
 const coldDress=t=>COLDX.reduce((x,[re,r])=>x.replace(new RegExp(re.source,'i'),(...a)=>{const o=r.replace(/\$(\d)/g,(_,n)=>a[n]);return /^[A-Z]/.test(a[0])?cap(o):o}),t||'');
 const ageMatch=(t,dt)=>(AGEX[dt]||[]).reduce((s,[re,r])=>s.replace(re,r),t||'');
-function wrong3(dt,F){const ins=F.has('i')&&!F.has('o'),W=[["standing perfectly still with a smile that doesn't reach their flat, unblinking eyes, their proportions a little too long"],[ins?'standing perfectly still while a draft stirs the curtains around them, a pale moth resting undisturbed on one cheek, eyes flat and unblinking':'standing perfectly still while the leaves and grass around them stir, a pale moth resting undisturbed on one cheek, eyes flat and unblinking'],["standing perfectly still, moss grown up over their shoes as if they haven't moved in years, eyes flat and unblinking",'over'],['standing perfectly still, dust lying undisturbed on their shoulders, head turned toward the viewer a little too far','dust'],['standing perfectly still, a faint tide line stained across their clothes at the same height as everything else, eyes flat and unblinking','water'],['standing perfectly still, their clothes sun-bleached to the same pale khaki as everything around them, eyes flat and unblinking','sun'],['standing perfectly still, every button and buckle gone green with verdigris, head turned toward the viewer a little too far','tarn'],['standing perfectly still, beads of damp from the misty air settled on their hair and shoulders, eyes flat and unblinking','fog']],ty=W.filter(w=>w[1]&&w[1]===dt),nu=W.filter(w=>!w[1]);return pick(dt?[...ty,...ty,...nu]:W.filter(w=>!w[1]||w[1]==='over'||w[1]==='dust'))[0]}
+function wrong3(dt,F,sea){const ins=F.has('i')&&!F.has('o'),W=[["standing perfectly still with a smile that doesn't reach their flat, unblinking eyes, their proportions a little too long"],[ins?'standing perfectly still while a draft stirs the curtains around them, a pale moth resting undisturbed on one cheek, eyes flat and unblinking':coldOut(F,sea)?'standing perfectly still while the bare branches around them stir, frost resting unmelted on their lashes, eyes flat and unblinking':'standing perfectly still while the leaves and grass around them stir, a pale moth resting undisturbed on one cheek, eyes flat and unblinking'],["standing perfectly still, moss grown up over their shoes as if they haven't moved in years, eyes flat and unblinking",'over'],['standing perfectly still, dust lying undisturbed on their shoulders, head turned toward the viewer a little too far','dust'],['standing perfectly still, a faint tide line stained across their clothes at the same height as everything else, eyes flat and unblinking','water'],['standing perfectly still, their clothes sun-bleached to the same pale khaki as everything around them, eyes flat and unblinking','sun'],['standing perfectly still, every button and buckle gone green with verdigris, head turned toward the viewer a little too far','tarn'],['standing perfectly still, beads of damp from the misty air settled on their hair and shoulders, eyes flat and unblinking','fog']],ty=W.filter(w=>w[1]&&w[1]===dt),nu=W.filter(w=>!w[1]);return pick(dt?[...ty,...ty,...nu]:W.filter(w=>!w[1]||w[1]==='over'||w[1]==='dust'))[0]}
 
 const CAST=[
  {id:'hostess',ng:1,mid:1,pre:'Seen from a distance, the whole figure in view from head to toe, small enough that the surroundings fill most of the frame',far:'Small in the frame, far away',n:'The Hostess',t:'a faceless woman with holes for eyes, seated on a mildewed, moss-covered settee, holding a plain cream teacup with a sage-green rim full of pond water, ferns and mildew around her; the eye holes are the darkest thing in the frame'},
@@ -987,7 +991,7 @@ function genLayer(){XK=null;
   }
   if(S.level===2){
     const o=S.occ==='random'?deal(occPool(F),'occ'):OCC.find(x=>x.id===S.occ);L.key='o:'+o.id;
-    L.occ=`Left behind by ${o.w}, ${scatP(F)}: ${ageMatch(list(leftItems(o.x,F)),L.dtype)}. ${clockFor(L.dtype,F)}`;
+    L.occ=`Left behind by ${o.w}, ${scatP(F)}: ${ageMatch(list(leftItems(o.x,F)),L.dtype)}. ${clockFor(L.dtype,F,L.seaId)}`;
   }
   if(S.level===3){
     let pool=CAST.filter(x=>castFits(x,F));
@@ -1093,7 +1097,7 @@ function build(){if(S.mb&&S.mb!=='off'&&S.fin!=='bot')return buildBoard();
     if(S.level===3&&L.cast)out.push(placeFix(L.cast,L.key));
     const kp=L.keepId&&KEEP.find(x=>x.id===L.keepId);if(kp)out.push(keepP(kp,S.level));
   }
-  {const F=feats(),sz2=(S.layer||{}).seaId;if((sz2==='winter'||sz2==='xmas')&&F.has('o')){for(let i=1;i<out.length;i++)out[i]=winterize(out[i]);if(!F.has('i'))for(let i=0;i<out.length;i++)out[i]=coldDress(out[i])}}
+  {const F=feats(),sz2=(S.layer||{}).seaId;if((sz2==='winter'||sz2==='xmas')&&F.has('o')){const wx=sz2==='winter'&&S.weave?seaP(SEA.find(x=>x.id==='winter'),S.level,F,S.layer.seaK):'';for(let i=1;i<out.length;i++)out[i]=weatherize(winterize(out[i]),wx);if(!F.has('i'))for(let i=0;i<out.length;i++)out[i]=coldDress(out[i])}}
   if(S.level>=2&&S.lim!=='none'&&S.fin!=='bot'&&!(S.lim==='acc'&&(L.near||midNow(L)))){const F=feats(),v=LIMT[S.lim];out.push(F.has('i')&&!F.has('o')&&v.i||F.has('o')&&!F.has('i')&&v.o||v.b)}
   const era=eraLine(L);if(era)out.push(era);
   let sh=p.sh;
@@ -1362,7 +1366,7 @@ function tri(){
   if(!S.weave){$('triOut').innerHTML='<p class="m">Turn on “Weave these into the prompt” under Scene details first. The three versions are built from those details.</p>';return}
   const keep={level:S.level,fin:S.fin,layer:S.layer},out=[],F=feats(),L0=S.layer||{};
   let dt=L0.dtype;if(!dt&&S.decay!=='none'){const st=S.setId!=null?SET[S.setId]:null;dt=S.decay==='random'?pick(st?st.dc:DKEYS):S.decay}
-  const clk=()=>clockFor(dt,F);
+  const clk=()=>clockFor(dt,F,L0.seaId);
   let key=L0.key;
   if(!key&&keep.level===3&&L0.cast){const c=CAST.find(c=>[].concat(c.t).some(t=>L0.cast.includes(t)));if(c)key='c:'+c.id}
   if(!key&&keep.level===2&&L0.occ){const o=OCC.find(o=>L0.occ.startsWith('Left behind by '+o.w+':'));if(o)key='o:'+o.id}
@@ -1371,7 +1375,7 @@ function tri(){
   else if(keep.level===2&&key){ch=chainOf(key,F);v[2]={occ:L0.occ}}
   else{
     if(keep.level===1&&L0.link)ch=chainOf(L0.link,F);
-    else if(keep.level===1&&L0.fi!=null){const a=ACTS[L0.ai]||[],it=L0.fi===8?shuf(COUPLEX[L0.mood||'playful']).slice(0,2):[pick(FIGX[L0.fi]),ACTX[a[0]]].filter(Boolean);ch={l2:`Left behind by ${FIGW[L0.fi]}, ${scatP(F)}: ${list(it)}.`,l3:`Small in the frame, far away: ${(L0.figT||fillFig(L0.fi)).replace(/,$/,'')}, ${wrong3(dt,F)}.`}}
+    else if(keep.level===1&&L0.fi!=null){const a=ACTS[L0.ai]||[],it=L0.fi===8?shuf(COUPLEX[L0.mood||'playful']).slice(0,2):[pick(FIGX[L0.fi]),ACTX[a[0]]].filter(Boolean);ch={l2:`Left behind by ${FIGW[L0.fi]}, ${scatP(F)}: ${list(it)}.`,l3:`Small in the frame, far away: ${(L0.figT||fillFig(L0.fi)).replace(/,$/,'')}, ${wrong3(dt,F,L0.seaId)}.`}}
     else{ck=pick([...CAST.filter(x=>castFits(x,F)).map(x=>'c:'+x.id),...occPool(F).map(x=>'o:'+x.id)]);ch=chainOf(ck,F)}
     if(keep.level===1)v[1]={fig:L0.fig};
   }
@@ -1382,7 +1386,7 @@ function tri(){
   for(const lv of [1,2,3]){
     S.level=lv;
     S.fin=lv===3&&SOFTCAST.includes(ck)&&(SOFT3.includes(keep.fin)||(!REC[3].includes(keep.fin)&&Math.random()<.4))?(SOFT3.includes(keep.fin)?keep.fin:pick(SOFT3)):REC[lv].includes(keep.fin)?keep.fin:triFin(lv,F);
-    S.layer=Object.assign({key:lv===3&&ck&&ck.startsWith('c:')?ck:undefined},{decay:lv===1?soft:full,aged:lv>=2?agedT:'',seaId:L0.seaId,natId:L0.natId,keepId:L0.keepId},v[lv]);
+    S.layer=Object.assign({key:lv===3&&ck&&ck.startsWith('c:')?ck:undefined},{decay:lv===1?soft:full,aged:lv>=2?agedT:'',seaId:L0.seaId,seaK:L0.seaK,natId:L0.natId,keepId:L0.keepId},v[lv]);
     out.push({lv,f:FIN.find(x=>x.id===S.fin).n+(S.fin==='crt'&&S.ar!=='4:3'?' · 4:3':''),t:build()});
   }
   S.level=keep.level;S.fin=keep.fin;S.layer=keep.layer;
@@ -1403,8 +1407,8 @@ function strips(n){
   const keep={sub:S.sub,setId:S.setId,indoor:S.indoor,layer:S.layer,ar:S.ar,arIn:S.arIn,label:S.label},F0=feats(),ins=F0.has('i')&&!F0.has('o');
   let idx=[];
   if(S.fin!=='bot'){idx=shuf(SET.map((x,i)=>i).filter(i=>!!SET[i].i===ins&&i!==keep.setId));if(keep.setId!=null)idx.unshift(keep.setId)}
-  S.ar='9:16';S.arIn=false;const out=[];DECK={};
-  const usedL=new Set();for(let k=0;k<SN;k++){if(S.fin==='bot'){for(let t=0;t<30;t++){pickSpec();if(!usedL.has(S.label))break}usedL.add(S.label)}else useSetting(idx[k%idx.length]);out.push({n:S.fin==='bot'?S.label:cap(SET[S.setId].t.replace(/^(an?|the) /i,'')),t:build()+' '+STRIPT})}
+  S.ar='9:16';S.arIn=false;const out=[],seaK=Math.random();DECK={};
+  const usedL=new Set();for(let k=0;k<SN;k++){if(S.fin==='bot'){for(let t=0;t<30;t++){pickSpec();if(!usedL.has(S.label))break}usedL.add(S.label)}else{useSetting(idx[k%idx.length]);if(!ins)S.layer.seaK=seaK}out.push({n:S.fin==='bot'?S.label:cap(SET[S.setId].t.replace(/^(an?|the) /i,'')),t:build()+' '+STRIPT})}
   DECK=null;Object.assign(S,keep);$('sub').value=S.sub;update();
   $('triOut').innerHTML='<h3>Strip series</h3><p class="m">For X\u2019s swipeable row of tall strips. Render each one at 9:16, then crop them all to 1:5 below and post them in order.</p>'
    +'<div class="sn">'+[6,8,10,12].map(k=>`<button class="btn${k===SN?' on':''}" data-sn="${k}" type="button">${k} strips</button>`).join('')+'</div>'
