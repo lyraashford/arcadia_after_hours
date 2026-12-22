@@ -60,7 +60,9 @@ export function roll({ level = null, season } = {}) {
     setSelect(d, 'season', sea);
     const meta = [...d.querySelectorAll('#meta span')].map(s => s.textContent.trim());
     const lv = +meta[0].replace(/\D/g, '');
-    const out = { prompt: d.getElementById('prompt').textContent.trim(), season: sea, level: lv, recipe: meta[1], finish: meta[2], ar: meta[3] };
+    const out = { prompt: d.getElementById('prompt').textContent.trim(), season: sea, level: lv, recipe: meta[1], finish: meta[2], ar: meta[3],
+      // Whose things they are (Level 2): shown on the page and used for titles, never sent to the image model.
+      who: d.getElementById('whose')?.dataset.who || '' };
     if (level && lv !== level) continue;
     // Botanical plates: note the specimen's groups (apo, hedge, wood, glass) from the generator's list.
     if (out.finish === 'Botanical plate') {

@@ -123,7 +123,7 @@ const norm = c => c.toLowerCase().replace(/[^a-z0-9 ]/g, '').replace(/\s+/g, ' '
 export async function writePost(item, image, used = []) {
   const style = CAPTION_STYLES[cfg.captionStyle] ? cfg.captionStyle : 'title';
   const instructions = CAPTION_STYLES[style];
-  const ask = `Level ${item.level}. Finish: ${item.finish}.\n\nAlready used:\n${used.length ? used.map(c => '- ' + c).join('\n') : '(none yet)'}\n\nImage prompt:\n${item.prompt}`;
+  const ask = `Level ${item.level}. Finish: ${item.finish}.\n\nAlready used:\n${used.length ? used.map(c => '- ' + c).join('\n') : '(none yet)'}\n\nImage prompt:\n${item.prompt}${item.who ? `\n\nWhose things these are (background for the title only; they aren't in the picture): ${item.who}` : ''}`;
   const content = [{ type: 'input_text', text: ask }];
   if (image) content.push({ type: 'input_image', image_url: `data:${image.type};base64,${image.buf.toString('base64')}` });
   const once = async () => {

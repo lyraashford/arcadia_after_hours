@@ -213,6 +213,8 @@ details.more summary small{font-family:"Alegreya Sans",sans-serif;font-size:14px
 .orn{display:flex;align-items:center;gap:12px;padding:8px 22px 6px;color:var(--gold)}
 .orn::before,.orn::after{content:"";flex:1;height:1px;background:var(--line)}
 #prompt{padding:4px 22px 0;margin:0;font:18px/1.65 "EB Garamond",Garamond,Georgia,serif;white-space:pre-wrap}
+.whose{padding:12px 22px 0}
+.whose summary{cursor:pointer;padding:6px 0}
 .meta{display:flex;flex-wrap:wrap;gap:6px;padding:14px 22px 0}
 .meta span{font-size:13px;color:var(--mut);border:1px solid var(--line);border-radius:999px;padding:2px 10px}
 .acts{display:flex;flex-wrap:wrap;gap:10px;padding:16px 22px 20px}
@@ -246,6 +248,7 @@ details.more summary small{font-family:"Alegreya Sans",sans-serif;font-size:14px
     <div class="ch"><h2>Your prompt</h2><button class="lk" id="reroll" type="button">Variation</button></div>
     <div class="orn" aria-hidden="true">❧</div>
     <p id="prompt" aria-live="polite"></p>
+    <details class="hint whose" id="whose" hidden><summary>Whose things are these?</summary><span id="whoseT"></span></details>
     <div class="meta" id="meta"></div>
     <div class="acts">
       <button class="btn main" id="copy" type="button">Copy prompt</button>
@@ -1084,7 +1087,13 @@ function renderControls(){
   if($('sub').value!==S.sub)$('sub').value=S.sub;
 }
 
-function build(){if(S.mb&&S.mb!=='off'&&S.fin!=='bot')return buildBoard();
+// Whose things they are is for the person, not the image model (Dec 21, her call): the layer keeps "Left behind by …",
+ // the prompt starts at "Scattered in different places …", and whoNow() feeds a closed reveal under the prompt.
+ // Surprise me stays a little mystery until it's opened; picking someone yourself shows nothing, since you already know.
+ const noWho=t=>(t||'').replace(/^Left behind by .*?, scattered in/,'Scattered in').replace(/^Left behind by [^:]*: /,'Scattered in different places around the scene: ');
+ const whoIn=t=>((t||'').match(/^Left behind by (.*?)(?:, scattered in|: )/)||[])[1]||'';
+ const whoNow=()=>S.level===2&&S.weave&&S.fin!=='bot'&&!(S.mb&&S.mb!=='off')?whoIn((S.layer||{}).occ):'';
+ function build(){if(S.mb&&S.mb!=='off'&&S.fin!=='bot')return buildBoard();
   const p=PAL.find(x=>x.id===S.pal),f=FIN.find(x=>x.id===S.fin),L=S.layer||{};
   let op=p.o;const sz=L.seaId;
   if(sz&&sz!=='summer')op=op.replace('flat late-summer daylight','flat daylight');
@@ -1101,7 +1110,7 @@ function build(){if(S.mb&&S.mb!=='off'&&S.fin!=='bot')return buildBoard();
     const se=L.seaId&&SEA.find(x=>x.id===L.seaId);if(se)out.push(cap(seaP(se,S.level,F,L.seaK))+'.');
     const na=L.natId&&NAT.find(x=>x.id===L.natId),nt=na?natP(na,S.level,F,L.seaId||null):'';if(nt)out.push('Small in the background, easy to miss: '+nt+'.');
     if(S.level===1&&L.fig)out.push(cap(L.fig)+'.');
-    if(S.level===2&&L.occ)out.push(L.occ);
+    if(S.level===2&&L.occ)out.push(noWho(L.occ));
     if(S.level===3&&L.cast)out.push(placeFix(L.cast,L.key));
     const kp=L.keepId&&KEEP.find(x=>x.id===L.keepId);if(kp)out.push(keepP(kp,S.level));
   }
@@ -1268,6 +1277,7 @@ function update(){
   $('triOut').innerHTML='';
   const pr=build();
   $('prompt').textContent=pr;
+  {const w=whoNow(),e=$('whose');if(e.dataset.who!==w||S.occ!=='random')e.open=false;e.hidden=!w||S.occ!=='random';e.dataset.who=w;$('whoseT').textContent=w?`${cap(w)}. Not in the prompt, just for you.`:''}
   const p=PAL.find(x=>x.id===S.pal),f=FIN.find(x=>x.id===S.fin).n;
   for(const im of $('wash').querySelectorAll('img'))im.classList.toggle('on',+im.dataset.l===S.level);
   $('strip').innerHTML=cols(p).map(c=>`<i style="background:${C[c]}"></i>`).join('');
@@ -1379,7 +1389,7 @@ function tri(){
   const clk=()=>clockFor(dt,F,L0.seaId);
   let key=L0.key;
   if(!key&&keep.level===3&&L0.cast){const c=CAST.find(c=>[].concat(c.t).some(t=>L0.cast.includes(t)));if(c)key='c:'+c.id}
-  if(!key&&keep.level===2&&L0.occ){const o=OCC.find(o=>L0.occ.startsWith('Left behind by '+o.w+':'));if(o)key='o:'+o.id}
+  if(!key&&keep.level===2&&L0.occ){const o=OCC.find(o=>whoIn(L0.occ)===o.w);if(o)key='o:'+o.id}
   let ch,ck=key||L0.link||null;const v={};
   if(keep.level===3&&key){ch=chainOf(key,F);v[3]={cast:L0.cast}}
   else if(keep.level===2&&key){ch=chainOf(key,F);v[2]={occ:L0.occ}}

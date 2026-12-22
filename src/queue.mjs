@@ -26,7 +26,7 @@ export function formatBatch({ tag, date, owner, items, gen }) {
     lines.push('');
   }
   lines.push('<details><summary>Prompts</summary>', '');
-  for (const it of items) lines.push(`**#${it.n}.** ${it.prompt}`, '');
+  for (const it of items) lines.push(`**#${it.n}.** ${it.prompt}${it.who ? ` _(Whose things: ${it.who}.)_` : ''}`, '');
   lines.push('</details>');
   return lines.join('\n');
 }

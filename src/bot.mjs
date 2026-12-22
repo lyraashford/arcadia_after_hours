@@ -122,7 +122,7 @@ export async function generate(now = new Date()) {
     catch (e) { log(`  #${n} caption fell back to the scene name (${e.message})`); post = { caption: cfg.captionStyle === 'none' ? '' : plainCaption(m.prompt), alt: '' }; }
     if (post.caption) used.push(post.caption);
     const asset = await gh.uploadAsset(release, `${n}.${m.image.ext}`, m.image.buf, m.image.type);
-    items.push({ n, level: m.level, recipe: m.recipe, finish: m.finish, ar: m.ar, prompt: m.prompt,
+    items.push({ n, level: m.level, recipe: m.recipe, finish: m.finish, ar: m.ar, prompt: m.prompt, who: m.who || '',
       caption: post.caption, tags: tagsFor(m), alt: post.alt, file: asset.name, url: asset.browser_download_url });
   }
   const meta = items.map(({ url, ...rest }) => rest);
