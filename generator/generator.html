@@ -467,6 +467,53 @@ const AGED={
  'An attic nursery under the eaves':['the rocking horse tipped on its side','a doll fallen from the shelf onto the floor','the little desk overturned'],
  'A potting shed lined with bell jars':['bell jars cracked and broken on the bench','towers of pots toppled and smashed','tools fallen from their nails']};
 for(const s of SET)if(AGED[s.t])s.a=AGED[s.t];
+// Levels 2–3, her call (Dec 21): her abandoned picnic had fresh bread and cheese on it. Listing exact props gives the image
+// model a set to dress with new things, so once a scene is old the props become one loose, aged line and the model decides
+// what's there. Walls, stone, water and plants keep their own words. v = the loose line, x = the props it stands in for.
+const LOOSE={
+ 'A Victorian parlor':{v:'worn, neglected old furniture and the stained remains of a tea, the china plain cream',x:['a marble bust on a mahogany side table','a Persian rug in faded olive and tan','lace curtains hanging still','a settee in moss-green velvet','two plain cream teacups on a lace-covered tea table']},
+ 'A private library with a rolling ladder':{v:'old books and leather furniture, neglected and coming apart',x:['shelves of foxed, sun-bleached books','a wingback leather chair','a brass inkwell and a pressed fern on an open book','a globe with a brass meridian']},
+ 'A music room':{v:'old musical instruments falling into disrepair',x:['an upright piano with yellowed keys','a lyre resting on a linen-draped chair','foxed sheet music on the stand','a square piano under a linen cloth']},
+ 'A silvered wooden boathouse on a still pond':{v:'an old rowboat rotting at the dock',x:['a wooden rowboat tied to the dock']},
+ 'A farmhouse kitchen':{v:'old cookware gone dull and food left out to rot',x:['copper pans hanging over a scrubbed oak table','bundles of dried herbs from the beams','jars of preserves in muted amber']},
+ 'An attic sewing room under a sloped ceiling':{v:'old sewing things left lying about, the cloth yellowed and the metal rusted',x:['a dress form in pinned muslin','a treadle sewing machine in dark walnut','wooden spools of cream and sage thread','a rag rug in faded olive and tan']},
+ 'A Victorian bedroom':{v:'worn old furniture and an unmade bed, the cream linens yellowed',x:['a mahogany wardrobe with its door ajar','a brass bed with a cream lace coverlet','a washstand with an ironstone jug and basin']},
+ 'A long enfilade of open doorways through a country house':{v:'a few shabby old furnishings, their finish flaking',x:['gilt chairs set along the walls']},
+ 'A picnic cloth spread on a grassy hillside':{v:'an old abandoned picnic, the food rotting and the plain cream china stained, everything weathered',x:['a wicker hamper','plates of bread and pale cheese','cream teacups with sage-green rims','a straw hat with a sage ribbon']},
+ 'A wood-paneled study':{v:'old furniture and papers falling into neglect',x:['a mahogany desk with a green leather top','a brass desk lamp','a globe on a carved stand','framed botanical prints in a row','a leather armchair worn pale at the arms']},
+ 'A small writing room with a window seat':{v:'an old writing desk and its clutter, the paper yellowed and the wood worn',x:['a slant-top writing desk','a window seat with faded sage cushions','letters tied with string','a brass inkwell and a dip pen']},
+ 'A Victorian dressing room':{v:'old clothes and toiletries left lying about, the cream fabric yellowed and the silver tarnished',x:['a mahogany vanity with a tilting mirror','a dress form in cream silk','hatboxes stacked in the corner','a folding screen of faded linen','cut-glass bottles on a silver tray']},
+ 'An old apple orchard':{v:'windfall fruit rotting in the grass',x:['windfall apples in muted gold and green','a wicker basket half full']},
+ 'A misty lakeshore with a pebble beach':{v:'an old rowboat rotting on the pebbles',x:['a rowboat pulled up on the pebbles']},
+ 'A small Victorian railway station':{v:'forgotten luggage and old fittings, weathered and falling apart',x:['a station clock with a brass face','wooden benches worn smooth','a stack of leather trunks and hatboxes','a waiting room with cane seats']},
+ 'A natural history museum gallery':{v:'old specimens crumbling in clouded display cases',x:['glass display cases of pale pinned moths','a stuffed grey heron under a bell jar','mahogany cabinets with brass label plates']},
+ 'A faded seaside hotel':{v:'shabby old hotel furniture and dead potted plants',x:['a long veranda with wicker chairs','a potted palm in a brass planter','a reception desk with a brass bell and a key rack']},
+ 'A rural astronomical observatory':{v:'old instruments and papers falling into neglect',x:['a long brass telescope on an iron mount','star charts pinned to the curved walls','an armillary sphere on a desk']},
+ 'A millinery shop floor':{v:'moth-eaten hats and old trimmings in faded cream, taupe and sage',x:['hat blocks in rows on the shelves','straw and felt hats on stands in cream, taupe and sage','spools of ribbon in muted olive and cream','a long cutting table scattered with silk flowers in cream and ivory','a tall mirror in a gilt frame']},
+ 'An old European mineral spa':{v:'old wicker furniture splitting and gone grey',x:['wicker bath chairs']},
+ 'A village apothecary':{v:'old remedies dried up in clouded bottles',x:['glass bottles in pale green and amber','a brass scale on the counter','bundles of dried herbs hanging from the beams','a mortar and pestle of cream stoneware']},
+ 'A bandstand in a public park':{v:'old folding chairs and music stands left out to rust',x:['rows of folding wooden chairs on the lawn','a music stand on the bandstand steps']},
+ 'A Victorian portrait photography studio':{v:'old photographic equipment falling apart',x:['a wooden bellows camera on a tripod','a painted backdrop of a misty garden','a posing chair with a brass head brace','glass plate negatives stacked in a rack']},
+ 'A small country chapel with worn oak pews':{v:'old prayer books swollen and coming apart',x:['a brass lectern with a heavy open Bible']},
+ 'A woodland cottage kitchen with a low casement window':{v:'old cream crockery left dirty and food left out to rot',x:['a dresser of cream stoneware plates','bundles of dried herbs from the beams','a scrubbed pine table','a copper kettle on the hob']},
+ 'A country-house bathing room':{v:'old bathing things left to mildew, the cream linen stained',x:['a washstand with an ironstone jug','linen towels on a wooden rail','a cane chair']},
+ 'A small village tea room':{v:'an old tea left on the tables, the food gone moldy and the plain cream china stained',x:['round tables with lace cloths','a glass-domed cake stand on the counter','plain cream teacups with sage-green rims']},
+ 'The back room of a village bakery':{v:'old baking tools and bread gone moldy',x:['a worn pine worktop dusted with flour','wooden peels hanging on the wall','cooling loaves on a rack','sacks of flour stacked by the door']},
+ 'An upstairs embroidery workroom':{v:'unfinished needlework left lying about, the cloth yellowed and the threads faded',x:['an embroidery frame with half-finished sage-green leaves','skeins of cream and olive silk in a basket','a pincushion and a silver thimble','pattern drawings pinned to the wall']},
+ 'An old apiary at the edge of a meadow':{v:'old beehives rotting and falling in',x:['straw skeps on a weathered wooden bench','a wooden hive painted pale sage']},
+ 'A willow-hung river with an old punt moored at the bank':{v:'the punt rotting at its mooring',x:['a wooden punt with a faded sage cushion in the stern','a punt pole leaning against the willow']},
+ 'A croquet lawn behind a country house':{v:'an old croquet game left out in the weather, its paint worn away',x:['wooden croquet mallets left on the grass','croquet balls in faded cream and sage','a stone terrace with wicker chairs']},
+ 'A village dressmaker’s fitting room':{v:'old dressmaking things left lying about, the cream fabric yellowed and the pins rusted',x:['a dress form in pinned cream muslin','a tall cheval mirror','a fitting stool','bolts of cream, sage and taupe fabric on shelves','a pincushion on a ribbon']},
+ 'A long gallery hung with oval portraits':{v:'the old frames flaking and the painted faces darkened with age',x:['oval portraits in gilt frames down one long wall','a long runner in faded olive','a marble bust on a plinth']},
+ 'An attic nursery under the eaves':{v:'old toys and small furniture, worn out and moth-eaten',x:['a dapple-grey rocking horse','a small iron bed with a cream coverlet','a shelf of cloth dolls in faded cream dresses','a slate and chalk on a little desk','a rag rug in faded olive and tan']},
+ 'A potting shed lined with bell jars':{v:'old garden tools rusting among broken pots',x:['a potting bench lined with hand-blown bell jars','terracotta pots stacked in towers','garden tools hung on nails','seed packets in faded brown paper']}};
+for(const s of SET)if(LOOSE[s.t])s.z=LOOSE[s.t];
+// Only touches a setting line the page wrote itself: anything she typed or edited is left exactly as it is.
+function loosen(t,st,sea){if(!st||!st.z||!t.startsWith(st.t))return t;
+  let r=t.slice(st.t.length);const has=st.d.filter(d=>r.includes(d)&&(r=r.replace(d,''),true));
+  if(!has.length||/[^\s:,.]/.test(r.replace(/\band\b/g,''))||!has.some(d=>st.z.x.includes(d)))return t;
+  const kept=has.filter(d=>!st.z.x.includes(d));
+  return st.t+(kept.length?': '+list(kept):'')+'.'+(seaOk(st.z.v,sea)?' '+cap(st.z.v)+'.':'')}
 
 // Botanical plate specimens. l = label (Latin, as a Victorian plate would print it), c = common name,
 // g = groups, t = what to draw. Colors are named on purpose: unnamed flowers drift pink and bright.
@@ -1117,7 +1164,7 @@ function renderControls(){
   {const F0=feats(),inside=F0.has('i')&&!F0.has('o');if(p.id==='dust'&&!inside)op=op.replace('slanting through a tall window','slanting low through the haze');if(p.id==='foxed'&&!inside)op=op.replace('soft north-window daylight','soft, even overcast daylight')}
   const out=[op];
   let sub=S.sub.trim().replace(/\s+/g,' ');
-  if(S.level>=2&&S.setId!=null&&sub.startsWith(SET[S.setId].t))sub=ageMetal(sub);
+  if(S.level>=2&&S.setId!=null&&sub.startsWith(SET[S.setId].t))sub=ageMetal(loosen(sub,SET[S.setId],L.seaId));
   if(sub){sub=cap(sub);if(!/[.!?"')]$/.test(sub))sub+='.';out.push(sub)}
   if(S.weave){
     const F=feats();
