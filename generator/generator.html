@@ -313,15 +313,14 @@ const FIN=[
  {id:'cam',g:2,n:'Camcorder home video',t:'a frame from a 1990s Hi8 home video, soft focus, slight motion blur, a faint pale timestamp in the corner',x:[{id:'hip',l:'Held at hip height, crooked',t:'filmed from hip height while walking, the frame tilted at a careless angle, the focus caught on the near foreground, things cut off awkwardly at the edges',d:'far3'}]},
  {id:'disp',g:2,n:'Disposable camera',t:'shot on a cheap disposable camera in daylight, no flash, soft grain, slightly overexposed, washed-out highlights, a faint light leak at one edge',x:[{id:'stamp',l:'Amber date stamp',t:'a faded amber date stamp',d:0}]},
  {id:'crt',g:2,n:'Photo of a CRT screen',t:'photographed off an old CRT television screen, faint rainbow moiré rippling across the picture, fine scanlines, soft color fringing toward the edges, gentle glow',x:[]},
- {id:'dig',g:2,n:'Early digital camera',t:'an old 3-megapixel point-and-shoot photo, dull muddy colors, noisy grain in the shadows, blocky compression, slightly out of focus, overcast daylight'},
  {id:'trail',g:2,n:'Trail camera',t:'a daytime trail camera photo, washed-out color, slight motion blur, faint timestamp text along the bottom',x:[{id:'tree',l:'Taken from low on a tree',t:'taken from low on a tree',d:1}]}];
 // CRT is always 4:3 (Dec 21, her call). The chosen aspect ratio is kept and comes back when the finish changes.
 const arNow=()=>S.fin==='crt'&&!DECK?'4:3':S.ar;
-const MODERN={auto:1,s70:1,vhs:1,cam:1,disp:1,crt:1,dig:1,trail:1};
+const MODERN={auto:1,s70:1,vhs:1,cam:1,disp:1,crt:1,trail:1};
 const NOPPL=['c:stag','c:hare','c:statue','c:angel','c:bust','c:nymph'];
 const PPL_RE=/\b(man|men|woman|women|girl|boy|lady|ladies|gentleman|gentlemen|child|children|figure|people|couple|bride|person|he|she)\b/i;
 function eraLine(L){if(!MODERN[S.fin])return'';const ppl=(S.weave&&((S.level===1&&L.fig)||(S.level===3&&L.cast&&!NOPPL.includes(L.key))))||PPL_RE.test(S.sub);return ppl?'All clothing in the scene is authentic late-Victorian, from the 1880s, and every object in it is Victorian.':'Every object in the scene is Victorian, from around the 1880s.'}
-const REC={1:['story','bot','oil','auto','s70','vhs'],2:['cam','disp','crt','trail','s70','vhs','dig'],3:['trail','cam','crt','disp','vhs']};
+const REC={1:['story','bot','oil','auto','s70','vhs'],2:['cam','disp','crt','trail','s70','vhs'],3:['trail','cam','crt','disp','vhs']};
 const BEST3=['trail','cam'];
 // Her call (Dec 16): close up, the Host, the Hostess and Hylas go Spirit Halloween, worst in modern finishes.
 // In a gentle finish (aged rounded-corner photo, autochrome, oil) they stand at a middle distance, whole figure in view;
@@ -982,7 +981,9 @@ const KEY='da-prompt-gen-v1',HKEY='da-prompt-gen-hist-v1';
 const DEF={level:1,sub:'',setId:null,indoor:null,weave:true,decay:'random',lim:'none',fig:'surprise',occ:'random',cast:'random',pal:'under',bruise:'keep',fin:'story',ex:{},label:'',spg:'any',ar:'2:3',arIn:true,layer:null,dmig:2,cmood:'surprise',hair:'surprise',hair2:'surprise',decay1:'none',season:'none',nat:'none',keep:'none',fae:'any',mb:'off',mbStyle:'pinned',mbSw:true,mbIcons:false,grid:'men'};
 let S=JSON.parse(JSON.stringify(DEF));
 let H=[];
-try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s){if(!s.dmig){s.decay1='none';s.decay='random';s.dmig=1;s.layer=null}if(s.dmig<2){s.season='none';s.nat='none';s.keep='none';s.lim='none';s.dmig=2;s.layer=null}S=Object.assign(S,s)}}catch(e){}
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s){if(!s.dmig){s.decay1='none';s.decay='random';s.dmig=1;s.layer=null}if(s.dmig<2){s.season='none';s.nat='none';s.keep='none';s.lim='none';s.dmig=2;s.layer=null}S=Object.assign(S,s);
+ // A finish that has since been removed (early digital camera, Dec 22) can still be saved in the browser: fall back to one that suits the level.
+ if(!FIN.some(f=>f.id===S.fin))S.fin=(REC[S.level]||REC[1])[0]}}catch(e){}
 try{H=JSON.parse(localStorage.getItem(HKEY)||'[]')||[]}catch(e){H=[]}
 const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const storeH=()=>{try{localStorage.setItem(HKEY,JSON.stringify(H))}catch(e){}};

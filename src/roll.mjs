@@ -8,10 +8,6 @@ import { localParts } from './config.mjs';
 
 let dom = null;
 
-// Finishes the bot never uses. The early digital camera is still untested
-// (its one try went Frutiger Aero), so it stays a hand-picked option.
-const SKIP_FINISHES = ['Early digital camera'];
-
 function doc() {
   if (dom) return dom.window.document;
   const html = fs.readFileSync(new URL('../generator/generator.html', import.meta.url), 'utf8');
@@ -69,7 +65,6 @@ export function roll({ level = null, season } = {}) {
       const sp = specimens().find(x => out.prompt.includes(x.t));
       out.groups = sp ? [...sp.g] : [];
     }
-    if (SKIP_FINISHES.includes(out.finish)) continue;
     last = out;
     if (d.querySelector('#notes li.warn')) continue;
     return out;

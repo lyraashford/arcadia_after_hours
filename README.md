@@ -71,7 +71,7 @@ The most useful ones:
 
 **Captions:** `CAPTION_STYLE` in `settings.txt` picks `title` (short gallery-label titles, the default), `note` (a line pencilled on the back of the picture) or `none` (hashtags only). The wording rules and hashtag lists live in `src/style.mjs`, written in plain English.
 
-**When the prompt generator changes,** replace `generator/generator.html` with the new page and the bot picks up every change automatically. It drives the real generator, so prompts come out exactly as the page writes them. The bot skips anything the generator flags with a warning, and never uses the early digital camera finish.
+**When the prompt generator changes,** replace `generator/generator.html` with the new page and the bot picks up every change automatically. It drives the real generator, so prompts come out exactly as the page writes them. The bot skips anything the generator flags with a warning.
 
 ## Cost, roughly
 
