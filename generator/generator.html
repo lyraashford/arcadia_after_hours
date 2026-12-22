@@ -578,7 +578,7 @@ const STORY={
  'c:hostess':{w:"the lady who used to pour the tea",x:["a moss-covered settee with its cushion still dented","a plain cream teacup with a sage-green rim, full of pond water","a teapot furred with mildew"],l1:"a young woman in a cream lace dress seated on a moss-green settee, holding a plain cream teacup with a sage-green rim, smiling at the viewer like a hostess welcoming a guest"},
  'c:host':{w:"a gentleman who loved to entertain",x:["a chair pulled out from a lace-covered table","a plain cream teacup with a sage-green rim, still full","a cream cravat pulled loose and dropped beside the saucer"],l1:"a handsome gentleman in a cream Victorian frock coat and cravat, holding out a plain cream teacup to the viewer with a warm, slightly flirtatious smile"},
  'c:statue':{w:"a sculptor",x:["a chisel and mallet gone to rust","{unf}","a canvas apron draped over a stone bench"],l1:"a serene marble statue of a seated figure on a stone bench, softly streaked with lichen, beautiful and perfectly ordinary"},
- 'c:fae':{w:"someone who followed a stranger into the woods",x:["a ring of pale mushrooms in the grass","a single cream glove dropped inside it","an unlit, tarnished brass lantern with clouded glass"],l1:"a tall, graceful young man in a pale Victorian frock coat at the edge of the trees, glancing back at the viewer with a mischievous, inviting smile",in:{w:"someone who followed a stranger out of this room and never came back",x:["a ring of pale mushrooms grown up through the floorboards","a single cream glove dropped inside it","a candle burned down to a puddle"],l1:"a tall, graceful young man in a pale Victorian frock coat at the far end of the room, half turned toward the open door, glancing back at the viewer with a mischievous, inviting smile"}},
+ 'c:fae':{w:"someone who followed a stranger into the woods",x:["a ring of pale mushrooms in the grass","a single cream glove dropped in the grass","an unlit, tarnished brass lantern with clouded glass"],l1:"a tall, graceful young man in a pale Victorian frock coat at the edge of the trees, glancing back at the viewer with a mischievous, inviting smile",in:{w:"someone who followed a stranger out of this room and never came back",x:["a ring of pale mushrooms grown up through the floorboards","a single cream glove dropped on the floorboards","a candle burned down to a puddle"],l1:"a tall, graceful young man in a pale Victorian frock coat at the far end of the room, half turned toward the open door, glancing back at the viewer with a mischievous, inviting smile"}},
  'c:door':{w:"the young woman of the house",x:["a cream ribbon caught on a door latch","a pair of cream slippers at the threshold","a candle burned down to a puddle"],l1:"a young woman in a cream dress at the far end of the scene, glancing back at the viewer with a warm smile"},
  'c:bride':{w:"a bride",x:["a veil of dried flowering stems","a bouquet of dried cream flowers","a single cream satin slipper"],l1:"a bride in a cream lace gown with a veil of flowering stems pushed back from her face, laughing at the viewer"},
  'c:party':{w:"a gathering that never finished",x:["plain cream teacups with sage-green rims, some still full","a dropped lace fan","chairs pushed back at odd angles, one tipped over"],l1:"a small gathering of friends in cream and taupe Victorian dress mid-conversation, one of them glancing over at the viewer with a smile"},
@@ -661,7 +661,7 @@ Object.assign(STORY,{
  'c:child':{w:"a child who used to play here",x:["a child’s slate with a half-finished sum","a wooden hoop leaning against the wall","a cloth doll in a faded cream dress"],l1:"a small child in a cream pinafore playing with a wooden hoop, giggling at the viewer"},
  'c:hare':{w:"someone who followed a white hare",x:["a dropped wicker basket","a cream shawl caught on a bramble","hare tracks circling a patch of flattened grass"],l1:"a white hare sitting up in the long grass, ears raised, perfectly ordinary"},
  'c:angel':{w:"someone who tended a family grave",x:["a dried posy of cream flowers on a stone ledge","a pair of gardening gloves","a watering can furred with moss"],l1:"a serene stone angel on a mossy plinth, head bowed, softly streaked with lichen"},
- 'c:bust':{w:"a sculptor’s patron",x:["a marble bust under a linen dust sheet","a brass nameplate gone green","an empty plinth beside it"],l1:"a beautiful marble bust of a young man on a plinth, softly lit and serene"},
+ 'c:bust':{w:"a sculptor’s patron",x:["a marble bust under a linen dust sheet","a brass nameplate gone green","an empty plinth furred with dust"],l1:"a beautiful marble bust of a young man on a plinth, softly lit and serene"},
  'c:nymph':{w:"someone who used to sit by the fountain",x:["a book left open on the fountain’s rim","a straw hat floating in the basin","a single cream slipper on the stone step"],l1:"a marble nymph in a fountain basin pouring water from her cupped hands, lovely and serene"},
  'c:hylas':{w:"a young man who went down to the pond for water",x:["a cream stoneware jug lying on its side at the water’s edge","a rumpled wool jacket thrown down on a mossy stone on the bank","a pair of boots kicked off at the edge of the water, one tipped over"],l1:["a handsome young man with dark brown curls kneeling at the water’s edge among the lilies to fill a cream stoneware jug, glancing up at the viewer with a shy, sweet smile","a handsome young man with dark brown curls sitting on the mossy edge of the water with his boots off and his feet among the lilies, a cream stoneware jug beside him, smiling at the viewer as if caught daydreaming","a handsome young man with dark brown curls wading knee-deep among the water lilies with his trousers rolled up, a cream stoneware jug in one hand, laughing back at the viewer over his shoulder","a handsome young man with dark brown curls lying on his stomach on the mossy bank, one hand trailing in the water among the lilies, looking up at the viewer with a lazy, contented smile","a handsome young man with dark brown curls leaning against a willow at the water’s edge, a cream stoneware jug forgotten in the grass, gazing down at the lilies with a dreamy, faraway look"]},
  'c:mourner':{w:"a widow who visited every day",x:["a posy of dried cream flowers","a dove-grey mourning veil caught on the railings","a folding stool beside the path"],l1:"a young widow in dove-grey half-mourning holding a posy of cream flowers, glancing at the viewer with a soft, melancholy smile"},
@@ -969,7 +969,23 @@ function leftItems(x,F){const ok=itemsFor(x,F);return shuf(ok.length>=3?ok:x).sl
 // Dec 21, her note (an attic nursery came out as a still life: the embroiderer's things piled on a table
 // in the foreground with the moth on top). The things are now scattered through the one view, small and
 // easy to miss, and the "time passed" details below describe the whole scene, not the pile.
-const scatP=F=>F.has('o')&&!F.has('i')?'scattered in different places around this one view rather than gathered together, each small, easy to miss and casually left where it was set down':'scattered in different places around this one room rather than gathered together, each small, easy to miss and casually left where it was set down';
+// Uneven placement (Dec 21, her catch): "scattered in different places rather than gathered together" made the image
+ // model space the things evenly around the center. Each thing now gets its own spot, at uneven depths and sides, and
+ // some layouts put two near each other, the way real clutter falls. {L}/{R} swap at random. Strip series uses the
+ // stacked layouts, since a strip only keeps its center column.
+ const SPOTS=['far back on the {L}, small and partly hidden, {0}; a little nearer on the same side, {1}; and close to the {R} edge of the frame, partly cut off by it, {2}',
+  'low in the {R} corner, partly cut off by the edge of the frame, {0}; a long way behind it, small in the background, {1}; and halfway back on that same side, {2}',
+  'deep in the background, just {L} of center, {0}; not far from it, {1}; and much nearer, off to the {R}, {2}',
+  'near the {L} edge, partly out of the frame, {0}; far in the background on the {R}, small, {1}; and a short way in front of that, {2}',
+  'halfway back on the {R}, {0}; a little way behind it, {1}; and in the far background on the {L}, almost out of sight, {2}',
+  'in the background on the {R}, {0}; farther back still and half hidden, {1}; and in the middle distance, slightly {L} of center, {2}'],
+  SPOTS_T=['low in the frame, partly cut off by the bottom edge, {0}; far back and small, {1}; and a short way in front of that, {2}',
+  'halfway back, {0}; not far from it, {1}; and far behind them, small and half hidden, {2}',
+  'in the middle distance, {0}; much farther back, small, {1}; and nearly out of sight beyond that, {2}'],
+  SPOTS2=['far back on the {L}, small and partly hidden, {0}; and much nearer, close to the {R} edge of the frame, {1}','halfway back on the {R}, {0}; and a little way behind it, {1}'],
+  SPOTS1=['halfway back, off to the {L}, {0}'];
+ function spread(items){const it=items.map(x=>list([x])),flip=Math.random()<.5,A=it.length>=3?(DECK?SPOTS_T:SPOTS):it.length===2?SPOTS2:SPOTS1;
+  return(it.length>1?'A few easily missed things, casually left at uneven distances: ':'One easily missed thing, casually left: ')+pick(A).replace(/\{L\}/g,flip?'right':'left').replace(/\{R\}/g,flip?'left':'right').replace(/\{(\d)\}/g,(_,n)=>it[n])}
 function occPool(F){const P=places(),ok=OCC.filter(o=>occFits(o,P,F)&&itemsFor(o.x,F).length>=3);return ok.length?ok:OCC}
 function decayPhrase(type,lv,sea){
   const f=feats(),P=places(),ok=(lv===1?DECAY1[type]:DECAY[type].p).filter(p=>fits(p[1],f)&&seaOk(p[0],sea)&&!(coldOut(f,sea)&&/^(a soft veil of dust|dust settled)/.test(p[0]))&&!(S.pal==='dust'&&/dust motes/.test(p[0]))&&(!p[2]||p[2].some(x=>P.includes(x))));
@@ -1002,7 +1018,7 @@ function genLayer(){XK=null;
   }
   if(S.level===2){
     const o=S.occ==='random'?deal(occPool(F),'occ'):OCC.find(x=>x.id===S.occ);L.key='o:'+o.id;
-    L.occ=`Left behind by ${o.w}, ${scatP(F)}: ${ageMatch(list(leftItems(o.x,F)),L.dtype)}. ${clockFor(L.dtype,F,L.seaId)}`;
+    L.occ=`Left behind by ${o.w} | ${ageMatch(spread(leftItems(o.x,F)),L.dtype)}. ${clockFor(L.dtype,F,L.seaId)}`;
   }
   if(S.level===3){
     let pool=CAST.filter(x=>castFits(x,F));
@@ -1088,10 +1104,10 @@ function renderControls(){
 }
 
 // Whose things they are is for the person, not the image model (Dec 21, her call): the layer keeps "Left behind by …",
- // the prompt starts at "Scattered in different places …", and whoNow() feeds a closed reveal under the prompt.
+ // the prompt gets only the objects, and whoNow() feeds a closed reveal under the prompt.
  // Surprise me stays a little mystery until it's opened; picking someone yourself shows nothing, since you already know.
- const noWho=t=>(t||'').replace(/^Left behind by .*?, scattered in/,'Scattered in').replace(/^Left behind by [^:]*: /,'Scattered in different places around the scene: ');
- const whoIn=t=>((t||'').match(/^Left behind by (.*?)(?:, scattered in|: )/)||[])[1]||'';
+ const noWho=t=>(t||'').replace(/^Left behind by [^|]* \| /,'').replace(/^Left behind by .*?, scattered in/,'Scattered in').replace(/^Left behind by [^:]*: /,'Scattered in different places around the scene: ');
+ const whoIn=t=>((t||'').match(/^Left behind by (.*?)(?: \||, scattered in|: )/)||[])[1]||'';
  const whoNow=()=>S.level===2&&S.weave&&S.fin!=='bot'&&!(S.mb&&S.mb!=='off')?whoIn((S.layer||{}).occ):'';
  function build(){if(S.mb&&S.mb!=='off'&&S.fin!=='bot')return buildBoard();
   const p=PAL.find(x=>x.id===S.pal),f=FIN.find(x=>x.id===S.fin),L=S.layer||{};
@@ -1372,10 +1388,10 @@ function chainOf(key,F){
   if(key==='c:fae'&&S.fae==='f')st=Object.assign({},st,{l1:st.l1.replace('young man','young woman').replace('frock coat','gown')});
   if(k==='c'){
     const c=CAST.find(x=>x.id===id),ct=id==='fae'&&S.fae==='any'?faeText('m'):castT(c),pre=preOf(c);
-    return{l1:one(st.l1),l2:`Left behind by ${st.w}, ${scatP(F)}: ${list(leftItems(st.x,F))}.`,l3:(pre?`${pre}: ${ct}.`:cap(ct)+'.')+(c.nt?'':' '+tellFor(c,F))};
+    return{l1:one(st.l1),l2:`Left behind by ${st.w} | ${spread(leftItems(st.x,F))}.`,l3:(pre?`${pre}: ${ct}.`:cap(ct)+'.')+(c.nt?'':' '+tellFor(c,F))};
   }
   const o=OCC.find(x=>x.id===id);
-  return{l1:one(st.l1),l2:`Left behind by ${o.w}, ${scatP(F)}: ${list(leftItems(o.x,F))}.`,l3:`Small in the frame, far away: ${st.l3}.`};
+  return{l1:one(st.l1),l2:`Left behind by ${o.w} | ${spread(leftItems(o.x,F))}.`,l3:`Small in the frame, far away: ${st.l3}.`};
 }
 function triFin(lv,F){const ins=F.has('i')&&!F.has('o'),P={1:['oil','story','auto','s70','vhs'],2:ins?['cam','disp','crt','s70','vhs']:['trail','disp','cam','crt','s70','vhs'],3:ins?['cam','cam','crt','disp','vhs']:['trail','trail','cam','cam','crt','disp','vhs']};return pick(P[lv])}
 function tri(){
@@ -1395,7 +1411,7 @@ function tri(){
   else if(keep.level===2&&key){ch=chainOf(key,F);v[2]={occ:L0.occ}}
   else{
     if(keep.level===1&&L0.link)ch=chainOf(L0.link,F);
-    else if(keep.level===1&&L0.fi!=null){const a=ACTS[L0.ai]||[],it=L0.fi===8?shuf(COUPLEX[L0.mood||'playful']).slice(0,2):[pick(FIGX[L0.fi]),ACTX[a[0]]].filter(Boolean);ch={l2:`Left behind by ${FIGW[L0.fi]}, ${scatP(F)}: ${list(it)}.`,l3:`Small in the frame, far away: ${(L0.figT||fillFig(L0.fi)).replace(/,$/,'')}, ${wrong3(dt,F,L0.seaId)}.`}}
+    else if(keep.level===1&&L0.fi!=null){const a=ACTS[L0.ai]||[],it=L0.fi===8?shuf(COUPLEX[L0.mood||'playful']).slice(0,2):[pick(FIGX[L0.fi]),ACTX[a[0]]].filter(Boolean);ch={l2:`Left behind by ${FIGW[L0.fi]} | ${spread(it)}.`,l3:`Small in the frame, far away: ${(L0.figT||fillFig(L0.fi)).replace(/,$/,'')}, ${wrong3(dt,F,L0.seaId)}.`}}
     else{ck=pick([...CAST.filter(x=>castFits(x,F)).map(x=>'c:'+x.id),...occPool(F).map(x=>'o:'+x.id)]);ch=chainOf(ck,F)}
     if(keep.level===1)v[1]={fig:L0.fig};
   }
