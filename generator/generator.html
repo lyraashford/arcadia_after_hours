@@ -909,7 +909,7 @@ const WINX=[[/(?<!marble )dust lying (?:undisturbed|thick) on/,'snow settled und
 // Case-insensitive, keeping a capital where the sentence starts with it.
 const winterize=t=>WINX.reduce((x,[re,r])=>x.replace(new RegExp(re.source,'gi'),(m,g)=>{const o=r.replace('$1',typeof g==='string'?g:'');return /^[A-Z]/.test(m)?o[0].toUpperCase()+o.slice(1):o}),t||'');
  // Keep the small details in step with the winter weather that was rolled: frost where there's no snow, snow where it lies deep.
- const weatherize=(t,w)=>/hoarfrost|freezing mist/.test(w)?t.replace(/snow-dusted/g,'frosted').replace(/snow (?:drifted|settled) undisturbed/g,'frost settled undisturbed'):/heavy snow falling|untouched snow/.test(w)?t.replace('in the frost on the grass around them','in the snow around them'):t;
+ const weatherize=(t,w)=>/hoarfrost|freezing mist/.test(w)?t.replace(/snow-dusted/g,'frosted').replace(/snow (?:drifted|settled) undisturbed/g,'frost settled undisturbed'):/heavy snow falling|untouched snow/.test(w)?(/untouched snow/.test(w)?t.replace(/half tucked into the grass|half hidden by the grass|one edge lost in the grass|half tucked under the fallen leaves|one edge lost under the moss|one edge sunk in the wet grass/g,'half buried in the snow'):t).replace('in the frost on the grass around them','in the snow around them'):t;
 // Winter and Christmas, outdoors only: dress the people for the cold. Otherworldly cast (fae, statues, the bride, Hylas, the Host and Hostess) keep their usual dress.
 const COLDX=[[/in a long olive greatcoat/,'in a long olive greatcoat with the collar turned up, a wool scarf and leather gloves,'],
  [/in a cream lace dress and a straw hat/,'in a long cream wool mantle over her lace dress, kid gloves and a fur-trimmed bonnet,'],
@@ -1014,7 +1014,7 @@ function occFits(o,P,F){if(!o||!o.pl)return true;if(P.length)return o.pl.some(p=
 // hall table" in a statue garden made the image model add a second panel of a hallway. Items that
 // name an indoor fixture stay out of outdoor scenes and the reverse, and an occupant with fewer
 // than three items that fit isn't picked there.
-const ITEM_IN=/\b(hall table|on the table|across the table|shelf|on the wall|to the wall|peg|hook|windowsill|wardrobe|on the bed|desk|mantel|fireplace|counter|upright piano|piano’s|posing chair|drafting table|schoolroom|chair back|arm of a chair|on a chair|on the chair|cushion|carpet runner|stair)\b/i;
+const ITEM_IN=/\b(hall table|the sink|on the table|across the table|shelf|on the wall|to the wall|peg|hook|windowsill|wardrobe|on the bed|desk|mantel|fireplace|counter|upright piano|piano’s|posing chair|drafting table|schoolroom|chair back|arm of a chair|on a chair|on the chair|cushion|carpet runner|stair)\b/i;
 const ITEM_OUT=/\b(in the soil|in the grass|on the lawn|on the path|in the hedge)\b/i;
 function itemsFor(x,F){const ins=F.has('i')&&!F.has('o'),out=F.has('o')&&!F.has('i');return x.filter(t=>!(out&&ITEM_IN.test(t))&&!(ins&&ITEM_OUT.test(t)))}
 function leftItems(x,F){const ok=itemsFor(x,F);return shuf(ok.length>=3?ok:x).slice(0,3)}
@@ -1038,7 +1038,13 @@ function leftItems(x,F){const ok=itemsFor(x,F);return shuf(ok.length>=3?ok:x).sl
   SPOTS2=['far back on the {L}, small and partly hidden, {0}; and much nearer, close to the {R} edge of the frame, {1}','halfway back on the {R}, {0}; and a little way behind it, {1}'],
   SPOTS1=['halfway back, off to the {L}, {0}'];
  const FIXED=/\b(hook|nail|shelf|on the wall|to the wall|hung on|hanging|windowsill|piano’s|door latch|door handle)\b/i;
- function spread(items){const it=items.map(x=>list([x])),flip=Math.random()<.5,A=it.length>=3?(DECK?SPOTS_T:SPOTS):it.length===2?SPOTS2:SPOTS1;
+// Loose paper outdoors (Dec 22, her fix): with nothing said about what it touches, a card looked pasted on top of the
+ // picture. Each one is now tucked into something that belongs to the place. Rooms have tables, so indoors is unchanged.
+ const PAPER=/\b(library ticket|railway ticket|train ticket|handwritten pages|calling cards?|tracing paper|cream card|invitation card|portrait print|sealed envelope|sealed letter|star chart|map of the coast|railway timetable|letters tied|unfinished letter|page of notes|prayer card|dance card|sheet music|handwritten music|half-finished verse)\b/;
+ const HELD=/\b(on|under|beside|tucked|pinned|inside|between|across|resting|stand)\b/;
+ const TUCK=[['station',['caught in the weeds at the edge of the platform','half tucked under a loose platform board']],['woods',['half tucked under the fallen leaves','one edge lost under the moss']],['ruin',['wedged against a fallen stone, half hidden by the grass','half tucked into the grass']],['amphi',['wedged into a crack between the stones','half hidden by the weeds']],['water',['half tucked in among the reeds','one edge sunk in the wet grass']]];
+ function tuck(x,used){const F=feats();if(!F.has('o')||F.has('i')||!PAPER.test(x)||HELD.test(x))return x;const P=places(),t=TUCK.find(z=>P.includes(z[0]));const A=t?t[1]:['half tucked into the grass','half hidden by the grass','one edge lost in the grass'],y=pick(A.filter(a=>!used.has(a)).length?A.filter(a=>!used.has(a)):A);used.add(y);return x+', '+y}
+ function spread(items){const used=new Set(),it=items.map(x=>tuck(list([x]),used)),flip=Math.random()<.5,A=it.length>=3?(DECK?SPOTS_T:SPOTS):it.length===2?SPOTS2:SPOTS1;
   // Something on a hook, nail or shelf can't also be low in a corner of the frame (Dec 22): it swaps places with a loose thing.
   let lay=pick(A);if(/^low in/.test(lay)&&FIXED.test(it[0])){const j=it.findIndex(x=>!FIXED.test(x));if(j>0)[it[0],it[j]]=[it[j],it[0]];else lay=pick(A.filter(x=>!/^low in/.test(x)))}
   return(it.length>1?'A few easily missed things, casually left at uneven distances: ':'One easily missed thing, casually left: ')+lay.replace(/\{L\}/g,flip?'right':'left').replace(/\{R\}/g,flip?'left':'right').replace(/\{(\d)\}/g,(_,n)=>it[n])}
