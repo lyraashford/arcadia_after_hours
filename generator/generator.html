@@ -1089,7 +1089,7 @@ function leftItems(x,F){const ok=itemsFor(x,F);return shuf(ok.length>=3?ok:x).sl
 // No loose paper or cards anywhere (Dec 23, her call): the image model floats them, enlarges them and writes on them.
  // A piano or a settee can't be "easily missed" (Dec 23): furniture gets its own line and the small things keep theirs.
  const BIG=/upright piano|piano left open|drafting table|standing mirror|settee|tea table|a table covered|cabinet of|display case|posing chair|wheelbarrow/;
- function spread(items){const big=items.filter(x=>BIG.test(x));if(big.length){const sm=items.filter(x=>!BIG.test(x)),b=cap(list(big))+(DECK?' in the middle distance':' off to one side');return sm.length?b+'. '+spread(sm):b}
+ function spread(items){const big=items.filter(x=>BIG.test(x));if(big.length){const sm=items.filter(x=>!BIG.test(x)),b=(DECK?'In the middle distance, ':'Off to one side, ')+list(big);return sm.length?b+'. '+spread(sm):b}
   const it=items.map(x=>list([x])),flip=Math.random()<.5,A=it.length>=3?(DECK?SPOTS_T:SPOTS):it.length===2?(DECK?SPOTS2_T:SPOTS2):DECK?['halfway back, {0}']:SPOTS1;
   // Something on a hook, nail or shelf can't also be low in a corner of the frame (Dec 22): it swaps places with a loose thing.
   let lay=pick(A);if(/^low in/.test(lay)&&FIXED.test(it[0])){const j=it.findIndex(x=>!FIXED.test(x));if(j>0)[it[0],it[j]]=[it[j],it[0]];else lay=pick(A.filter(x=>!/^low in/.test(x)))}
