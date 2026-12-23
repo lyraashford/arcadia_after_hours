@@ -308,12 +308,12 @@ const FIN=[
  {id:'bot',g:1,n:'Botanical plate',t:"a hand-colored botanical engraving from an old natural history book, fine copperplate linework, muted watercolor wash, on foxed cream paper, with a small handwritten label in faded brown ink reading '{label}'",x:[{id:'wash',l:'Sage-green wash on the leaves',t:'a faded sage-green wash on the leaves',d:1}]},
  {id:'oil',g:1,n:'Oil painting',t:'a Pre-Raphaelite oil painting, fine detail, soft glazed layers, aged varnish with fine craquelure',x:[{id:'gilt',l:'Gilt frame as the border',t:'framed as a portrait in a worn gilt frame that forms the image border',d:0}]},
  {id:'auto',g:1,n:'Autochrome',t:'an early 1910s autochrome photograph, soft grainy pointillist texture, muted dreamy color, slightly soft focus'},
- {id:'s70',g:1,n:'Faded 1970s photo',t:'faded 1970s photograph',x:[{id:'round',l:'Rounded-corner print',t:'an aged print with worn, soft rounded corners',d:'soft3'}]},
+ {id:'s70',g:1,n:'Faded 1970s photo',t:'a badly faded 1970s photograph, the old print washed out toward cream, milky shadows with no true black, soft focus, coarse film grain, faint scratches and dust specks',x:[{id:'round',l:'Rounded-corner print',t:'an aged print with worn, soft rounded corners',d:'soft3'}]},
  {id:'vhs',g:1,n:'VHS still',t:'grainy VHS still from a Victorian period drama',x:[{id:'neut',l:'Keep it from going rosy',t:'neutral warm VHS tones',d:0},{id:'win',l:'Soft overcast window light',t:'soft overcast light through the window',d:0}]},
  {id:'cam',g:2,n:'Camcorder home video',t:'a frame from a 1990s Hi8 home video, soft focus, slight motion blur, a faint pale timestamp in the corner',x:[{id:'hip',l:'Held at hip height, crooked',t:'filmed from hip height while walking, the frame tilted at a careless angle, the focus caught on the near foreground, things cut off awkwardly at the edges',d:'far3'}]},
  {id:'disp',g:2,n:'Disposable camera',t:'shot on a cheap disposable camera in daylight, no flash, soft grain, slightly overexposed, washed-out highlights, a faint light leak at one edge',x:[{id:'stamp',l:'Amber date stamp',t:'a faded amber date stamp',d:0}]},
  {id:'crt',g:2,n:'Photo of a CRT screen',t:'photographed off an old CRT television screen, faint rainbow moiré rippling across the picture, fine scanlines, soft color fringing toward the edges, gentle glow',x:[]},
- {id:'trail',g:2,n:'Trail camera',t:'a daytime trail camera photo, washed-out color, slight motion blur, faint timestamp text along the bottom',x:[{id:'tree',l:'Taken from low on a tree',t:'taken from low on a tree',d:1}]}];
+ {id:'trail',g:2,n:'Trail camera',t:'a low-resolution daytime trail camera photo, grainy and slightly blurry all over, fine detail smeared away by cheap compression, washed-out color, slight motion blur, faint timestamp text along the bottom',x:[{id:'tree',l:'Taken from low on a tree',t:'taken from low on a tree',d:1}]}];
 // CRT is always 4:3 (Dec 21, her call). The chosen aspect ratio is kept and comes back when the finish changes.
 const arNow=()=>S.fin==='crt'&&!DECK?'4:3':S.ar;
 const MODERN={auto:1,s70:1,vhs:1,cam:1,disp:1,crt:1,trail:1};
@@ -813,7 +813,19 @@ function faeText(g){const F=feats(),ins=F.has('i')&&!F.has('o'),gg=g||S.fae;
   const who=gg==='f'?'a fae woman in a pale Victorian gown':gg==='m'?'a fae man in a pale Victorian frock coat':pick(['a fae woman in a pale Victorian gown','a fae man in a pale Victorian frock coat']);
   return `${who} whose lace is lichen and whose buttons are seeds, ${faePose(ins?'i':'o')}, unmistakably not human: ${faeWrong(3)}, watching the viewer with calm, unblinking interest`}
 function courtText(){return `a fae court of tall, pale figures in Victorian dress trimmed with lichen and seeds, seated in a ring on pale stone benches, some leaning back at their ease and one resting an arm along the bench, every one of them turned toward the viewer, unmistakably not human: ${faeWrong(3)}; one bench left empty for the viewer`}
-const castT=c=>c.t==='fae'?faeText():c.t==='court'?courtText():Array.isArray(c.t)?pick(c.t):c.t;
+// The Scarecrow Lady is a thing, not a person in a costume (Dec 23, her idea): an abandoned scarecrow, limp and slumped, or up on
+// its frame in a way no scarecrow would be, with one part of her that's far too real. The pose has to suit the place.
+const SCAREP=[['slumped on the ground against an old stone wall, her legs stuck straight out in front of her and her head lolled onto one shoulder',P=>P.some(p=>['garden','meadow','village','yard','ruin'].includes(p))],
+ ['slumped on the ground at the foot of a tree, her legs stuck straight out in front of her and her head lolled onto one shoulder',(P,F)=>F.has('t')],
+ ['draped limply over a low stone wall, her head and one arm dangling down the near side',P=>P.some(p=>['garden','meadow','village','yard','ruin'].includes(p))],
+ ['lying crumpled on her side in the grass where she fell, her legs bent at loose, boneless angles',(P,F)=>F.has('g')],
+ ['up on a weathered wooden scarecrow frame, her head dropped forward and her legs dangling limp, both elbows hooked over the crossbar as if she is holding herself up there',(P,F)=>F.has('g'),1],
+ ['up on a tall, weathered wooden scarecrow frame, her arms spread wide along the crossbar, her ankles crossed and her head dropped to one side',(P,F)=>F.has('g'),2]];
+const SCARER=['One real, pale human hand comes out of a straw-stuffed sleeve, its fingers closed firmly around the handle of an open lace parasol held perfectly upright',
+ 'Limp as she is, one gloved hand grips the handle of an open lace parasol and holds it perfectly upright and steady over her head'];
+function scareText(){const F=feats(),P=places(),ok=SCAREP.filter(x=>x[1](P,F)),p=pick(ok.length?ok:[SCAREP[3]]);
+  return `an old, abandoned scarecrow in the shape of a woman, ${p[0]}, her sackcloth body stuffed with straw and sagging inside a weathered cream lace dress, straw poking from her collar, cuffs and hem, a blank sackcloth face under a straw hat. ${p[2]===2?'The hands at the ends of her sleeves are real, pale human hands, their fingers curled around the crossbar':p[2]===1?SCARER[0]:pick(SCARER)}. Two distant grey-brown rooks circle high overhead, tiny against the sky`}
+const castT=c=>c.t==='scare'?scareText():c.t==='fae'?faeText():c.t==='court'?courtText():Array.isArray(c.t)?pick(c.t):c.t;
 // o2/i2 = Levels 2-3. Nobody has been in the room for years, so nothing in it is freshly picked (Dec 22, her catch: fresh apples in a ruined music room).
 const SEA=[
  {id:'spring',n:'Spring',o:'early spring, pale cream blossom on the branches and fresh green leaves',i:'early spring light, a jug of pale cream blossom on the sill',
@@ -990,12 +1002,12 @@ const CAST=[
  {id:'host',ng:1,mid:1,pre:'Seen from a distance, the whole figure in view from head to toe, small enough that the surroundings fill most of the frame',far:'Small in the frame, far away',n:'The Host',t:["a faceless gentleman with holes for eyes in a cream Victorian frock coat, waistcoat and cravat, holding a plain cream teacup and saucer with sage-green rims out toward the viewer at arm's length, his other hand behind his back; the eye holes are the darkest thing in the frame","a faceless gentleman with holes for eyes in a cream Victorian frock coat, waistcoat and cravat, one hand on the back of a moss-covered chair and the other gesturing for the viewer to sit, a plain cream teacup with a sage-green rim, full of pond water with floating duckweed, waiting on a lace-covered table beside it; the eye holes are the darkest thing in the frame"]},
  {id:'statue',ng:1,n:'A living statue',t:'a lichen-streaked marble statue with its face worn smooth, sitting with its legs crossed on a stone bench and turned toward the viewer, moss growing only where a hand would rest'},
  {id:'fae',ng:1,nt:1,mg:1,n:'Victorian fae',t:'fae'},
- {id:'door',n:'The one in the doorway',t:'a woman in a cream dress standing at the farthest point of the scene, facing the camera, perfectly still'},
+ {id:'door',n:'The one in the doorway',t:['pale ash-blond','light ash-brown','faded honey-blond'].map(h=>`a woman in a cream dress standing at the farthest point of the scene, her ${h} hair loosely pinned up, facing the camera, perfectly still`)},
  {id:'bride',ng:1,n:'The bride',t:'a bride whose veil of flowering stems covers her face, moss settled on her shoulders, standing very still'},
  {id:'party',n:'The whole party',t:'a small gathering of figures in cream and taupe Victorian dress, every one of them turned toward the viewer at once with flat, unblinking expressions'},
  {id:'hunt',o:1,ng:1,no:['station','water','amphi'],n:'The Hunting Party',t:'a hunting party of veiled riders on pale horses in a loose receiving line, with a pack of unusually long-bodied pale hounds, every rider and every hound turned to face the viewer'},
  {id:'stag',ng:1,o:1,n:'The White Stag',t:'a white stag with antlers of oak branches hung with lichen, usnea and pale moths, its eyes set at the front of its face like a predator’s, calm and staring at the viewer'},
- {id:'scare',o:1,ng:1,pl:['meadow','garden','village','yard','ruin','park','woods'],n:'The Scarecrow Lady',t:'a woman made of straw in a cream lace dress, standing on her own two feet with her worn lace-up boots planted on the ground, holding a lace parasol, her other arm held stiffly straight out to the side, loose straw poking from her cuffs and hem, her straw face just visible under a straw hat, two distant grey-brown rooks circling high overhead, tiny against the sky'},
+ {id:'scare',o:1,ng:1,nt:1,pre:'Small in the frame, in the middle distance',pl:['meadow','garden','village','yard','ruin','park','woods'],n:'The Scarecrow Lady',t:'scare'},
  {id:'walk',nt:1,o:1,n:'The one walking away',t:['a woman in a cream dress walking away along a narrow path into a thin, pale mist, her back to the viewer; in the foreground, a cream fringed lace shawl left draped over a mossy stone wall','a woman in a cream dress walking away along a narrow path into a thin, pale mist, her back to the viewer; in the foreground, her folded lace parasol left lying in the grass','a woman in a cream dress walking away along a narrow path into a thin, pale mist, her back to the viewer; in the foreground, her straw hat with a sage ribbon left hanging on a gatepost']},
  {id:'mirror',mir:1,nt:1,n:'The Mirror',t:'a tall standing mirror in a worn, tarnished gilt frame facing the viewer; the scene itself is empty, but in the reflection only, a woman in a cream dress stands just behind where the viewer would be'}];
 CAST.push(
@@ -1283,7 +1295,9 @@ const calmFace=t=>S.fin==='story'?t:CALM.reduce((x,[a,b])=>x.replace(a,b),t);
 const HARDFLOOR=/^(A Victorian glasshouse|A Victorian fernery|An old European mineral spa|A natural history museum|A small country chapel|A country-house bathing room|The back stairs|A farmhouse kitchen|A woodland cottage kitchen|The back room of a village bakery|A potting shed)/;
 function settle(t,L){const F=feats(),ins=F.has('i')&&!F.has('o'),out=F.has('o')&&!F.has('i'),st=S.setId!=null&&S.sub.startsWith(SET[S.setId].t)?SET[S.setId].t:'',sz=L.seaId,cold=sz==='winter'||sz==='xmas';
   // Her call (Dec 23): a room has no "far away", so indoors the distance is the far end of it.
-  if(ins)t=t.replace('Small in the frame, far away:','Small in the frame, '+(/^The back stairs/.test(st)?'at the far end of the landing':/^A long enfilade/.test(st)?'in the farthest room':'at the far end of the room')+':');
+  if(ins)t=t.replace('Small in the frame, far away:','Small in the frame, '+(/^The back stairs/.test(st)?'at the far end of the landing':/^A long enfilade/.test(st)?'in the farthest room':'at the far end of the room')+', softened by the pale haze between them and the viewer:');
+  // Dark hair at the back of a pale room looked pasted on (Dec 23, her catch over two nurseries), so indoors the haze reaches the figure too.
+  if(ins&&/^Small in the frame/.test(t)&&!/holes for eyes|marble|veil of flowering/.test(t))t+=' The haze fades their hair and clothes to the same soft, muted tones as the wall behind them.';
   if(HARDFLOOR.test(st))t=t.replace(/growing up between the floorboards|growing up through the floorboards/g,'growing up through the cracks in the floor').replace(/up through the floorboards/g,'up through the cracks in the floor').replace(/\bfloorboards\b/g,'floor');
   if(ins&&!hearth())t=t.replace(/(draped )?along the mantel/g,(m,a)=>(a||'')+'over the doorway').replace('tucked behind the picture frames','tucked along the window ledges').replace('dried brown behind the picture frames','dried brown along the window ledges');
   if(/^A faded seaside hotel/.test(st))t=t.replace('a white garden beyond it','a white shoreline beyond it');
@@ -1350,7 +1364,7 @@ function genBoard(){
  else if(S.grid==='mixed'){base='b';const m1=pickT(M1,null,3,sea),m2=pickT(M2,dt,3,sea);tiles=shuf([...shuf(MEN).slice(0,2).map(x=>person(x,'his')),person(pick(WOMEN),'her'),...shuf(SET).slice(0,3).map(sceneOf),...m1.map((m,i)=>({a:m,b:m2[i]||m,w:m2[i]||m}))]).slice(0,n)}
  else tiles=shuf(MEN).slice(0,n).map(x=>person(x,'his'));
  const wr=tiles.map((t,i)=>t.w!==t.b?i:-1).filter(i=>i>=0);
- S.board={dt,sea,scenes,hero:`${fillFig(fx).replace(/,$/,'')}, ${pick(FIGG[fx]||GAZE)}`,occ:shuf(oc.x).slice(0,2).map(x=>'a close-up of '+x),m1:pickT(M1,null,3,sea),m2:pickT(M2,dt,2,sea),m3:cc?castT(cc):pickT(M3,dt,1,sea)[0],o1:pickT(O1,null,4),o2:pickT(O2,dt,3),o3:pickT(O3,dt,1)[0],grid:{k:S.grid,c,r,base,tiles,wi:wr.length?pick(wr):-1}};
+ S.board={dt,sea,scenes,hero:`${fillFig(fx).replace(/,$/,'')}, ${pick(FIGG[fx]||GAZE)}`,occ:shuf(oc.x).slice(0,2).map(x=>'a close-up of '+list([x])),m1:pickT(M1,null,3,sea),m2:pickT(M2,dt,2,sea),m3:cc?castT(cc):pickT(M3,dt,1,sea)[0],o1:pickT(O1,null,4),o2:pickT(O2,dt,3),o3:pickT(O3,dt,1)[0],grid:{k:S.grid,c,r,base,tiles,wi:wr.length?pick(wr):-1}};
 }
 function buildBoard(){
  if(!S.board)genBoard();
