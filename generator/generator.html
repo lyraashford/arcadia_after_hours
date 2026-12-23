@@ -1235,7 +1235,7 @@ function renderControls(){
   {const F0=feats(),inside=F0.has('i')&&!F0.has('o');if(p.id==='dust'&&!inside)op=op.replace('slanting through a tall window','slanting low through the haze');if(!inside&&F0.has('o')&&(sz==='winter'||sz==='xmas'))op=op.replace(/soft, dusty daylight slanting.+?slanting light/,'soft, pale winter daylight, a thin frosty haze in the air').replace(/dusty pale haze|dusty haze|dust-veiled haze/,'pale, wintry haze');
    if(p.id==='dust'&&inside&&/attic|potting shed|kitchen|back stairs/i.test(S.sub))op=op.replace('through a tall window','through the window');
    if(p.id==='foxed'&&!inside)op=op.replace('soft north-window daylight','soft, even overcast daylight')}
-  const out=[op];
+  const out=[op];let figI=-1;
   let sub=S.sub.trim().replace(/\s+/g,' ');
   if(S.level>=2&&S.setId!=null&&sub.startsWith(SET[S.setId].t))sub=ageMetal(loosen(sub,SET[S.setId],L.seaId));
   if(sub){sub=cap(sub);if(!/[.!?"')]$/.test(sub))sub+='.';out.push(sub)}
@@ -1245,7 +1245,7 @@ function renderControls(){
     if(S.level>=2&&L.aged)out.push(cap(L.aged)+'.');
     const se=L.seaId&&SEA.find(x=>x.id===L.seaId);if(se)out.push(cap(seaP(se,S.level,F,L.seaK))+'.');
     const na=L.natId&&NAT.find(x=>x.id===L.natId),nt=na?natP(na,S.level,F,L.seaId||null):'';if(nt)out.push('Small in the background, easy to miss: '+nt+'.');
-    if(S.level===1&&L.fig)out.push(cap(L.fig)+'.');
+    if(S.level===1&&L.fig)figI=out.push(cap(L.fig)+'.')-1;
     if(S.level===2&&L.occ)out.push(noWho(L.occ));
     if(S.level===3&&L.cast)out.push(placeFix(L.cast,L.key));
     const kp=L.keepId&&KEEP.find(x=>x.id===L.keepId);if(kp)out.push(keepP(kp,S.level));
@@ -1253,6 +1253,7 @@ function renderControls(){
   {const F=feats(),sz2=(S.layer||{}).seaId;if((sz2==='winter'||sz2==='xmas')&&F.has('o')){const wx=S.weave&&S.layer.seaK!=null?winW(0,S.layer.seaK):'';for(let i=1;i<out.length;i++)out[i]=weatherize(winterize(out[i]),wx);if(!F.has('i'))for(let i=0;i<out.length;i++)out[i]=coldDress(out[i])}}
   if(S.level>=2&&S.lim!=='none'&&S.fin!=='bot'&&!(S.lim==='acc'&&(L.near||midNow(L)||S.level===3&&['c:bust','c:mirror','c:sitter'].includes(L.key)))){const F=feats(),v=LIMT[S.lim];out.push(S.lim==='on'&&/lantern|lamp\b/.test(out.join(' '))?'A candle left burning in broad daylight in a clouded, soot-stained glass jar.':F.has('i')&&!F.has('o')&&v.i||F.has('o')&&!F.has('i')&&(S.lim==='thr'?thrOut():v.o)||v.b)}
   for(let i=1;i<out.length;i++)out[i]=settle(out[i],L);
+  if(figI>0)out[figI]=calmFace(out[figI]);
   const era=eraLine(L);if(era)out.push(era);
   let sh=p.sh;{const F1=feats();if(F1.has('o')&&!F1.has('i'))sh=sh.replace('pooling in the corners','pooling low in the shadows')}
   if(p.id==='bruise'&&S.bruise==='brown')sh='Slate and dusty brown-mauve only in the deepest shadows.';
@@ -1266,9 +1267,19 @@ function renderControls(){
   if(/["“”]/.test(S.sub))out.push('No ink splatters or speckles.');
   return warmLight(evenLight(out.join(' '))).replace(/,,/g,',');
 }
+// Her call (Dec 23): smirks, smug grins and embarrassed looks belong to the storybook finish only; painted or photographed they
+// come out awkward. Every other finish gets a softer look. Only the figures this page writes are changed, never a subject she typed.
+const CALM=[['smirking at the viewer','looking at the viewer with a soft, quiet smile'],['with a slow smirk','with a soft, absorbed look'],['with a smirk','with a small, warm smile'],
+ ['a sheepish sidelong glance','a gentle sidelong glance'],['giving the viewer a sheepish, mildly embarrassed smile','glancing at the viewer with a soft, wistful smile'],['with a sheepish smile','with a soft smile'],
+ [' with a guilty little smile at being caught, a stack of novels hidden beside her',', lost in her book, a stack of novels beside her'],['smiling at the viewer as if caught daydreaming','smiling softly at the viewer'],
+ ['flirting at the camera','looking at the viewer with warm, steady eyes'],['a mischievous, inviting smile','a calm, inviting smile'],['a lazy, amused smile','a calm, faint smile'],['a warm, slightly flirtatious smile','a warm, gentle smile'],
+ ['raising one eyebrow at the viewer as if they’re late for lessons','looking at the viewer with a patient, kind smile'],['grinning at the viewer','smiling warmly at the viewer'],['to grin at the viewer','to smile warmly at the viewer']];
+const calmFace=t=>S.fin==='story'?t:CALM.reduce((x,[a,b])=>x.replace(a,b),t);
 // Last look at each line (Dec 23): words that are right for most places, corrected for this one.
 const HARDFLOOR=/^(A Victorian glasshouse|A Victorian fernery|An old European mineral spa|A natural history museum|A small country chapel|A country-house bathing room|The back stairs|A farmhouse kitchen|A woodland cottage kitchen|The back room of a village bakery|A potting shed)/;
 function settle(t,L){const F=feats(),ins=F.has('i')&&!F.has('o'),out=F.has('o')&&!F.has('i'),st=S.setId!=null&&S.sub.startsWith(SET[S.setId].t)?SET[S.setId].t:'',sz=L.seaId,cold=sz==='winter'||sz==='xmas';
+  // Her call (Dec 23): a room has no "far away", so indoors the distance is the far end of it.
+  if(ins)t=t.replace('Small in the frame, far away:','Small in the frame, '+(/^The back stairs/.test(st)?'at the far end of the landing':/^A long enfilade/.test(st)?'in the farthest room':'at the far end of the room')+':');
   if(HARDFLOOR.test(st))t=t.replace(/growing up between the floorboards|growing up through the floorboards/g,'growing up through the cracks in the floor').replace(/up through the floorboards/g,'up through the cracks in the floor').replace(/\bfloorboards\b/g,'floor');
   if(ins&&!hearth())t=t.replace(/(draped )?along the mantel/g,(m,a)=>(a||'')+'over the doorway').replace('tucked behind the picture frames','tucked along the window ledges').replace('dried brown behind the picture frames','dried brown along the window ledges');
   if(/^A faded seaside hotel/.test(st))t=t.replace('a white garden beyond it','a white shoreline beyond it');
@@ -1350,7 +1361,7 @@ function buildBoard(){
   t.forEach((x,i)=>out.push(`Panel ${i+1}: ${x}.`));
  }else{
   const own=S.setId==null&&S.sub.trim()?lc(S.sub.trim().replace(/[.]+$/,'')):null;
-  let pics=lv===1?[B.hero,...B.scenes.map(s=>s.a),...B.m1]:lv===2?[...B.scenes.map(s=>s.b),...B.occ,...B.m2]:[B.scenes[0].b,B.scenes[1].b,B.m3,B.scenes[2].b,B.occ[0],...B.m2];
+  let pics=lv===1?[calmFace(B.hero),...B.scenes.map(s=>s.a),...B.m1]:lv===2?[...B.scenes.map(s=>s.b),...B.occ,...B.m2]:[B.scenes[0].b,B.scenes[1].b,B.m3,B.scenes[2].b,B.occ[0],...B.m2];
   if(own)pics=[own,...pics].slice(0,7);
   const L=S.layer||{},kp=L.keepId&&KEEP.find(x=>x.id===L.keepId),so=(lv>=2&&SEAOBJ2[B.sea])||SEAOBJ[B.sea]||[];
   const objs=[...(lv===1?B.o1:B.o2),...(lv===3&&B.o3?[B.o3]:[]),...so,...(kp?[lv===1?kp.l1:kp.l2]:[])];
@@ -1396,7 +1407,7 @@ const TL=[
  [/\bexcept\b/i,()=>`<b>“except”</b> logic gets fumbled. Describe the concrete objects you want instead.`],
  [/\b(night|midnight|darkness|moonlit|candlelit)\b/i,w=>`<b>“${w}”</b>: dread comes from what's in the scene, never from darkness. Daylight keeps it low contrast.`],
  [/\b(blood|bloody|gore|corpse|dead body)\b/i,()=>`<b>Gore</b>: the unease never comes from darkness or gore. A clock (verdigris, dust, plants grown through things) says “gone a long time” more quietly.`],
- [/\b(stare|staring|unblinking|blank[- ]eyed|predator)\b/i,()=>S.level===1?`That gaze reads as <b>Level 3</b>. For Level 1, give the look an emotion: smirking, sheepish, bored, melancholy.`:null],
+ [/\b(stare|staring|unblinking|blank[- ]eyed|predator)\b/i,()=>S.level===1?`That gaze reads as <b>Level 3</b>. For Level 1, give the look an emotion: ${S.fin==='story'?'smirking, sheepish, bored, melancholy':'melancholy, shy, amused, bored (smirks and sheepish looks suit the storybook finish best)'}.`:null],
  [/\b(bathing|bath|undress(?:ed|ing)?|nude|naked)\b/i,()=>`<b>Bathing and undressing</b> scenes tend to trip the image model's filter or come back as something you didn't ask for. A dressing table or a robe left on a chair tells the same story.`]];
 const PINKY=/((?:\b[\w-]+\s+){0,2})\b(roses?|blossoms?|chintz|cottage florals?|faded florals?|hydrangeas?|peon(?:y|ies)|carnations?)\b/gi;
 const SAFE=/\b(cream|ivory|white|pale|sage|green|olive|tan|khaki|dried|brown|grey|gray)\b/i;
