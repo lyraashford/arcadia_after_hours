@@ -306,6 +306,7 @@ const PAL=[
 const FIN=[
  {id:'story',g:1,n:'Storybook illustration',t:'an early 1900s storybook illustration in soft watercolor and fine pen-and-ink line, on foxed, slightly yellowed paper with worn edges'},
  {id:'bot',g:1,n:'Botanical plate',t:"a hand-colored botanical engraving from an old natural history book, fine copperplate linework, muted watercolor wash, on foxed cream paper, with a small handwritten label in faded brown ink reading '{label}'",x:[{id:'wash',l:'Sage-green wash on the leaves',t:'a faded sage-green wash on the leaves',d:1}]},
+ {id:'nouv',g:1,n:'Art Nouveau panel',t:'an Art Nouveau color lithograph, flat areas of muted color inside flowing outlines that thicken and thin',x:[{id:'gold',l:'Small details in dull gold',t:'small details picked out in dull, tarnished gold',d:0},{id:'name',l:'Its name in Art Nouveau lettering',t:'',d:0}]},
  {id:'oil',g:1,n:'Oil painting',t:'a Pre-Raphaelite oil painting, fine detail, soft glazed layers, aged varnish with fine craquelure',x:[{id:'gilt',l:'Gilt frame as the border',t:'framed as a portrait in a worn gilt frame that forms the image border',d:0}]},
  {id:'auto',g:1,n:'Autochrome',t:'an early 1910s autochrome photograph, soft grainy pointillist texture, muted dreamy color, slightly soft focus'},
  {id:'s70',g:1,n:'Faded 1970s photo',t:'a badly faded 1970s photograph, the old print washed out toward cream, milky shadows with no true black, soft focus, coarse film grain, faint scratches and dust specks',x:[{id:'round',l:'Rounded-corner print',t:'an aged print with worn, soft rounded corners',d:'soft3'}]},
@@ -320,7 +321,9 @@ const MODERN={auto:1,s70:1,vhs:1,cam:1,disp:1,crt:1,trail:1};
 const NOPPL=['c:stag','c:hare','c:statue','c:angel','c:bust','c:nymph'];
 const PPL_RE=/\b(man|men|woman|women|girl|boy|lady|ladies|gentleman|gentlemen|child|children|figure|people|couple|bride|person|he|she)\b/i;
 function eraLine(L){if(!MODERN[S.fin])return'';const ppl=(S.weave&&((S.level===1&&L.fig)||(S.level===3&&L.cast&&!NOPPL.includes(L.key))))||PPL_RE.test(S.sub);return ppl?'All clothing in the scene is authentic late-Victorian, from the 1880s, and every object in it is Victorian.':'Every object in the scene is Victorian, from around the 1880s.'}
-const REC={1:['story','bot','oil','auto','s70','vhs'],2:['cam','disp','crt','trail','s70','vhs'],3:['trail','cam','crt','disp','vhs']};
+// NEWFIN: finishes still waiting for her first look. They're in the menu, but Surprise me and the bot skip them.
+const NEWFIN=['nouv'];
+const REC={1:['story','bot','nouv','oil','auto','s70','vhs'],2:['cam','disp','crt','trail','s70','vhs'],3:['trail','cam','crt','disp','vhs']};
 const BEST3=['trail','cam'];
 // Her call (Dec 16): close up, the Host, the Hostess and Hylas go Spirit Halloween, worst in modern finishes.
 // In a gentle finish (aged rounded-corner photo, autochrome, oil) they stand at a middle distance, whole figure in view;
@@ -587,9 +590,75 @@ const specPool=()=>S.spg&&S.spg!=='any'?SPEC.filter(x=>x.g.includes(S.spg)):SPEC
 const curSpec=()=>SPEC.findIndex(x=>x.l===S.label&&S.sub.includes(x.t));
 function pickSpec(i){
   const sp=i!=null?SPEC[i]:pick(specPool());S.setId=null;S.indoor=null;S.label=sp.l;
-  S.sub=`A single specimen study of ${sp.t}, centered on the page.`;
+  S.sub=S.fin==='nouv'?`A botanical study of ${sp.t}.`:`A single specimen study of ${sp.t}, centered on the page.`;
   $('sub').value=S.sub;genLayer();
 }
+
+// Art Nouveau panels (Dec 23, her idea): an illustration finish for people, animals and botanicals only. Like the botanical plate it has
+// no setting, level details or season; it has a subject and an ornamental frame. Built from her raccoon bestiary card (Dec 10), which worked:
+// whiplash-curve border, linework in the recipe's shades, aged tinted paper. Every flower names its color, because unnamed ones go pink.
+const NVPL=[['ivy','Ivy','dark olive ivy'],['lily','Water Lily','reeds, cattails and cream water lilies'],['rose','Wild Rose','cream wild roses on thorned stems'],['fox','Foxglove','pale cream foxgloves'],['fern','Fern','maidenhair fern and curled fiddleheads'],
+ ['honey','Honeysuckle','cream honeysuckle'],['oak','Oak','oak leaves and acorns in dull green and tan'],['bind','Bindweed','white bindweed with heart-shaped leaves'],['iris','Iris','pale cream irises with long, bladed leaves'],['hell','Hellebore','pale green and cream hellebores'],
+ ['poppy','Poppy','grey-green poppy seed heads on long, bending stems'],['parsley','Cow Parsley','cow parsley in cream and pale green'],['hops','Hops','pale green hop vines'],['fats','Fatsia','broad, toothed fatsia leaves and clusters of small cream flowers'],['mush','Mushroom','pale mushrooms and curling ferns']];
+const NVP=[
+ ['A long-haired woman in profile','a young woman seen in profile with her eyes lowered, in a loose cream gown, her long {C} hair streaming out behind her in slow, ribbon-like curls'],
+ ['A woman breathing in a flower','a young woman in a cream lace dress with her {C} hair loosely pinned up and stray strands curling away from it, her eyes closed, holding a single stem of the same plant up to her face'],
+ ['A woman in a hooded cloak','a young woman in a sage hooded cloak, long {C} curls escaping from the hood, looking calmly at the viewer with natural brown eyes'],
+ ['A daydreaming woman','a young woman seated with her chin resting on her hand and a dreamy, faraway look, her {C} hair in long, loose waves, her moss-green gown spreading into curving folds across the bottom of the panel'],
+ ['A woman pouring water','a young woman in a draped cream gown pouring water from a cream stoneware jug, the water falling in long, curving lines, her {C} hair falling the same way over one shoulder'],
+ ['A bride','a bride in a cream lace gown with her eyes lowered and a soft smile, her long, sheer veil curling around her in wide, sweeping folds, her {C} hair pinned up under it'],
+ ['A woman with a beehive','a young woman in a khaki dress holding a small straw skep in her arms, a few small tan bees drifting around her, her {C} hair in one long, loose braid'],
+ ['A curly-haired young man','a young man with tousled {C} curls in an open cream poet shirt, seated with his chin on his hand, looking at the viewer with a soft, quiet smile and natural brown eyes'],
+ ['A gentleman with a lantern','a gentleman with {C} hair in a long olive greatcoat, holding up an old brass lantern, the tails of his coat sweeping out behind him in long curves'],
+ ['A violinist','a violinist with {C} hair in a taupe waistcoat and rolled cream shirtsleeves, his eyes closed, the bow drawn across the strings'],
+ ['A scholar','a scholar with {C} hair in wire spectacles and a taupe waistcoat, holding a closed book against his chest, giving the viewer a gentle sidelong glance'],
+ ['A young man in profile','a handsome young man with {C} curls seen in profile with his eyes lowered, in a loose cream shirt, a few leaves of the same plant caught in his hair'],
+ ['A couple','a young couple with their foreheads together and their eyes closed, a woman with long {C} hair in a cream gown and a man with {M} hair in a taupe frock coat, her hair curling around them both']];
+const NVA=[
+ ['Raccoon','a raccoon perched on a moss-covered marble garden urn, holding a tarnished silver teaspoon in its paws',['lily','rose','ivy']],
+ ['Rook','a grey-brown rook in slate and mauve-grey tones on a curving bare branch, its head turned, a small tarnished key in its beak',['ivy','oak','hops']],
+ ['Toad','a plump olive-brown toad sitting on a mossy stone between pale mushrooms',['mush','fern','lily']],
+ ['Moth','a large, pale cream moth with its wings spread wide, the markings on them drawn as soft, curving patterns in taupe and tan',['honey','bind','poppy']],
+ ['Skull','a small, weathered deer skull resting on a bed of moss, lichen on its short antlers and leaves growing up through it',['ivy','fern','mush']],
+ ['Fox','a sandy grey-brown fox curled up asleep with its tail wrapped around itself in one long curve',['fern','fox','oak']],
+ ['Hare','a grey-brown hare sitting up tall, its long ears curving back',['parsley','poppy','bind']],
+ ['Heron','a grey heron standing on one leg in shallow water, its neck bent in a long S-curve',['lily','iris']],
+ ['Barn owl','a pale barn owl on a low branch with its wings half open, every feather drawn as a neat, flat shape',['oak','ivy','hops']],
+ ['Stag','a pale grey-brown stag seen from the chest up, its antlers branching up into the border',['oak','ivy','fern']],
+ ['Swans','a pair of white swans facing each other, their necks curving toward one another',['lily','iris']],
+ ['Peacock','a cream-white peacock, its long tail sweeping down in one curve to the bottom of the panel, the eyes of the feathers in sage and pale olive',['iris','rose','hell']],
+ ['Dragonfly','a large dragonfly with a dull green body and long, clear wings veined in fine sage lines',['lily','iris']],
+ ['Snail','a garden snail with a tan and cream spiral shell climbing a curled fern',['fern','mush','hops']],
+ ['Carp','two pale cream carp turning around each other in a slow circle under the water',['lily','iris']],
+ ['Bat','a small grey-brown bat hanging upside down from a curving branch with its wings folded around it',['ivy','hops','honey']],
+ ['Hedgehog','a hedgehog nosing along a mossy branch, its spines in tan and taupe',['mush','oak','fern']],
+ ['Otter','an otter floating on its back with its paws folded on its chest, long ripples curving out around it',['lily','iris']],
+ ['Badger','a badger in slate grey and cream sitting at the mouth of its den between mossy roots',['fern','fox','mush']],
+ ['Grey cat','a smoke-grey cat sitting upright with its tail curled around its paws, looking calmly at the viewer',['ivy','fats','honey']]];
+const NVK=[['any','Surprise me'],['p','A person'],['a','An animal'],['b','A botanical']],NVFR=[['any','Surprise me'],['arch','An arch of stems'],['halo','A round halo'],['card','A border on all four sides'],['sweep','One long curve, the rest empty']];
+const NVPAPER={under:'moss-green',pewter:'pale grey-green',bruise:'soft taupe',dry:'pale khaki',honey:'warm almond',foxed:'yellowed cream',dust:'pale taupe',orig:'cream'};
+// The botanical plate and the Art Nouveau panel are pictures of one subject, so the setting and scene details don't apply to them.
+const noScene=()=>S.fin==='bot'||S.fin==='nouv';
+const nvFresh=()=>!!S.nvp&&S.sub===S.nvp.txt;
+function nvText(){const n=S.nvp;return cap((n.k==='p'?NVP[n.i][1].replace('{C}',n.h).replace('{M}',n.h2):NVA[n.i][1]))+'.'}
+// k: person, animal or botanical (rolled when the menu is on Surprise me); i: a hand-picked subject.
+function pickNv(k,i){k=k||(S.nvk&&S.nvk!=='any'?S.nvk:pick(['p','a','b']));S.setId=null;S.indoor=null;
+  if(k==='b'){pickSpec(i);S.nvp={k,txt:S.sub};genLayer();return}
+  const L=k==='p'?NVP:NVA,last=S.nvp&&S.nvp.k===k?S.nvp.i:-1;if(i==null)do{i=Math.floor(Math.random()*L.length)}while(i===last);
+  S.nvp={k,i,h:hairPick(S.hair),h2:hairPick(S.hair2)};S.sub=S.nvp.txt=nvText();$('sub').value=S.sub;genLayer();if(k==='a')S.label='The '+NVA[i][0]}
+function nvFrame(L){const n=nvFresh()?S.nvp:{k:'a'},st=S.nvf&&S.nvf!=='any'?S.nvf:L.nf||'arch',pl=(NVPL[L.np]||NVPL[0])[2],it=n.k==='p'?(NVP[n.i][0]==='A couple'?'their heads':'the head'):'the subject';
+  if(DECK)return n.k==='b'?'Its own stems and leaves stretch into long whiplash curves above and below it, all of it inside the center column.':`Long whiplash curves of ${pl} fill the space above and below, all of it inside the center column.`;
+  if(n.k==='b')return{arch:'Its own stems and leaves stretch into long whiplash curves up both sides and meet overhead in an arch, forming a symmetrical ornamental border.',halo:'A large, plain round panel of slightly paler paper sits behind it, and its stems and leaves curl out past the edge in long whiplash curves.',card:'The same plant, simplified into a flat, repeating pattern of whiplash curves, fills a narrow ornamental border around all four sides.',sweep:'It grows up one side of the panel in a single long whiplash curve and curls over the top, leaving the rest as plain, empty paper.'}[st];
+  return{arch:`Long whiplash curves of ${pl} rise up both sides and meet overhead in an arch, forming a symmetrical ornamental border.`,halo:`A large round halo patterned with ${pl} sits behind ${it}, and the stems trail down both sides in long whiplash curves.`,card:`A narrow ornamental border of ${pl}, all long whiplash curves, runs around all four sides.`,sweep:`On one side, a single long whiplash curve of ${pl} climbs the panel and curls over the top, leaving the rest as plain, empty paper.`}[st]}
+// Medium first: with ornament and borders, the image model ignores a medium that's only named at the end (her Christmas card frames, Dec 17).
+// The recipe gives the colors but not its daylight and haze, since a lithograph is flat.
+function buildNouv(){const p=PAL.find(x=>x.id===S.pal),f=FIN.find(x=>x.id==='nouv'),L=S.layer||{},low=a=>list(a.map(c=>CN[c].toLowerCase()));
+  let sub=S.sub.trim().replace(/\s+/g,' ');if(sub){sub=cap(sub);if(!/[.!?"')]$/.test(sub))sub+='.'}
+  const out=[`An Art Nouveau decorative panel from around 1900, in ${low(p.s.slice(0,3))} tones, flat and softly faded.`];if(sub)out.push(sub);
+  out.push(nvFrame(L),`The linework is ${low(shades(p))}.`);
+  if(exOn('nouv',f.x[1])&&S.label&&S.label.trim())out.push(`At the bottom, the words “${S.label.trim().replace(/["“”]/g,'')}” in soft, curving Art Nouveau lettering in the same color as the linework.`);
+  out.push(`Low contrast, quiet, ${[f.t,...(exOn('nouv',f.x[0])?[f.x[0].t]:[])].join(', ')}, on aged ${NVPAPER[p.id]||'cream'} paper with foxed, worn edges.`);
+  if(S.arIn)out.push(AR.find(a=>a.v===arNow()).t);out.push('No ink splatters or speckles.');return out.join(' ')}
 
 const FIGS=['a young man with {C} hair in a long olive greatcoat','a young woman with {C} hair in a cream lace dress and a straw hat','a scholar with {C} hair in wire spectacles and a taupe waistcoat','a young woman with {C} hair in a sage hooded cloak','a gentleman with {C} hair in a cream poet shirt','a young man with tousled {C} curls in a moss-green waistcoat','a melancholy heroine in a loose cream gown with her long {C} hair unbound,','a bride with {C} hair in a cream lace gown with a veil of flowering stems,','a young couple, a woman with {C} hair in a cream lace gown and a man with {M} hair in a taupe frock coat,','a small child with {C} hair in a cream pinafore','an aristocrat with {C} hair in a tailored dove-grey frock coat'];
 const HAIR=[['ash','Ash brown','ash-brown',3],['light','Light brown','light-brown',3],['dark','Dark brown','dark-brown',3],['chestnut','Chestnut','chestnut-brown',2],['honey','Honey blond','honey-blond',2],['ashb','Ash blond','ash-blond',2],['auburn','Auburn','auburn',1],['black','Near-black','near-black',0],['grey','Silver-grey','silver-grey',0]];
@@ -1046,7 +1115,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const opt=(v,n,on)=>`<option value="${esc(v)}"${on?' selected':''}>${esc(n)}</option>`;
 
 const KEY='da-prompt-gen-v1',HKEY='da-prompt-gen-hist-v1';
-const DEF={level:1,sub:'',setId:null,indoor:null,weave:true,decay:'random',lim:'none',fig:'surprise',occ:'random',cast:'random',pal:'under',bruise:'keep',fin:'story',ex:{},label:'',spg:'any',ar:'2:3',arIn:true,layer:null,dmig:2,cmood:'surprise',hair:'surprise',hair2:'surprise',decay1:'none',season:'none',nat:'none',keep:'none',fae:'any',mb:'off',mbStyle:'pinned',mbSw:true,mbIcons:false,grid:'men'};
+const DEF={level:1,sub:'',setId:null,indoor:null,weave:true,decay:'random',lim:'none',fig:'surprise',occ:'random',cast:'random',pal:'under',bruise:'keep',fin:'story',ex:{},label:'',spg:'any',ar:'2:3',arIn:true,layer:null,dmig:2,cmood:'surprise',nvk:'any',nvf:'any',nvp:null,hair:'surprise',hair2:'surprise',decay1:'none',season:'none',nat:'none',keep:'none',fae:'any',mb:'off',mbStyle:'pinned',mbSw:true,mbIcons:false,grid:'men'};
 let S=JSON.parse(JSON.stringify(DEF));
 let H=[];
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s){if(!s.dmig){s.decay1='none';s.decay='random';s.dmig=1;s.layer=null}if(s.dmig<2){s.season='none';s.nat='none';s.keep='none';s.lim='none';s.dmig=2;s.layer=null}S=Object.assign(S,s);
@@ -1127,6 +1196,7 @@ const CLASH=[[/ladder leaning in/,/ladder fallen/],[/sundial/,/sundial/],[/stone
 function agedFor(st){const ok=st.a.filter(a=>!CLASH.some(([p,q])=>p.test(S.sub.slice(st.t.length))&&q.test(a))&&!(S.lim==='on'&&/lantern/.test(a)));return pick(ok.length?ok:st.a)}
 function genLayer(){XK=null;
   const L={},F=feats();
+  if(S.fin==='nouv'){const n=S.nvp,ok=nvFresh()&&n.k==='a'?NVA[n.i][2]:NVPL.map(x=>x[0]);L.nf=pick(NVFR.slice(1))[0];const pk=pick(ok);L.np=NVPL.findIndex(x=>x[0]===pk);if(nvFresh()&&n.k==='p')S.label=NVPL[L.np][1];S.layer=L;return}
   if(S.fin==='bot'){S.layer=L;return}
   if(S.season!=='none')L.seaId=S.season==='random'?pick(SEA).id:S.season;L.seaK=Math.random();SEAROLL=L.seaId||null;
   if(S.setId!=null&&L.seaId){const st=SET[S.setId];if(S.sub.startsWith(st.t)&&!seaOk(S.sub.slice(st.t.length),L.seaId)){const ok=st.d.filter(d=>seaOk(d,L.seaId));S.sub=`${st.t}: ${list(shuf(ok).slice(0,3))}.`;$('sub').value=S.sub}}
@@ -1174,6 +1244,7 @@ const setOk=i=>!(S.level===1&&(S.season==='winter'||S.season==='xmas')&&MILD.tes
 const anySet=()=>pick(SET.map((x,i)=>i).filter(setOk));
 function surprise(){
   if(S.fin==='bot')pickSpec();
+  else if(S.fin==='nouv')pickNv();
   else useSetting(anySet());
 }
 
@@ -1187,7 +1258,7 @@ function renderControls(){
   const F=feats(),P=places(),inOnly=F.has('i')&&!F.has('o');
   const sn=s=>cap(s.t.replace(/^(an?|the) /i,''));
   $('set').innerHTML=opt('','From your subject',S.setId==null)+[['Indoors',1],['Outdoors',0]].map(([g,v])=>`<optgroup label="${g}">${SET.map((s,i)=>[s,i]).filter(([s])=>!!s.i===!!v).sort((a,b)=>sn(a[0]).localeCompare(sn(b[0]))).map(([s,i])=>opt(i,sn(s),S.setId===i)).join('')}</optgroup>`).join('');
-  $('set').disabled=S.fin==='bot';
+  $('set').disabled=noScene();
   $('ar').innerHTML=AR.map(a=>opt(a.v,a.n,arNow()===a.v)).join('');$('ar').disabled=S.fin==='crt';$('ar').title=S.fin==='crt'?'CRT is always 4:3':'';
   $('levels').innerHTML=LEVELS.map(l=>`<button type="button" class="lvb" data-k="level" data-v="${l.v}" aria-pressed="${S.level===l.v}"><small>Level ${l.v}</small><span>${esc(l.s)}</span></button>`).join('');
   $('lvHint').textContent=LEVELS[S.level-1].h;
@@ -1195,22 +1266,22 @@ function renderControls(){
   if(S.level===1){$('whoLab').textContent='Figure';w.dataset.s='fig';w.innerHTML=[['surprise','Surprise me'],['no','Nobody'],['yes','Anyone, with a natural gaze'],['sit','A little situation'],...FIGN.map((n,i)=>['f'+i,n])].map(([v,n])=>opt(v,n,S.fig===v)).join('')}
   if(S.level===2){$('whoLab').textContent='Whose things';w.dataset.s='occ';w.innerHTML=opt('random','Surprise me (someone who fits)',S.occ==='random')+OCC.map(o=>opt(o.id,o.n+(occFits(o,P,F)?'':' · doesn’t fit here'),S.occ===o.id)).join('')}
   if(S.level===3){$('whoLab').textContent='Who’s here';w.dataset.s='cast';w.innerHTML=opt('random','Surprise me',S.cast==='random')+CAST.map(c=>opt(c.id,c.n+(c.o&&inOnly?' · outdoors only':(c.re&&!c.re.test(S.sub))?' · needs a fountain':c.ind&&F.has('o')&&!F.has('i')?' · indoors only':c.w&&!F.has('w')?' · needs water':''),S.cast===c.id)).join('')}
-  w.disabled=S.fin==='bot';
+  w.disabled=noScene();
   const dn=S.level===1?DN1:Object.fromEntries(DKEYS.map(k=>[k,DECAY[k].n]));
   const dv=S.level===1?S.decay1:S.decay;$('decay').dataset.s=S.level===1?'decay1':'decay';
   $('decay').innerHTML=opt('none','None',dv==='none')+opt('random','Surprise me',dv==='random')+DKEYS.map(k=>opt(k,dn[k],dv===k)).join('');
   $('lim').innerHTML=Object.entries(LIM).map(([k,n])=>opt(k,k==='thr'?thrName():n,S.lim===k)).join('');
-  {const showH=S.level===1&&S.fin!=='bot'&&!['no','sit'].includes(S.fig),cp=S.fig==='f8',ho=v=>opt('surprise','Surprise me',v==='surprise')+HAIR.map(x=>opt(x[0],x[1],v===x[0])).join('');
+  {const nvP=S.fin==='nouv'&&nvFresh()&&S.nvp.k==='p',showH=nvP||S.level===1&&!noScene()&&!['no','sit'].includes(S.fig),cp=S.fin==='nouv'?nvP&&NVP[S.nvp.i][0]==='A couple':S.fig==='f8',ho=v=>opt('surprise','Surprise me',v==='surprise')+HAIR.map(x=>opt(x[0],x[1],v===x[0])).join('');
    $('hairF').style.display=showH?'':'none';$('hair2F').style.display=showH&&cp?'':'none';$('hairLab').textContent=cp?'Her hair':'Hair';
    $('hair').innerHTML=ho(S.hair);$('hair2').innerHTML=ho(S.hair2)}
-  $('cmoodF').style.display=S.level===1&&S.fig==='f8'&&S.fin!=='bot'?'':'none';
+  $('cmoodF').style.display=S.level===1&&S.fig==='f8'&&!noScene()?'':'none';
   $('cmood').innerHTML=CMOODS.map(([v,n])=>opt(v,n,S.cmood===v)).join('');
   $('faeF').style.display=S.level===3&&S.cast==='fae'?'':'none';
   $('fae').innerHTML=[['any','Any'],['f','Female'],['m','Male']].map(([v,n])=>opt(v,n,S.fae===v)).join('');
   $('season').innerHTML=opt('none','None',S.season==='none')+opt('random','Surprise me',S.season==='random')+SEA.map(s=>opt(s.id,s.n,S.season===s.id)).join('');
   $('nat').innerHTML=opt('none','None',S.nat==='none')+opt('random','Surprise me (fits the scene)',S.nat==='random')+NAT.map(n=>opt(n.id,n.n+(natP(n,S.level,F)?'':' · doesn’t fit here'),S.nat===n.id)).join('');
   $('keep').innerHTML=opt('none','None',S.keep==='none')+opt('random','Surprise me',S.keep==='random')+KEEP.map(k=>opt(k.id,k.n,S.keep===k.id)).join('');
-  for(const id of ['season','nat','keep'])$(id).disabled=S.fin==='bot';
+  for(const id of ['season','nat','keep'])$(id).disabled=noScene();
   $('decayHint').style.display=S.level===1?'':'none';
   $('lim').disabled=S.level<2;$('limHint').style.display=S.level<2?'':'none';
   $('sceneSum').textContent=S.weave?'':'· off';
@@ -1221,18 +1292,23 @@ function renderControls(){
   $('fin').innerHTML=`<optgroup label="Level 1 media">${FIN.filter(f=>f.g===1).map(fl).join('')}</optgroup><optgroup label="Level 2–3 media">${FIN.filter(f=>f.g===2).map(fl).join('')}</optgroup>`;
   const f=FIN.find(x=>x.id===S.fin);
   let fo='';
-  if(f.id==='bot'){
+  if(f.id==='nouv'){
+    const k=S.nvk||'any',cur=nvFresh()?S.nvp:null,L=k==='p'?NVP:k==='a'?NVA:null;
+    fo+=`<div class="g2" style="margin:10px 0 0"><div class="fld" style="margin:0"><label for="nvk">Panel of</label><select id="nvk">${NVK.map(([v,n])=>opt(v,n,k===v)).join('')}</select></div><div class="fld" style="margin:0"><label for="nvf">Frame</label><select id="nvf" data-s="nvf">${NVFR.map(([v,n])=>opt(v,n,(S.nvf||'any')===v)).join('')}</select></div></div>`;
+    if(L)fo+=`<div class="fld" style="margin:10px 0 0"><div class="lh"><label for="nvi">${k==='p'?'Who':'Which animal'}</label><button class="lk" id="randNv" type="button">Random</button></div><select id="nvi">${cur&&cur.k===k?'':opt('','Your own',true)}${L.map((x,i)=>[x[0],i]).sort((a,b)=>k==='a'?a[0].localeCompare(b[0]):0).map(([n,i])=>opt(i,n,!!cur&&cur.k===k&&cur.i===i)).join('')}</select></div>`;
+  }
+  if(f.id==='bot'||f.id==='nouv'&&S.nvk==='b'){
     const ci=curSpec(),so=(x,k)=>opt(k,`${x.c} (${x.l})`,ci===k),srt=a=>a.sort((a,b)=>a[0].c.localeCompare(b[0].c));
     const all=SPEC.map((x,k)=>[x,k]);
     const list_=S.spg&&S.spg!=='any'?srt(all.filter(([x])=>x.g.includes(S.spg))).map(([x,k])=>so(x,k)).join(''):SPG.slice(1).map(([g,n])=>`<optgroup label="${n}">${srt(all.filter(([x])=>x.g[0]===g)).map(([x,k])=>so(x,k)).join('')}</optgroup>`).join('');
     fo+=`<div class="g2" style="margin:10px 0 0"><div class="fld" style="margin:0"><label for="spg">Specimen group</label><select id="spg">${SPG.map(([v,n])=>opt(v,n,(S.spg||'any')===v)).join('')}</select></div><div class="fld" style="margin:0"><div class="lh"><label for="spec">Specimen</label><button class="lk" id="randSpec" type="button">Random specimen</button></div><select id="spec">${ci<0?opt('','Your own',true):''}${list_}</select></div></div>`;
   }
-  if(f.id==='bot')fo+=`<div class="fld" style="margin:10px 0 0"><label for="label">Label text</label><input type="text" id="label" value="${esc(S.label)}" placeholder="e.g. Fatsia japonica"></div>`;
+  if(f.id==='bot'||f.id==='nouv'&&exOn('nouv',f.x[1]))fo+=`<div class="fld" style="margin:10px 0 0"><label for="label">${f.id==='bot'?'Label text':'Lettering'}</label><input type="text" id="label" value="${esc(S.label)}" placeholder="e.g. Fatsia japonica"></div>`;
   if(f.x)fo+=`<div class="xr">${f.x.map(x=>`<label class="chk"><input type="checkbox" data-x="${f.id}.${x.id}" ${exOn(f.id,x)?'checked':''}> ${esc(x.l)}</label>`).join('')}</div>`;
   $('finOpt').innerHTML=fo;
-  $('mb').innerHTML=[['off','Single image'],['collage','Mood board collage'],['grid','Grid of panels']].map(([v,n])=>opt(v,n,S.mb===v)).join('');$('mb').disabled=S.fin==='bot';
+  $('mb').innerHTML=[['off','Single image'],['collage','Mood board collage'],['grid','Grid of panels']].map(([v,n])=>opt(v,n,S.mb===v)).join('');$('mb').disabled=noScene();
   {let mo='';if(S.mb==='collage')mo=`<div class="fld" style="margin:10px 0 0"><label for="mbStyle">Board style</label><select id="mbStyle" data-s="mbStyle">${[['pinned','Pinned to linen'],['layered','Layered scrapbook, edge to edge']].map(([v,n])=>opt(v,n,S.mbStyle===v)).join('')}</select></div>${S.mbStyle!=='layered'?`<label class="chk"><input type="checkbox" id="mbIcons"${S.mbIcons?' checked':''}> Leave empty space for icons</label>`:''}<label class="chk"><input type="checkbox" id="mbSw"${S.mbSw?' checked':''}> Paint swatch strip in the recipe’s colors</label>`;if(S.mb==='grid')mo=`<div class="fld" style="margin:10px 0 0"><label for="grid">Grid of</label><select id="grid" data-s="grid">${GRIDK.map(([v,n])=>opt(v,n,S.grid===v)).join('')}</select></div>`;$('mbOpt').innerHTML=mo;
-   $('mbHint').textContent=S.fin==='bot'?'Not available with the botanical plate finish.':S.mb==='collage'?'Built from your setting, level, recipe and decay. At Level 3, only one picture is wrong.':S.mb==='grid'?`${dims().join(' × ')} panels at this aspect ratio. Level 2 shows what each one left behind; Level 3 makes one panel wrong.`:'Mood boards and grids make good wallpapers.'}
+   $('mbHint').textContent=noScene()?`Not available with the ${S.fin==='bot'?'botanical plate':'Art Nouveau'} finish.`:S.mb==='collage'?'Built from your setting, level, recipe and decay. At Level 3, only one picture is wrong.':S.mb==='grid'?`${dims().join(' × ')} panels at this aspect ratio. Level 2 shows what each one left behind; Level 3 makes one panel wrong.`:'Mood boards and grids make good wallpapers.'}
   $('weave').checked=S.weave;$('arIn').checked=S.arIn;
   if($('sub').value!==S.sub)$('sub').value=S.sub;
 }
@@ -1242,8 +1318,8 @@ function renderControls(){
  // Surprise me stays a little mystery until it's opened; picking someone yourself shows nothing, since you already know.
  const noWho=t=>(t||'').replace(/^Left behind by [^|]* \| /,'').replace(/^Left behind by .*?, scattered in/,'Scattered in').replace(/^Left behind by [^:]*: /,'Scattered in different places around the scene: ');
  const whoIn=t=>((t||'').match(/^Left behind by (.*?)(?: \||, scattered in|: )/)||[])[1]||'';
- const whoNow=()=>S.level===2&&S.weave&&S.fin!=='bot'&&!(S.mb&&S.mb!=='off')?whoIn((S.layer||{}).occ):'';
- function build(){if(S.mb&&S.mb!=='off'&&S.fin!=='bot')return buildBoard();
+ const whoNow=()=>S.level===2&&S.weave&&!noScene()&&!(S.mb&&S.mb!=='off')?whoIn((S.layer||{}).occ):'';
+ function build(){if(S.fin==='nouv')return buildNouv();if(S.mb&&S.mb!=='off'&&!noScene())return buildBoard();
   const p=PAL.find(x=>x.id===S.pal),f=FIN.find(x=>x.id===S.fin),L=S.layer||{};
   let op=p.o;const sz=L.seaId;
   if(sz&&sz!=='summer')op=op.replace('flat late-summer daylight','flat daylight');
@@ -1448,6 +1524,7 @@ function lint(){
   while((m=PINKY.exec(t))){if(!SAFE.test(m[1])){n.push(['w',`<b>${esc(m[2])}</b> will likely come out pink. Name the color, like “pale cream climbing roses.”`]);break}}
   PROPS.lastIndex=0;
   while((m=PROPS.exec(t))){if(!PSAFE.test(m[1])){n.push(['w',`<b>${esc(m[2])}</b>: small props like china and embroidery tend to come out with pink florals. Name the color and pattern, like “plain cream teacups with sage-green rims.”`]);break}}
+  if(f==='nouv'){n.push(['i',`If a panel comes out bright or glossy, try Foxed Page or Bruise. If it comes out like a painting, keep the subject short.`]);return n}
   const fn=FIN.find(x=>x.id===f).n;
   if(S.level===1&&FIN.find(x=>x.id===f).g===2)n.push(['w',`<b>${fn}</b> is mostly a Level 2–3 medium. Level 1 leans on oil, storybook, botanical, early photos and VHS.`]);
   const softC=S.level===3&&S.weave&&midNow(L);
@@ -1484,7 +1561,7 @@ function update(){
   for(const im of $('wash').querySelectorAll('img'))im.classList.toggle('on',+im.dataset.l===S.level);
   $('strip').innerHTML=cols(p).map(c=>`<i style="background:${C[c]}"></i>`).join('');
   $('meta').innerHTML=[`Level ${S.level}`,p.n,f,arNow(),`${pr.split(/\s+/).length} words`].map(x=>`<span>${esc(x)}</span>`).join('');
-  const n=S.mb&&S.mb!=='off'&&S.fin!=='bot'?boardLint():lint();
+  const n=S.mb&&S.mb!=='off'&&!noScene()?boardLint():lint();
   $('notes').innerHTML=n.length?`<ul>${n.map(([k,h])=>`<li class="${k==='w'?'warn':''}">${h}</li>`).join('')}</ul>`:`<p class="ok">Clean. Nothing to flag on this one.</p>`;
   $('savedN').textContent=H.length?`(${H.length})`:'';
   store();
@@ -1501,13 +1578,18 @@ async function copy(text,btn,el){
   setTimeout(()=>btn.textContent=old,1600);
 }
 
+// Moving between the one-subject finishes and the scene finishes swaps the subject too, unless she typed it herself.
+function finSwitched(was){if(was===S.fin)return;const own=S.setId==null&&S.sub.trim()&&!nvFresh()&&curSpec()<0;
+  if(S.fin==='nouv'){S.level=1;if(!own)pickNv();else{S.setId=null;S.indoor=null}}
+  else if(S.fin==='bot'){if(!own)pickSpec();S.setId=null;S.indoor=null}
+  else if(was==='nouv'&&!own)useSetting(anySet())}
 const LAYER_KEYS=['mb','grid','hair','hair2','cmood','level','decay','decay1','fig','occ','cast','fin','season','nat','keep','fae'];
 document.addEventListener('click',e=>{
   const c=e.target.closest('[data-k]');
   if(c){
     const k=c.dataset.k;let v=c.dataset.v;if(k==='level')v=+v;
     S[k]=v;
-    if(k==='level'&&!REC[v].includes(S.fin))S.fin=REC[v][0];
+    const was=S.fin;if(k==='level'&&!REC[v].includes(S.fin)){S.fin=REC[v][0];if(was==='nouv')finSwitched(was)}
     if(LAYER_KEYS.includes(k))genLayer();
     renderControls();update();return;
   }
@@ -1518,19 +1600,20 @@ document.addEventListener('click',e=>{
 document.addEventListener('change',e=>{
   const s=e.target.dataset.s;
   if(s){
-    S[s]=e.target.value;
-    if(s==='fin'&&S.fin==='bot'){if(S.setId!=null||!S.sub.trim())pickSpec();S.setId=null;S.indoor=null}
+    const was=S.fin;S[s]=e.target.value;
+    if(s==='fin')finSwitched(was);
+    if((s==='hair'||s==='hair2')&&S.fin==='nouv'){if(nvFresh()&&S.nvp.k==='p'){S.nvp.h=hairPick(S.hair);S.nvp.h2=hairPick(S.hair2);S.sub=S.nvp.txt=nvText()}renderControls();update();return}
     if(LAYER_KEYS.includes(s))genLayer();
     renderControls();update();return;
   }
-  const x=e.target.dataset.x;if(x){S.ex[x]=e.target.checked;update();return}
+  const x=e.target.dataset.x;if(x){S.ex[x]=e.target.checked;if(x==='nouv.name')renderControls();update();return}
 });
 $('set').addEventListener('change',e=>{
   const v=e.target.value;
   if(v===''){S.setId=null;S.indoor=null;genLayer()}else useSetting(+v);
   renderControls();update();
 });
-$('randSet').addEventListener('click',()=>{if(S.fin==='bot'){pickSpec();renderControls();update();return}useSetting(anySet());renderControls();update()});
+$('randSet').addEventListener('click',()=>{if(noScene()){surprise();renderControls();update();return}useSetting(anySet());renderControls();update()});
 $('sub').addEventListener('input',e=>{S.sub=e.target.value;if(!S.sub.trim()){S.setId=null;S.indoor=null}update()});
 function layerFits(){
   const L=S.layer||{},txt=[L.decay,L.fig,L.occ,L.cast].filter(Boolean).join(' '),F=feats();
@@ -1542,10 +1625,12 @@ document.addEventListener('input',e=>{if(e.target.id==='label'){S.label=e.target
 $('weave').addEventListener('change',e=>{S.weave=e.target.checked;renderControls();update()});
 $('arIn').addEventListener('change',e=>{S.arIn=e.target.checked;update()});
 document.addEventListener('change',e=>{
-  if(e.target.id==='spg'){S.spg=e.target.value;const ci=curSpec();if(ci<0||!specPool().includes(SPEC[ci]))pickSpec();renderControls();update();return}
-  if(e.target.id==='spec'){if(e.target.value!=='')pickSpec(+e.target.value);renderControls();update();return}
+  if(e.target.id==='spg'){S.spg=e.target.value;const ci=curSpec();if(ci<0||!specPool().includes(SPEC[ci]))(S.fin==='nouv'?pickNv('b'):pickSpec());renderControls();update();return}
+  if(e.target.id==='nvk'){S.nvk=e.target.value;if(S.nvk==='any'||!nvFresh()||S.nvp.k!==S.nvk)pickNv();renderControls();update();return}
+  if(e.target.id==='nvi'){if(e.target.value!=='')pickNv(S.nvk,+e.target.value);renderControls();update();return}
+  if(e.target.id==='spec'){if(e.target.value!=='')(S.fin==='nouv'?pickNv('b',+e.target.value):pickSpec(+e.target.value));renderControls();update();return}
 });
-document.addEventListener('click',e=>{if(e.target.id==='randSpec'){pickSpec();renderControls();update()}});
+document.addEventListener('click',e=>{if(e.target.id==='randSpec'){S.fin==='nouv'?pickNv('b'):pickSpec();renderControls();update()}if(e.target.id==='randNv'){pickNv();renderControls();update()}});
 document.addEventListener('change',e=>{if(e.target.id==='mbSw'){S.mbSw=e.target.checked;update()}if(e.target.id==='mbIcons'){S.mbIcons=e.target.checked;update()}});
 $('clear').addEventListener('click',()=>{S.sub='';S.setId=null;S.indoor=null;genLayer();renderControls();update();$('sub').focus()});
 $('reroll').addEventListener('click',()=>{
@@ -1586,7 +1671,7 @@ function chainOf(key,F){
 }
 function triFin(lv,F){const ins=F.has('i')&&!F.has('o'),P={1:['oil','story','auto','s70','vhs'],2:ins?['cam','disp','crt','s70','vhs']:['trail','disp','cam','crt','s70','vhs'],3:ins?['cam','cam','crt','disp','vhs']:['trail','trail','cam','cam','crt','disp','vhs']};return pick(P[lv])}
 function tri(){
-  if(S.fin==='bot'){$('triOut').innerHTML='<p class="m">The botanical plate is Level 1 only. Pick another finish for all three levels.</p>';return}
+  if(noScene()){$('triOut').innerHTML='<p class="m">'+(S.fin==='bot'?'The botanical plate':'The Art Nouveau panel')+' is Level 1 only. Pick another finish for all three levels.</p>';return}
   if(S.mb!=='off'){const kp={level:S.level,fin:S.fin},F=feats(),out=[];if(!S.board)genBoard();for(const lv of [1,2,3]){S.level=lv;S.fin=REC[lv].includes(kp.fin)?kp.fin:triFin(lv,F);out.push({lv,f:FIN.find(x=>x.id===S.fin).n+(S.fin==='crt'&&S.ar!=='4:3'?' · 4:3':''),t:build()})}S.level=kp.level;S.fin=kp.fin;$('triOut').innerHTML=`<h3>Same ${S.mb==='grid'?'grid':'board'}, three levels</h3>`+out.map((o,i)=>`<div class="m">${esc(LEVELS[o.lv-1].n)} · ${esc(o.f)}</div><div class="tp" id="tri${i}">${esc(o.t)}</div><button class="btn" data-tc="${i}" type="button">Copy</button>`).join('');return}
   if(!S.weave){$('triOut').innerHTML='<p class="m">Turn on “Weave these into the prompt” under Scene details first. The three versions are built from those details.</p>';return}
   const keep={level:S.level,fin:S.fin,layer:S.layer},out=[],F=feats(),L0=S.layer||{};
@@ -1631,11 +1716,11 @@ function strips(n){
   SN=n||SN;
   if(S.fin==='crt'){$('triOut').innerHTML='<p class="m">CRT is always 4:3, and strips need a tall frame. Pick another finish for a strip series.</p>';return}
   if(S.mb!=='off'){$('triOut').innerHTML='<p class="m">Strip series works with Single image. Switch Format back to Single image first.</p>';return}
-  const keep={sub:S.sub,setId:S.setId,indoor:S.indoor,layer:S.layer,ar:S.ar,arIn:S.arIn,label:S.label},F0=feats(),ins=F0.has('i')&&!F0.has('o');
+  const keep={sub:S.sub,setId:S.setId,indoor:S.indoor,layer:S.layer,ar:S.ar,arIn:S.arIn,label:S.label,nvp:S.nvp},F0=feats(),ins=F0.has('i')&&!F0.has('o');
   let idx=[];
-  if(S.fin!=='bot'){idx=shuf(SET.map((x,i)=>i).filter(i=>!!SET[i].i===ins&&i!==keep.setId&&setOk(i)));if(keep.setId!=null)idx.unshift(keep.setId)}
+  if(!noScene()){idx=shuf(SET.map((x,i)=>i).filter(i=>!!SET[i].i===ins&&i!==keep.setId&&setOk(i)));if(keep.setId!=null)idx.unshift(keep.setId)}
   S.ar='9:16';S.arIn=false;const out=[],seaK=Math.random();DECK={};
-  const usedL=new Set();for(let k=0;k<SN;k++){if(S.fin==='bot'){for(let t=0;t<30;t++){pickSpec();if(!usedL.has(S.label))break}usedL.add(S.label)}else{useSetting(idx[k%idx.length]);if(!ins)S.layer.seaK=seaK}out.push({n:S.fin==='bot'?S.label:cap(SET[S.setId].t.replace(/^(an?|the) /i,'')),t:build()+' '+STRIPT})}
+  const usedL=new Set();for(let k=0;k<SN;k++){if(S.fin==='bot'){for(let t=0;t<30;t++){pickSpec();if(!usedL.has(S.label))break}usedL.add(S.label)}else if(S.fin==='nouv'){const nk=keep.nvp?keep.nvp.k:S.nvk;for(let t=0;t<40;t++){pickNv(nk);if(!usedL.has(S.sub.slice(0,60)))break}usedL.add(S.sub.slice(0,60))}else{useSetting(idx[k%idx.length]);if(!ins)S.layer.seaK=seaK}out.push({n:S.fin==='bot'?S.label:S.fin==='nouv'?(S.nvp.k==='p'?NVP[S.nvp.i][0]:S.label):cap(SET[S.setId].t.replace(/^(an?|the) /i,'')),t:build()+' '+STRIPT})}
   DECK=null;Object.assign(S,keep);$('sub').value=S.sub;update();
   $('triOut').innerHTML='<h3>Strip series</h3><p class="m">For X\u2019s swipeable row of tall strips. Render each one at 9:16, then crop them all to 1:5 below and post them in order.</p>'
    +'<div class="sn">'+[6,8,10,12].map(k=>`<button class="btn${k===SN?' on':''}" data-sn="${k}" type="button">${k} strips</button>`).join('')+'</div>'
@@ -1680,7 +1765,7 @@ document.addEventListener('change',async e=>{
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-sv]');if(!b)return;
   if(b.dataset.sv==='all')await saveFile('drowned-arcadia-strips.zip',await zipOf(CROPS));else{const f=CROPS[+b.dataset.sv];if(f)await saveFile(f.name,f.blob)}});
 $('rollAll').addEventListener('click',()=>{
-  S.level=pick([1,2,3]);S.pal=pick(PAL).id;S.fin=S.level===3&&Math.random()<.25?pick(SOFT3):pick(S.level===3?[...BEST3,...BEST3,'crt','disp','vhs']:REC[S.level]);
+  S.level=pick([1,2,3]);S.pal=pick(PAL).id;S.fin=S.level===3&&Math.random()<.25?pick(SOFT3):pick(S.level===3?[...BEST3,...BEST3,'crt','disp','vhs']:REC[S.level].filter(f=>!NEWFIN.includes(f)));
   S.ar=pick(AR).v;S.decay='random';S.lim=S.level>=2&&Math.random()<.5?pick(['acc','thr','on','nob']):'none';
   S.fig='surprise';S.occ='random';S.cast='random';S.weave=true;S.fae='any';S.spg='any';
   // Her call (Dec 17): Nature and animals and Keepsake stay at None unless she picks them; the season follows the calendar.
