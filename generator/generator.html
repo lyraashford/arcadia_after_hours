@@ -1294,14 +1294,14 @@ function renderControls(){
   let fo='';
   if(f.id==='nouv'){
     const k=S.nvk||'any',cur=nvFresh()?S.nvp:null,L=k==='p'?NVP:k==='a'?NVA:null;
-    fo+=`<div class="g2" style="margin:10px 0 0"><div class="fld" style="margin:0"><label for="nvk">Panel of</label><select id="nvk">${NVK.map(([v,n])=>opt(v,n,k===v)).join('')}</select></div><div class="fld" style="margin:0"><label for="nvf">Frame</label><select id="nvf" data-s="nvf">${NVFR.map(([v,n])=>opt(v,n,(S.nvf||'any')===v)).join('')}</select></div></div>`;
+    fo+=`<div class="g2" style="margin:10px 0 0;row-gap:12px"><div class="fld" style="margin:0"><label for="nvk">Panel of</label><select id="nvk">${NVK.map(([v,n])=>opt(v,n,k===v)).join('')}</select></div><div class="fld" style="margin:0"><label for="nvf">Frame</label><select id="nvf" data-s="nvf">${NVFR.map(([v,n])=>opt(v,n,(S.nvf||'any')===v)).join('')}</select></div></div>`;
     if(L)fo+=`<div class="fld" style="margin:10px 0 0"><div class="lh"><label for="nvi">${k==='p'?'Who':'Which animal'}</label><button class="lk" id="randNv" type="button">Random</button></div><select id="nvi">${cur&&cur.k===k?'':opt('','Your own',true)}${L.map((x,i)=>[x[0],i]).sort((a,b)=>k==='a'?a[0].localeCompare(b[0]):0).map(([n,i])=>opt(i,n,!!cur&&cur.k===k&&cur.i===i)).join('')}</select></div>`;
   }
   if(f.id==='bot'||f.id==='nouv'&&S.nvk==='b'){
     const ci=curSpec(),so=(x,k)=>opt(k,`${x.c} (${x.l})`,ci===k),srt=a=>a.sort((a,b)=>a[0].c.localeCompare(b[0].c));
     const all=SPEC.map((x,k)=>[x,k]);
     const list_=S.spg&&S.spg!=='any'?srt(all.filter(([x])=>x.g.includes(S.spg))).map(([x,k])=>so(x,k)).join(''):SPG.slice(1).map(([g,n])=>`<optgroup label="${n}">${srt(all.filter(([x])=>x.g[0]===g)).map(([x,k])=>so(x,k)).join('')}</optgroup>`).join('');
-    fo+=`<div class="g2" style="margin:10px 0 0"><div class="fld" style="margin:0"><label for="spg">Specimen group</label><select id="spg">${SPG.map(([v,n])=>opt(v,n,(S.spg||'any')===v)).join('')}</select></div><div class="fld" style="margin:0"><div class="lh"><label for="spec">Specimen</label><button class="lk" id="randSpec" type="button">Random specimen</button></div><select id="spec">${ci<0?opt('','Your own',true):''}${list_}</select></div></div>`;
+    fo+=`<div class="g2" style="margin:10px 0 0;row-gap:12px"><div class="fld" style="margin:0"><label for="spg">Specimen group</label><select id="spg">${SPG.map(([v,n])=>opt(v,n,(S.spg||'any')===v)).join('')}</select></div><div class="fld" style="margin:0"><div class="lh"><label for="spec">Specimen</label><button class="lk" id="randSpec" type="button">Random specimen</button></div><select id="spec">${ci<0?opt('','Your own',true):''}${list_}</select></div></div>`;
   }
   if(f.id==='bot'||f.id==='nouv'&&exOn('nouv',f.x[1]))fo+=`<div class="fld" style="margin:10px 0 0"><label for="label">${f.id==='bot'?'Label text':'Lettering'}</label><input type="text" id="label" value="${esc(S.label)}" placeholder="e.g. Fatsia japonica"></div>`;
   if(f.x)fo+=`<div class="xr">${f.x.map(x=>`<label class="chk"><input type="checkbox" data-x="${f.id}.${x.id}" ${exOn(f.id,x)?'checked':''}> ${esc(x.l)}</label>`).join('')}</div>`;
