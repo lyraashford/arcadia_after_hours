@@ -732,7 +732,7 @@ const OX={
  moth:['a clouded glass killing jar with a crumbling cork stopper','warped cork boards with a few brittle wings still pinned flat','a magnifying glass on a dull, corroded brass stand'],
  bee:['a tin bee smoker dark with old soot','a weathered wooden frame of empty comb, dark and crumbling','canvas gloves gone stiff in the shape of hands'],
  baker:['a basket of shriveled loaves','a chipped cream mixing bowl crusted with dried dough','a bread tin gone to rust on the cooling rack'],
- painter:['a paint smock hung on the easel, stiff with old paint','a clouded jar of turpentine gone dark, with a skin on top','a moth-eaten straw hat spattered with old paint'],
+ painter:['a paint smock dropped in a heap, stiff with old paint','a clouded jar of turpentine gone dark, with a skin on top','a moth-eaten straw hat spattered with old paint'],
  poet:['a candle stub on a chipped cream saucer, old wax run over the edge','a worn book of poems lying face down, its spine split','a clouded, empty wine bottle lying on its side'],
  vanity:['a matted powder puff in an open silver powder box, its metal dull and pitted','yellowed evening gloves draped over the mirror','a frayed, faded sage hair ribbon caught on the chair back'],
  water:['a stiff, water-stained linen towel dropped in a heap','yellowed stockings rolled up and tucked inside a cracked leather shoe','a broken wicker basket holding a swollen book and a shriveled apple core'],
@@ -837,7 +837,7 @@ const NAT=[
  {id:'ferns',n:'Ferns',o:'ferns crowding every edge',i1:'potted ferns on every sill',i:'ferns growing up through the floorboards'},
  {id:'foxg',n:'Cream foxgloves',o:'tall pale cream foxgloves',i1:'pale cream foxgloves in a stoneware jug',i:'dead foxgloves in a stoneware jug, gone brown and papery'},
  {id:'moss',n:'Moss',o:'cushions of soft green moss on stone and roots',i:'moss spreading across the floor and up the furniture legs'}];
-const SEAX={winter:/foxglove|blossom|wildflower|seed ?heads?|windfall|hanging pears|lil(y|ies)|irises|pollen|dew|butterfl|golden at the tips|gone to seed|half full|straw hat with a sage ribbon|wicker chairs|croquet|sun-warmed|picnic/i,spring:/windfall|seed ?heads?|copper-brown leaves|hanging pears|gone to seed|half full|snow|frost/i,summer:/windfall|copper-brown|blossom|snow|frost/i,autumn:/blossom|foxglove|irises|fresh green|snow|butterfl|wildflower|pollen/i};SEAX.xmas=SEAX.winter;
+const SEAX={winter:/foxglove|blossom|wildflower|seed ?heads?|windfall|hanging pears|lil(y|ies)|irises|pollen|dew|butterfl|golden at the tips|gone to seed|half full|straw hat with a sage ribbon|sun-warmed/i,spring:/windfall|seed ?heads?|copper-brown leaves|hanging pears|gone to seed|half full|snow|frost/i,summer:/windfall|copper-brown|blossom|snow|frost/i,autumn:/blossom|foxglove|irises|fresh green|snow|butterfl|wildflower|pollen/i};SEAX.xmas=SEAX.winter;
 const seaOk=(t,s)=>!t||!s||!SEAX[s]||!SEAX[s].test(t);
 // Her call (Dec 17): seasons follow today's date (Northern Hemisphere) about 4 times in 5, otherwise another season.
 // Victorian Christmas only Dec 1–25 (about 1 in 4 at Level 1, 1 in 10 at Levels 2–3).
