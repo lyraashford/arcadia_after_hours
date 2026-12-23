@@ -1254,7 +1254,7 @@ function renderControls(){
   const out=[op];let figI=-1;
   let sub=S.sub.trim().replace(/\s+/g,' ');
   if(S.level>=2&&S.setId!=null&&sub.startsWith(SET[S.setId].t))sub=ageMetal(loosen(sub,SET[S.setId],L.seaId));
-  if(sub){sub=cap(sub);if(!/[.!?"')]$/.test(sub))sub+='.';out.push(sub)}
+  if(sub){sub=cap(sub);if(!/[.!?"')]$/.test(sub))sub+='.';out.push(sub+paperLine(sub))}
   if(S.weave){
     const F=feats();
     if(L.decay)out.push(cap(L.decay)+'.');
@@ -1293,6 +1293,14 @@ const CALM=[['smirking at the viewer','looking at the viewer with a soft, quiet 
 const calmFace=t=>S.fin==='story'?t:CALM.reduce((x,[a,b])=>x.replace(a,b),t);
 // Last look at each line (Dec 23): words that are right for most places, corrected for this one.
 const HARDFLOOR=/^(A Victorian glasshouse|A Victorian fernery|An old European mineral spa|A natural history museum|A small country chapel|A country-house bathing room|The back stairs|A farmhouse kitchen|A woodland cottage kitchen|The back room of a village bakery|A potting shed)/;
+// Every papered room names its wallpaper (Dec 23, her yes): left alone, the image model reaches for pink florals. Rooms that
+// wouldn't be papered (tile, stone, glass, wood paneling, shop shelving) say nothing, and so does a scene that already mentions its walls.
+const PAPER=[['A Victorian parlor','cream, with a faded sage-green pattern of leaves and vines'],['A private library','a tone-on-tone cream damask'],['A music room','a faded sage damask'],
+ ['An attic sewing room','plain faded cream with a small sage-green leaf pattern'],['A Victorian bedroom','muted olive and cream, in a fern-and-leaf pattern'],['A long enfilade','faded cream and sage, a little different in each room'],
+ ['A small writing room','muted olive and cream, in a fern-and-leaf pattern'],['A Victorian dressing room','cream, with a faded sage-green pattern of leaves and vines'],['A faded seaside hotel','faded cream with thin sage-green stripes'],
+ ['A millinery shop','faded cream with thin sage-green stripes'],['A small village tea room','cream, with a small faded sage-green leaf pattern'],['An upstairs embroidery workroom','plain faded cream with a small sage-green leaf pattern'],
+ ['A village dressmaker’s fitting room','faded cream with thin sage-green stripes'],['A long gallery hung','a faded sage damask'],['An attic nursery','cream, with a faded sage-green pattern of leaves and vines']];
+function paperLine(sub){const x=PAPER.find(p=>sub.startsWith(p[0]));return !x||/wallpaper|\bpapered\b|\b(pink|red|blue|green|sage|olive|cream|white|grey|gray|yellow|painted|plaster|brick|stone|paneled) walls\b/i.test(sub)?'':` The wallpaper is ${x[1]}.`}
 function settle(t,L){const F=feats(),ins=F.has('i')&&!F.has('o'),out=F.has('o')&&!F.has('i'),st=S.setId!=null&&S.sub.startsWith(SET[S.setId].t)?SET[S.setId].t:'',sz=L.seaId,cold=sz==='winter'||sz==='xmas';
   // Her call (Dec 23): a room has no "far away", so indoors the distance is the far end of it.
   if(ins)t=t.replace('Small in the frame, far away:','Small in the frame, '+(/^The back stairs/.test(st)?'at the far end of the landing':/^A long enfilade/.test(st)?'in the farthest room':'at the far end of the room')+', softened by the pale haze between them and the viewer:');
@@ -1390,6 +1398,7 @@ function buildBoard(){
   if(S.mbSw)out.push(`A torn strip of watercolor paint swatches tucked in among them in ${list(cols(p).map(c=>CN[c].toLowerCase()))}.`);
   out.push(`Every picture ${medP(med)}.`);
  }
+ if(/parlor|library|bedroom|dressing room|nursery|hallway|hotel|gallery|enfilade|doorways|music room|sewing room|writing room|tea room|a room of|piano|window seat/i.test(out.join(' ')))out.push('Any wallpaper in the pictures is cream and sage.');
  if(MODERN[S.fin])out.push('Everything in the pictures is Victorian, from around the 1880s, and anyone in them wears authentic late-Victorian clothing.');
  let sh=p.sh;if(p.id==='bruise'&&S.bruise==='brown')sh='Slate and dusty brown-mauve only in the deepest shadows.';if(p.id==='bruise'&&S.bruise==='drop')sh='Slate and mahogany only in the deepest shadows.';
  out.push(sh);
