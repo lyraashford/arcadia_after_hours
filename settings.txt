@@ -47,6 +47,10 @@ MAX_PLATES=1
 # and waits until you tick "Post it". false = it writes them and posts straight away.
 OWN_PREVIEW=true
 
+# true = from December 20 through the end of December 25, approved Christmas images post before everything
+# else, whatever their level. The rest of the year this does nothing.
+CHRISTMAS_FIRST=true
+
 # Hashtags: none = no hashtags at all (current), brand = BASE_HASHTAG only, on = BASE_HASHTAG plus one more
 # picked per post from src/style.mjs. Hashtags you type at the end of your own caption always post.
 HASHTAGS=none

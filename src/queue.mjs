@@ -56,6 +56,14 @@ export function parseBatch(body, { dryRun = false } = {}) {
   return items;
 }
 
+// The numbers of the images whose prompt has Christmas in it, read from the issue's Prompts section.
+// Same test as the captions: a plate rolled in the Christmas season with nothing Christmas in it doesn't count.
+export function christmasNumbers(body) {
+  const out = new Set();
+  for (const m of body.matchAll(/^\*\*#(\d{2})\.\*\*(.*)$/gm)) if (/\bchristmas\b/i.test(m[2])) out.add(m[1]);
+  return out;
+}
+
 export function markPosted(body, n, note, { dryRun = false } = {}) {
   const done = dryRun ? /✅|🧪/ : /✅/;
   const lines = body.replace(/\r\n/g, '\n').split('\n');

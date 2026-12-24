@@ -55,6 +55,7 @@ export const cfg = {
   // An unapproved batch stays open this long before it's closed.
   batchLifeHours: +v('BATCH_LIFE_HOURS', '22'),
   closeBatches: v('CLOSE_BATCHES', 'false') === 'true',
+  christmasFirst: v('CHRISTMAS_FIRST', 'true') !== 'false',
   // Daily reply ideas (replies.mjs). 0 turns them off.
   replyIdeas: Math.max(0, Math.min(30, parseInt(v('REPLY_IDEAS', '15'), 10) || 0)),
   replyHour: +v('REPLY_HOUR', '9'),

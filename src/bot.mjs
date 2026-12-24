@@ -12,7 +12,7 @@ import { usesOAuth2, accessToken } from './xauth.mjs';
 import * as inbox from './inbox.mjs';
 import { repliesDue, makeReplyIdeas } from './replies.mjs';
 import * as gh from './github.mjs';
-import { formatBatch, parseBatch, markPosted, isBatch, tagOf, restoreImages } from './queue.mjs';
+import { formatBatch, parseBatch, markPosted, isBatch, tagOf, restoreImages, christmasNumbers } from './queue.mjs';
 import { TAGS, FINISH_TAGS, APOTHECARY_TAGS, XMAS_TAG, LIGHT_TAG, isOutdoor } from './style.mjs';
 
 const log = (...a) => console.log(...a);
@@ -179,6 +179,20 @@ export function pickNext(batches, hour, { strict = false } = {}) {
   return queue.find(q => q.it.level === want) || (strict ? null : queue[0]) || null;
 }
 
+// December 20-25: approved Christmas images go ahead of everything, so none are left over after the day.
+// This hour's level first, then any level, oldest batch first. Goes by the slot's own date, so a late run
+// of the 10 PM slot on the 25th still counts.
+export function pickChristmas(batches, slot) {
+  const lp = localParts(slot);
+  if (!cfg.christmasFirst || lp.m !== 12 || lp.d < 20 || lp.d > 25) return null;
+  const want = levelForHour(lp.hour), queue = [];
+  for (const b of batches) {
+    const xmas = christmasNumbers(b.body);
+    for (const it of parseBatch(b.body, { dryRun: cfg.dryRun })) if (it.approved && !it.posted && xmas.has(it.n)) queue.push({ issue: b, it });
+  }
+  return queue.find(q => q.it.level === want) || queue[0] || null;
+}
+
 // Approved, unposted batch images per level, and her waiting images per level (0 = no level).
 export function queueCounts(batches, box) {
   const batch = { 1: 0, 2: 0, 3: 0 }, own = { 0: 0, 1: 0, 2: 0, 3: 0 };
@@ -289,16 +303,17 @@ export async function post(now = new Date(), { force = false } = {}) {
   if (!force && !cfg.dryRun && !hasX()) {
     log('Waiting for the X keys to be added (or set DRY_RUN=true in settings.txt). Not posting yet.');
   } else {
-    let due = force, slotHour = lp.hour;
+    let due = force, slotHour = lp.hour, slotTime = now;
     if (!force) {
       const slot = slotStart(now);
-      if (slot) slotHour = localParts(slot).hour;
+      if (slot) { slotHour = localParts(slot).hour; slotTime = slot; }
       const last = Math.max(lastPostAt(await gh.recentBatches()), box ? inbox.lastInboxPostAt(box.comments) : 0);
       due = !!slot && last < slot.getTime();
       if (!due) log(slot ? `Already posted for the ${prettyTime(slot)} slot.` : 'No posting hours set.');
       else if (!cfg.postHours.includes(lp.hour)) log(`Catching up the ${prettyTime(slot)} slot (GitHub ran this late).`);
     }
-    // Her own images jump the line: first hers for this hour's level (or with no level),
+    // Christmas images go first in the days up to and including the 25th.
+    // Otherwise her own images jump the line: first hers for this hour's level (or with no level),
     // then batch images of this level, then hers of another level, then any batch image.
     const want = levelForHour(slotHour);
     const tryOwn = async lv => {
@@ -309,9 +324,11 @@ export async function post(now = new Date(), { force = false } = {}) {
       }
       return done;
     };
+    let next = due ? pickChristmas(batches, slotTime) : null;
+    if (next) log(`Christmas first: #${next.it.n} from ${next.issue.title}.`);
     let ownDone = false;
-    if (due && box) ownDone = await tryOwn(want);
-    let next = due && !ownDone ? pickNext(batches, slotHour, { strict: true }) : null;
+    if (due && !next && box) ownDone = await tryOwn(want);
+    if (due && !ownDone && !next) next = pickNext(batches, slotHour, { strict: true });
     if (due && !ownDone && !next && box) ownDone = await tryOwn(null);
     if (due && !ownDone && !next) next = pickNext(batches, slotHour);
     if (due && !ownDone) {
