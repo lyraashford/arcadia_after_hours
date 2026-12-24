@@ -309,12 +309,14 @@ const FIN=[
  {id:'nouv',g:1,n:'Art Nouveau panel',t:'a hand-printed Art Nouveau stone lithograph, grainy crayon shading inside flowing outlines that thicken and thin, the color plates very slightly out of line, every color dulled and close in tone',x:[{id:'gold2',l:'Dull gold in the ornament',t:'',d:1},{id:'name',l:'Its name in Art Nouveau lettering',t:'',d:0}]},
  {id:'oil',g:1,n:'Oil painting',t:'a Pre-Raphaelite oil painting, fine detail, soft glazed layers, aged varnish with fine craquelure',x:[{id:'gilt',l:'Gilt frame as the border',t:'framed as a portrait in a worn gilt frame that forms the image border',d:0}]},
  {id:'auto',g:1,n:'Autochrome',t:'an early 1910s autochrome photograph, soft grainy pointillist texture, muted dreamy color, slightly soft focus'},
- {id:'s70',g:1,n:'Faded 1970s photo',t:'a badly faded 1970s photograph, the old print washed out toward cream, milky shadows with no true black, soft focus, coarse film grain, faint scratches and dust specks',x:[{id:'round',l:'Rounded-corner print',t:'an aged print with worn, soft rounded corners',d:'soft3'}]},
+ {id:'s70',g:1,n:'Faded 1970s photo',t:'an old, faded 1970s photograph, the whole print paled and slightly milky, its {tones} tones muted but still easy to see{cast}, no true black, soft focus, coarse film grain, faint scratches and dust specks',x:[{id:'round',l:'Rounded-corner print',t:'an aged print with worn, soft rounded corners',d:'soft3'}]},
  {id:'vhs',g:1,n:'VHS still',t:'grainy VHS still from a Victorian period drama',x:[{id:'neut',l:'Keep it from going rosy',t:'neutral warm VHS tones',d:0},{id:'win',l:'Soft overcast window light',t:'soft overcast light through the window',d:0}]},
  {id:'cam',g:2,n:'Camcorder home video',t:'a frame from a 1990s Hi8 home video, soft focus, slight motion blur, a faint pale timestamp in the corner',x:[{id:'hip',l:'Held at hip height, crooked',t:'filmed from hip height while walking, the frame tilted at a careless angle, the focus caught on the near foreground, things cut off awkwardly at the edges',d:'far3'}]},
  {id:'disp',g:2,n:'Disposable camera',t:'shot on a cheap disposable camera in daylight, no flash, soft grain, slightly overexposed, washed-out highlights, a faint light leak at one edge',x:[{id:'stamp',l:'Amber date stamp',t:'a faded amber date stamp',d:0}]},
  {id:'crt',g:2,n:'Photo of a CRT screen',t:'photographed off an old CRT television screen, faint rainbow moiré rippling across the picture, fine scanlines, soft color fringing toward the edges, gentle glow',x:[]},
  {id:'trail',g:2,n:'Trail camera',t:'a low-resolution daytime trail camera photo, grainy and slightly blurry all over, fine detail smeared away by cheap compression, washed-out color, slight motion blur, faint timestamp text along the bottom',x:[{id:'tree',l:'Taken from low on a tree',t:'taken from low on a tree',d:1}]}];
+// The 1970s photo names the recipe's own three main colors (Dec 24, her note: "washed out toward cream" turned every recipe yellow-brown).
+const finText=(f,p,label)=>f.t.replace('{label}',label).replace('{tones}',()=>list(p.s.slice(0,3).map(c=>CN[c].toLowerCase()))).replace('{cast}',p.id==='honey'?'':', with no yellow or brown cast over the picture'); // Honeycomb is meant to be amber
 // CRT is always 4:3 (Dec 21, her call). The chosen aspect ratio is kept and comes back when the finish changes.
 const arNow=()=>S.fin==='crt'&&!DECK?'4:3':S.ar;
 const MODERN={auto:1,s70:1,vhs:1,cam:1,disp:1,crt:1,trail:1};
@@ -725,7 +727,9 @@ const GAZE=['smirking at the viewer','glancing back at the viewer over one shoul
 
 const SIT=[
  ["a young woman who has just fallen into a lily pond, standing knee-deep and wringing pond water from her soaked lace hem, a sprig of duckweed in her hair and her straw hat floating behind her, giving the viewer a sheepish, mildly embarrassed smile",'w','o:water'],
- ["a young woman caught mid-laugh as the wind steals her straw hat, one hand reaching after it, glancing back at the viewer",'o','c:walk'],
+ // Nothing flies away and nobody reaches after it: the image model never got her arm right (Dec 24, her note). Both hands have a job, and her hair shows the wind.
+ ["a young woman caught mid-laugh on a windy day, one hand holding her straw hat on her head and the other gathering up her skirt, her long hair blowing across her shoulder, glancing at the viewer",'o','c:walk'],
+ ["a young woman caught mid-laugh on a windy day, both hands holding her cream lace shawl closed at her chest, loose strands of her hair blowing across her cheek, glancing at the viewer",'o','c:walk'],
  ["a gentleman holding out his hand to help the viewer over a stile, with a warm, slightly shy smile",'o','c:fae'],
  ["a young woman reading under a tree with a guilty little smile at being caught, a stack of novels hidden beside her",'t','o:reader'],
  ["a young man asleep in a wingback chair with a book open on his chest and his spectacles slipping down his nose",'i','o:poet'],
@@ -1061,7 +1065,8 @@ const winterize=t=>WINX.reduce((x,[re,r])=>x.replace(new RegExp(re.source,'gi'),
 const COLDX=[
  // Dec 23: everyone in the little scenes gets a coat too, not just the plain figures.
  [/a young woman who has just fallen into a lily pond, standing knee-deep and wringing pond water from her soaked lace hem, a sprig of duckweed in her hair and her straw hat floating behind her, giving/,'a young woman in a long cream wool mantle and a fur-trimmed bonnet standing at the water’s edge with one boot soaked through, giving'],
- [/a young woman caught mid-laugh as the wind steals her straw hat/,'a young woman in a long cream wool mantle and a fur-trimmed bonnet, caught mid-laugh as the wind steals her scarf'],
+ [/a young woman caught mid-laugh on a windy day, one hand holding her straw hat on her head/,'a young woman in a long cream wool mantle, caught mid-laugh on a windy day, one gloved hand holding her fur-trimmed bonnet on her head'],
+ [/a young woman caught mid-laugh on a windy day, both hands holding her cream lace shawl closed at her chest/,'a young woman in a fur-trimmed bonnet, caught mid-laugh on a windy day, both gloved hands holding her long cream wool mantle closed at her chest'],
  [/a gentleman holding out his hand/,'a gentleman in a heavy wool overcoat holding out his gloved hand'],
  [/a young woman reading under a tree/,'a young woman wrapped in a long wool cloak, reading under a tree'],[/a young woman curled up reading/,'a young woman wrapped in a long wool cloak, reading'],
  [/a handsome young man with dark brown curls (?:kneeling|sitting|wading|lying|leaning) .+?(?=\.|$)/,'a handsome young man with dark brown curls in a heavy wool coat and scarf, standing at the water’s edge with a cream stoneware jug in one hand, glancing up at the viewer with a shy, sweet smile'],
@@ -1386,7 +1391,7 @@ function renderControls(){
   if(p.id==='bruise'&&S.bruise==='brown')sh='Slate and dusty brown-mauve only in the deepest shadows.';
   if(p.id==='bruise'&&S.bruise==='drop')sh='Slate and mahogany only in the deepest shadows.';
   out.push(sh);
-  let ft=f.t.replace('{label}',(S.label||'Specimen').replace(/'/g,'’'));
+  let ft=finText(f,p,(S.label||'Specimen').replace(/'/g,'’'));
   const xs=(f.x||[]).filter(x=>exOn(f.id,x)&&!(x.id==='hip'&&S.level>=2&&S.lim==='acc')).map(x=>x.id==='tree'&&!feats().has('t')?'taken from low on a post':x.t);
   out.push('Low contrast, quiet, '+[ft,...xs].join(', ')+'.');
   if(S.arIn)out.push(AR.find(a=>a.v===arNow()).t);
@@ -1497,7 +1502,7 @@ function buildBoard(){
  {const [gc,gr]=dims();if(S.mb==='grid'&&(!S.board.grid||S.board.grid.k!==S.grid||S.board.grid.c!==gc||S.board.grid.r!==gr))genBoard()}
  const B=S.board,p=PAL.find(x=>x.id===S.pal),f=FIN.find(x=>x.id===S.fin),lv=S.level,pin=S.mbStyle!=='layered',tall=['2:3','9:16'].includes(arNow());
  let op=p.o;if(B.sea&&B.sea!=='summer')op=op.replace('flat late-summer daylight','flat daylight');if(B.sea==='winter'||B.sea==='xmas')op=op.replace('filtered through leaves','filtered through bare branches');
- const med=[f.t.replace('{label}','Specimen'),...(f.x||[]).filter(x=>!['hip','tree','chair'].includes(x.id)&&exOn(f.id,x)).map(x=>x.t)].join(', ');
+ const med=[finText(f,p,'Specimen'),...(f.x||[]).filter(x=>!['hip','tree','chair'].includes(x.id)&&exOn(f.id,x)).map(x=>x.t)].join(', ');
  const out=[op];
  if(S.mb==='grid'){
   const G=B.grid,base=lv===1?'a':lv===2?'b':G.base,t=G.tiles.map((x,i)=>lv===3&&i===G.wi?x.w:x[base]);
