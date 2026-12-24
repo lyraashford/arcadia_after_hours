@@ -322,7 +322,7 @@ const NOPPL=['c:stag','c:hare','c:statue','c:angel','c:bust','c:nymph'];
 const PPL_RE=/\b(man|men|woman|women|girl|boy|lady|ladies|gentleman|gentlemen|child|children|figure|people|couple|bride|person|he|she)\b/i;
 function eraLine(L){if(!MODERN[S.fin])return'';const ppl=(S.weave&&((S.level===1&&L.fig)||(S.level===3&&L.cast&&!NOPPL.includes(L.key))))||PPL_RE.test(S.sub);return ppl?'All clothing in the scene is authentic late-Victorian, from the 1880s, and every object in it is Victorian.':'Every object in the scene is Victorian, from around the 1880s.'}
 // NEWFIN: finishes still waiting for her first look. They're in the menu, but Surprise me and the bot skip them.
-const NEWFIN=['nouv'];
+const NEWFIN=[];
 const REC={1:['story','bot','nouv','oil','auto','s70','vhs'],2:['cam','disp','crt','trail','s70','vhs'],3:['trail','cam','crt','disp','vhs']};
 const BEST3=['trail','cam'];
 // Her call (Dec 16): close up, the Host, the Hostess and Hylas go Spirit Halloween, worst in modern finishes.
@@ -1778,7 +1778,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-sv]'
 $('rollAll').addEventListener('click',()=>{
   S.level=pick([1,2,3]);S.pal=pick(PAL).id;S.fin=S.level===3&&Math.random()<.25?pick(SOFT3):pick(S.level===3?[...BEST3,...BEST3,'crt','disp','vhs']:REC[S.level].filter(f=>!NEWFIN.includes(f)));
   S.ar=pick(AR).v;S.decay='random';S.lim=S.level>=2&&Math.random()<.5?pick(['acc','thr','on','nob']):'none';
-  S.fig='surprise';S.occ='random';S.cast='random';S.weave=true;S.fae='any';S.spg='any';
+  S.fig='surprise';S.occ='random';S.cast='random';S.weave=true;S.fae='any';S.spg='any';S.nvk='any';S.nvf='any';
   // Her call (Dec 17): Nature and animals and Keepsake stay at None unless she picks them; the season follows the calendar.
   S.season=dateSea(S.level);S.nat='none';S.keep='none';
   surprise();

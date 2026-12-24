@@ -18,6 +18,7 @@ export const FINISH_TAGS = {
   'Storybook illustration': ['#fairytale', '#storybookillustration'],
   // Dec 18 (her picks): #naturalhistory and #scientificillustration added.
   'Botanical plate': ['#botanicalillustration', '#botanicalart', '#naturalhistory', '#scientificillustration'],
+  'Art Nouveau panel': ['#artnouveau'],
   'Autochrome': ['#autochrome'],
   'Faded 1970s photo': ['#vintagephoto'],
   'VHS still': ['#vhs'],
