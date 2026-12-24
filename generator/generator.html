@@ -603,7 +603,7 @@ const NVPL=[['ivy','Ivy','dark olive ivy'],['lily','Water Lily','reeds, cattails
 // Each person is dealt a face, hair, clothes and a pose (Dec 23, her catch: the violinist was always the same man in the same waistcoat,
 // standing the same way). [name, f/m/e (either)/c (couple), who, poses, clothes that replace the general pool, hair that replaces it].
 // {he} {his} {him} follow whoever was dealt. Poses change the framing and the angle as well as the gesture.
-const NVSK=[['fair-skinned',3],['freckled, fair-skinned',2],['olive-skinned',3],['brown-skinned',2],['dark-skinned',2]];
+const NVSK=[['fair-skinned',3],['freckled, fair-skinned',1]];
 const NVHF=['long, loose waves of {C} hair','long {C} curls','a thick {C} braid over one shoulder','{C} hair pinned up, with loose strands curling free','{C} hair parted in the middle and looped softly over her ears','a crown of {C} braids','very long, straight {C} hair'];
 const NVHM=['tousled {C} curls','neatly parted {C} hair','shoulder-length {C} hair tied back with a sage ribbon','wavy {C} hair falling over his forehead','long {C} hair loose over his shoulders','{C} hair combed back from his face'];
 const NVFH=['','','','',' and a neat mustache',' and a short beard',' and a light shadow of stubble',' and long sideburns'];
@@ -623,27 +623,28 @@ const NVP=[
  ['A scholar','e','scholar in wire spectacles',['holding a closed, gilt-tooled book against {his} chest, giving the viewer a gentle sidelong glance','seated at a small, ornate desk with {his} cheek on {his} fist, a stack of closed, gilt-tooled books at {his} elbow','reaching up in profile, full length, for a book on a high shelf','seen close up, polishing {his} spectacles on a corner of cloth, {his} eyes lowered']],
  ['A young man in profile','m','handsome young man',['seen in profile with his eyes lowered, a few leaves of the same plant caught in his hair','seen in profile with his chin lifted and his eyes closed, one hand at his collar','seen from behind with his face turned in profile over his shoulder','bending in profile over still water, one hand reaching toward his reflection']],
  ['A couple','c','',['with their foreheads together and their eyes closed','slow dancing cheek to cheek, full length, her skirts sweeping into a wide curve','sitting back to back with their hands linked and their eyes closed','her head resting on his shoulder and his cheek against her hair, both seen in profile','him kissing the back of her hand while she looks down at him with a soft smile']]];
+// [name, animal, poses, plants that suit it, its own medallion]. Poses are dealt like the people's (Dec 23, her yes).
 const NVA=[
- ['Raccoon','a raccoon perched on a moss-covered marble garden urn, holding a tarnished silver teaspoon in its paws',['lily','rose','ivy'],'small crossed teaspoons'],
- ['Rook','a grey-brown rook in slate and mauve-grey tones on a curving bare branch, its head turned, a small tarnished key in its beak',['ivy','oak','hops'],'small old keys'],
- ['Toad','a plump olive-brown toad sitting on a mossy stone between pale mushrooms',['mush','fern','lily']],
- ['Moth','a large, pale cream moth with its wings spread wide, the markings on them drawn as soft, curving patterns in taupe and tan',['honey','bind','poppy']],
- ['Skull','a small, weathered deer skull resting on a bed of moss, lichen on its short antlers and leaves growing up through it',['ivy','fern','mush']],
- ['Fox','a sandy grey-brown fox curled up asleep with its tail wrapped around itself in one long curve',['fern','fox','oak']],
- ['Hare','a grey-brown hare sitting up tall, its long ears curving back',['parsley','poppy','bind']],
- ['Heron','a grey heron standing on one leg in shallow water, its neck bent in a long S-curve',['lily','iris']],
- ['Barn owl','a pale barn owl on a low branch with its wings half open, every feather drawn as a neat, flat shape',['oak','ivy','hops']],
- ['Stag','a pale grey-brown stag seen from the chest up, its antlers branching up into the border',['oak','ivy','fern']],
- ['Swans','a pair of white swans facing each other, their necks curving toward one another',['lily','iris']],
- ['Peacock','a cream-white peacock, its long tail sweeping down in one curve to the bottom of the panel, the eyes of the feathers in sage and pale olive',['iris','rose','hell']],
- ['Dragonfly','a large dragonfly with a dull green body and long, clear wings veined in fine sage lines',['lily','iris']],
- ['Snail','a garden snail with a tan and cream spiral shell climbing a curled fern',['fern','mush','hops']],
- ['Carp','two pale cream carp turning around each other in a slow circle under the water',['lily','iris']],
- ['Bat','a small grey-brown bat hanging upside down from a curving branch with its wings folded around it',['ivy','hops','honey']],
- ['Hedgehog','a hedgehog nosing along a mossy branch, its spines in tan and taupe',['mush','oak','fern']],
- ['Otter','an otter floating on its back with its paws folded on its chest, long ripples curving out around it',['lily','iris']],
- ['Badger','a badger in slate grey and cream sitting at the mouth of its den between mossy roots',['fern','fox','mush']],
- ['Grey cat','a smoke-grey cat sitting upright with its tail curled around its paws, looking calmly at the viewer',['ivy','fats','honey']]];
+ ['Raccoon','a raccoon',['perched on a moss-covered marble garden urn, holding a tarnished silver teaspoon in its paws','peeking out over the rim of a mossy stone urn, only its face and paws showing, a tarnished silver teaspoon clutched in one paw','sitting back on its haunches and polishing a tarnished silver teaspoon against its belly','tiptoeing along a mossy branch with a tarnished silver teaspoon in its mouth, its tail held high','curled up asleep in a plain cream teacup far too small for it, its tail hanging over the side'],['lily','rose','ivy'],'small crossed teaspoons'],
+ ['Rook','a grey-brown rook in slate and mauve-grey tones',['on a curving bare branch, its head turned, a small tarnished key in its beak','with its wings spread wide, about to land on a mossy post','bending down to look closely at a small tarnished key on a mossy stone, its head tilted','carrying a long twig back to a half-built nest in the fork of a branch'],['ivy','oak','hops'],'small old keys'],
+ ['Toad','a plump olive-brown toad',['sitting on a mossy stone between pale mushrooms','sheltering under one wide, pale mushroom cap, a few drops of rain falling around it','sitting on a lily pad with its chin up and its eyes blissfully closed','climbing slowly over a mossy root, one front foot stretched out ahead'],['mush','fern','lily']],
+ ['Moth','a large, pale cream moth',['with its wings spread wide, the markings on them drawn as soft, curving patterns in taupe and tan','seen from the side, resting on a flower with its wings folded up, its feathery antennae curling forward','in flight, seen from below, its patterned wings curving around a small, soft circle of light','with its wings half open on a strip of bark, two smaller tan moths circling it'],['honey','bind','poppy']],
+ ['Skull','a small, weathered deer skull',['resting on a bed of moss, lichen on its short antlers and leaves growing up through it','seen straight on, a crown of leaves and pale mushrooms growing between its short antlers','seen in profile, half sunk in moss, a pale moth resting on its brow','with a small brown wren perched on one short antler and a nest tucked behind it'],['ivy','fern','mush']],
+ ['Fox','a sandy grey-brown fox',['curled up asleep with its tail wrapped around itself in one long curve','sitting upright and looking back over its shoulder, its tail sweeping around its feet','mid-pounce in tall grass, its back arched and its front paws tucked','stretching with its front paws out and its back end in the air, mid-yawn','sniffing a single flower with its eyes closed'],['fern','fox','oak']],
+ ['Hare','a grey-brown hare',['sitting up tall, its long ears curving back','leaping in one long curve across the panel, its ears streaming behind it','washing one long ear between its front paws','crouched low in the grass with its ears flat along its back','standing on its hind legs to reach a flower just above its nose'],['parsley','poppy','bind']],
+ ['Heron','a grey heron',['standing on one leg in shallow water, its neck bent in a long S-curve','with its wings half spread, stepping through shallow water','asleep with its beak tucked into its feathers and one leg drawn up','bending down until its beak almost touches its own reflection in the water'],['lily','iris']],
+ ['Barn owl','a pale barn owl',['on a low branch with its wings half open, every feather drawn as a neat, flat shape','flying straight toward the viewer with its wings spread across the whole width of the panel','tucked into a hollow in an old tree, only its round face showing, its eyes half closed','on a branch with its head tilted almost sideways, looking curiously at the viewer','leaning against a second, smaller barn owl on the same branch, both with their eyes closed'],['oak','ivy','hops']],
+ ['Stag','a pale grey-brown stag',['seen from the chest up, its antlers branching up into the border','standing full length in profile with its head raised, ivy trailing from its antlers','lying down with its legs folded under it and its head turned back over its shoulder','bending its head to drink, its antlers curving down toward their own reflection','with a small brown wren perched on the tip of one antler, looking up at it'],['oak','ivy','fern']],
+ ['Swans','a pair of white swans',['facing each other, their necks curving toward one another','gliding side by side, three small grey cygnets trailing behind them','asleep side by side on the water, their heads tucked under their wings','seen from above, circling each other, long ripples curving out around them'],['lily','iris']],
+ ['Peacock','a cream-white peacock',['its long tail sweeping down in one curve to the bottom of the panel, the eyes of the feathers in sage and pale olive','with its tail fanned out behind it to fill the whole panel, the eyes of the feathers in sage and pale olive','seen from behind, looking back over its shoulder, its folded tail trailing off a stone ledge','seen close up in profile, its small crest and curving neck filling the panel, tail feathers patterned in sage and pale olive behind it'],['iris','rose','hell']],
+ ['Dragonfly','a large dragonfly with a dull green body and long, clear wings veined in fine sage lines',['resting on a bending reed','seen from above with all four wings spread wide','hovering just over the water beside a smaller tan dragonfly','clinging to the underside of a leaf, its wings hanging straight down'],['lily','iris']],
+ ['Snail','a garden snail with a tan and cream spiral shell',['climbing a curled fern','stretched out long across a leaf, reaching for the next one','resting on the cap of a pale mushroom, its eyestalks curled','nose to nose with a second, smaller snail on a mossy twig'],['fern','mush','hops']],
+ ['Carp','two pale cream carp',['turning around each other in a slow circle under the water','rising side by side toward the surface, their long fins trailing in curves','swimming in opposite directions past a tangle of lily stems','just under the surface, nosing at a fallen flower, rings spreading out above them'],['lily','iris']],
+ ['Bat','a small grey-brown bat',['hanging upside down from a curving branch with its wings folded around it','in flight with its wings spread in one wide, scalloped curve','peeking out from between its folded wings, one ear crooked','hanging in a row with two smaller bats, all three wrapped in their wings'],['ivy','hops','honey']],
+ ['Hedgehog','a hedgehog with tan and taupe spines',['nosing along a mossy branch','curled into a ball in a nest of dry leaves, only its nose showing','carrying two dry leaves stuck on its spines','standing up on its back feet with its front paws on a pale mushroom, sniffing the cap'],['mush','oak','fern']],
+ ['Otter','an otter',['floating on its back with its paws folded on its chest, long ripples curving out around it','diving in one long curve, a trail of small bubbles behind it','holding a smooth grey pebble up between its paws','asleep on its back, holding paws with a second otter, both drifting among the lily pads'],['lily','iris']],
+ ['Badger','a badger in slate grey and cream',['sitting at the mouth of its den between mossy roots','ambling along with its nose to the ground, full length in profile','dozing against a mossy log with its paws on its round belly','peering out of its den with only its striped face showing'],['fern','fox','mush']],
+ ['Grey cat','a smoke-grey cat',['sitting upright with its tail curled around its paws, looking calmly at the viewer','stretched out along the top of the frame with one paw and its tail hanging down','batting at a pale moth just out of reach','asleep in a round curl, its tail over its nose','walking away with its tail up in a hook, glancing back at the viewer'],['ivy','fats','honey']]];
 const NVK=[['any','Surprise me'],['p','A person'],['a','An animal'],['b','A botanical']],NVFR=[['any','Surprise me'],['arch','An arch of stems'],['halo','A round halo'],['card','A border on all four sides'],['sweep','A cascade down one side']];
 const NVPAPER={under:'dull moss-green',pewter:'dull grey-green',bruise:'dull taupe',dry:'dull khaki',honey:'dull almond',foxed:'yellowed cream',dust:'dull taupe',orig:'dull cream'};
 // Small things for the medallions and borders; never the panel's own subject. How the print has aged is rolled too (Dec 23, her note on
@@ -659,20 +660,19 @@ function nvLook(i,was){const x=NVP[i],o=was||{},fresh=(a,l)=>{const r=a.filter(y
   const one=(g,out,hair,l)=>({g,sk:wpick(NVSK),of:fresh(out||(g==='f'?NVOF:NVOM),(l||{}).of),hs:fresh(hair||(g==='f'?NVHF:NVHM),(l||{}).hs)+(g==='m'?pick(NVFH):'')});
   const g=x[1]==='e'?pick(['f','m']):x[1];
   return g==='c'?{po:fresh(x[3],o.po),a:one('f',0,0,o.a),b:one('m',0,0,o.b)}:{po:fresh(x[3],o.po),a:one(g,x[4],x[5],o.a)}}
-// "Surprise me" hair stays natural for whoever was dealt; a color picked in the Hair menu always wins.
-const nvHair=(v,sk)=>(!v||v==='surprise')&&/^(brown|dark)-/.test(sk)?pick(['dark-brown','dark-brown','chestnut-brown']):hairPick(v);
-function nvText(){const n=S.nvp;if(n.k!=='p')return cap(NVA[n.i][1])+'.';
+function nvText(){const n=S.nvp;if(n.k!=='p'){const a=NVA[n.i],po=(n.v&&n.v.po)||a[2][0];return cap(a[1]+(/^(its|their) /.test(po)?', ':' ')+po)+'.'}
   const x=NVP[n.i],v=n.v,an=t=>(/^[aeiou]/.test(t)?'an ':'a ')+t,her=v.a.g==='f',who=(p,noun,h)=>`${an(p.sk+' '+noun)} with ${p.hs.replace('{C}',h)}`;
   if(v.b)return cap(`a young couple ${v.po}: ${who(v.a,'woman',n.h)}, in ${v.a.of}, and ${who(v.b,'man',n.h2)}, in ${v.b.of}`).replace('couple her head','couple, her head').replace('couple him kissing','couple, him kissing')+'.';
   return cap(`${who(v.a,x[2],n.h)}, in ${v.a.of}, ${v.po}`).replace(/\{his\}/g,her?'her':'his').replace(/\{he\}/g,her?'she':'he').replace(/\{him\}/g,her?'her':'him')+'.'}
 // Variation: the same person or animal in a new frame; people get a new look and pose too.
-function nvVary(){if(nvFresh()&&S.nvp.k==='p'){S.nvp.v=nvLook(S.nvp.i,S.nvp.v);nvHairs();S.sub=S.nvp.txt=nvText();$('sub').value=S.sub}genLayer()}
-function nvHairs(){const n=S.nvp;if(!n.v)n.v=nvLook(n.i);n.h=nvHair(S.hair,n.v.a.sk);n.h2=nvHair(S.hair2,(n.v.b||n.v.a).sk)}
+function nvVary(){if(nvFresh()&&S.nvp.k==='p'){S.nvp.v=nvLook(S.nvp.i,S.nvp.v);nvHairs();S.sub=S.nvp.txt=nvText();$('sub').value=S.sub}
+  else if(nvFresh()&&S.nvp.k==='a'){const was=(S.nvp.v||{}).po;S.nvp.v={po:pick(NVA[S.nvp.i][2].filter(x=>x!==was))};S.sub=S.nvp.txt=nvText();$('sub').value=S.sub}genLayer()}
+function nvHairs(){const n=S.nvp;if(!n.v)n.v=nvLook(n.i);n.h=hairPick(S.hair);n.h2=hairPick(S.hair2)}
 // k: person, animal or botanical (rolled when the menu is on Surprise me); i: a hand-picked subject.
 function pickNv(k,i){k=k||(S.nvk&&S.nvk!=='any'?S.nvk:pick(['p','a','b']));S.setId=null;S.indoor=null;
   if(k==='b'){pickSpec(i);S.nvp={k,txt:S.sub};genLayer();return}
   const L=k==='p'?NVP:NVA,last=S.nvp&&S.nvp.k===k?S.nvp.i:-1;if(i==null)do{i=Math.floor(Math.random()*L.length)}while(i===last);
-  S.nvp={k,i};if(k==='p'){S.nvp.v=nvLook(i);nvHairs()}S.sub=S.nvp.txt=nvText();$('sub').value=S.sub;genLayer();if(k==='a')S.label='The '+NVA[i][0]}
+  S.nvp={k,i};if(k==='p'){S.nvp.v=nvLook(i);nvHairs()}else S.nvp.v={po:pick(NVA[i][2])};S.sub=S.nvp.txt=nvText();$('sub').value=S.sub;genLayer();if(k==='a')S.label='The '+NVA[i][0]}
 function nvFrame(L){const n=nvFresh()?S.nvp:{k:'a'},st=S.nvf&&S.nvf!=='any'?S.nvf:L.nf||'arch',pl=(NVPL[L.np]||NVPL[0])[2],it=n.k==='p'?(NVP[n.i][0]==='A couple'?'their heads':'the head'):'the subject';
   const f=FIN.find(x=>x.id==='nouv'),au=exOn('nouv',f.x[0])?'fine scrollwork in dull, browned gold':'fine scrollwork',mo=L.nm||NVMO[0],bot=n.k==='b',p2=bot?'its buds and seed pods':(NVPL[L.np2]||NVPL[1])[2],p1=bot?'its own stems and leaves':pl;
   const ground='The background behind '+(n.k==='p'?(it==='their heads'?'them':'the figure'):bot?'the plant':'the subject')+' is covered in a faint, tone-on-tone pattern of overlapping leaves.';
@@ -1230,7 +1230,7 @@ const CLASH=[[/ladder leaning in/,/ladder fallen/],[/sundial/,/sundial/],[/stone
 function agedFor(st){const ok=st.a.filter(a=>!CLASH.some(([p,q])=>p.test(S.sub.slice(st.t.length))&&q.test(a))&&!(S.lim==='on'&&/lantern/.test(a)));return pick(ok.length?ok:st.a)}
 function genLayer(){XK=null;
   const L={},F=feats();
-  if(S.fin==='nouv'){const n=S.nvp,ok=nvFresh()&&n.k==='a'?NVA[n.i][2]:NVPL.map(x=>x[0]);L.nf=pick(NVFR.slice(1))[0];const pk=pick(ok);L.np=NVPL.findIndex(x=>x[0]===pk);if(nvFresh()&&n.k==='p')S.label=NVPL[L.np][1];const own=nvFresh()&&n.k==='a'?NVA[n.i]:null,p2=NVPL.map((x,k)=>k).filter(k=>k!==L.np);L.np2=pick(p2);L.nm=own&&own[3]?own[3]:pick(NVMO.filter(m=>!own||!m.includes(own[0].toLowerCase())&&!(own[0]==='Hedgehog'&&/mush/.test(m))));L.na=pick(NVAGE);S.layer=L;return}
+  if(S.fin==='nouv'){const n=S.nvp,ok=nvFresh()&&n.k==='a'?NVA[n.i][3]:NVPL.map(x=>x[0]);L.nf=pick(NVFR.slice(1))[0];const pk=pick(ok);L.np=NVPL.findIndex(x=>x[0]===pk);if(nvFresh()&&n.k==='p')S.label=NVPL[L.np][1];const own=nvFresh()&&n.k==='a'?NVA[n.i]:null,p2=NVPL.map((x,k)=>k).filter(k=>k!==L.np);L.np2=pick(p2);L.nm=own&&own[4]?own[4]:pick(NVMO.filter(m=>!own||!m.includes(own[0].toLowerCase())&&!(own[0]==='Hedgehog'&&/mush/.test(m))));L.na=pick(NVAGE);S.layer=L;return}
   if(S.fin==='bot'){S.layer=L;return}
   if(S.season!=='none')L.seaId=S.season==='random'?pick(SEA).id:S.season;L.seaK=Math.random();SEAROLL=L.seaId||null;
   if(S.setId!=null&&L.seaId){const st=SET[S.setId];if(S.sub.startsWith(st.t)&&!seaOk(S.sub.slice(st.t.length),L.seaId)){const ok=st.d.filter(d=>seaOk(d,L.seaId));S.sub=`${st.t}: ${list(shuf(ok).slice(0,3))}.`;$('sub').value=S.sub}}
@@ -1361,7 +1361,7 @@ function renderControls(){
   {const F0=feats(),inside=F0.has('i')&&!F0.has('o');if(p.id==='dust'&&!inside)op=op.replace('slanting through a tall window','slanting low through the haze');if(!inside&&F0.has('o')&&(sz==='winter'||sz==='xmas'))op=op.replace(/soft, dusty daylight slanting.+?slanting light/,'soft, pale winter daylight, a thin frosty haze in the air').replace(/dusty pale haze|dusty haze|dust-veiled haze/,'pale, wintry haze');
    if(p.id==='dust'&&inside&&/attic|potting shed|kitchen|back stairs/i.test(S.sub))op=op.replace('through a tall window','through the window');
    if(p.id==='foxed'&&!inside)op=op.replace('soft north-window daylight','soft, even overcast daylight')}
-  const out=[op];let figI=-1;
+  const out=[op];let figI=-1,castI=-1;
   let sub=S.sub.trim().replace(/\s+/g,' ');
   if(S.level>=2&&S.setId!=null&&sub.startsWith(SET[S.setId].t))sub=ageMetal(loosen(sub,SET[S.setId],L.seaId));
   if(sub){sub=cap(sub);if(!/[.!?"')]$/.test(sub))sub+='.';out.push(sub+paperLine(sub))}
@@ -1373,13 +1373,14 @@ function renderControls(){
     const na=L.natId&&NAT.find(x=>x.id===L.natId),nt=na?natP(na,S.level,F,L.seaId||null):'';if(nt)out.push('Small in the background, easy to miss: '+nt+'.');
     if(S.level===1&&L.fig)figI=out.push(cap(L.fig)+'.')-1;
     if(S.level===2&&L.occ)out.push(noWho(L.occ));
-    if(S.level===3&&L.cast)out.push(placeFix(L.cast,L.key));
+    if(S.level===3&&L.cast)castI=out.push(placeFix(L.cast,L.key))-1;
     const kp=L.keepId&&KEEP.find(x=>x.id===L.keepId);if(kp)out.push(keepP(kp,S.level));
   }
   {const F=feats(),sz2=(S.layer||{}).seaId;if((sz2==='winter'||sz2==='xmas')&&F.has('o')){const wx=S.weave&&S.layer.seaK!=null?winW(0,S.layer.seaK):'';for(let i=1;i<out.length;i++)out[i]=weatherize(winterize(out[i]),wx);if(!F.has('i'))for(let i=0;i<out.length;i++)out[i]=coldDress(out[i])}}
   if(S.level>=2&&S.lim!=='none'&&S.fin!=='bot'&&!(S.lim==='acc'&&(L.near||midNow(L)||S.level===3&&['c:bust','c:mirror','c:sitter'].includes(L.key)))){const F=feats(),v=LIMT[S.lim];out.push(S.lim==='on'&&/lantern|lamp\b/.test(out.join(' '))?'A candle left burning in broad daylight in a clouded, soot-stained glass jar.':F.has('i')&&!F.has('o')&&v.i||F.has('o')&&!F.has('i')&&(S.lim==='thr'?thrOut():v.o)||v.b)}
   for(let i=1;i<out.length;i++)out[i]=settle(out[i],L);
-  if(figI>0)out[figI]=calmFace(out[figI]);
+  if(figI>0)out[figI]=fairSkin(calmFace(out[figI]));
+  if(castI>0&&!['c:hylas','c:scare','c:beekeeper','c:statue','c:angel','c:bust','c:nymph','c:stag','c:hare'].includes(L.key))out[castI]=fairSkin(out[castI]);
   const era=eraLine(L);if(era)out.push(era);
   let sh=p.sh;{const F1=feats();if(F1.has('o')&&!F1.has('i'))sh=sh.replace('pooling in the corners','pooling low in the shadows')}
   if(p.id==='bruise'&&S.bruise==='brown')sh='Slate and dusty brown-mauve only in the deepest shadows.';
@@ -1400,6 +1401,13 @@ const CALM=[['smirking at the viewer','looking at the viewer with a soft, quiet 
  [' with a guilty little smile at being caught, a stack of novels hidden beside her',', lost in her book, a stack of novels beside her'],['smiling at the viewer as if caught daydreaming','smiling softly at the viewer'],
  ['flirting at the camera','looking at the viewer with warm, steady eyes'],['a mischievous, inviting smile','a calm, inviting smile'],['a lazy, amused smile','a calm, faint smile'],['a warm, slightly flirtatious smile','a warm, gentle smile'],
  ['raising one eyebrow at the viewer as if they’re late for lessons','looking at the viewer with a patient, kind smile'],['grinning at the viewer','smiling warmly at the viewer'],['to grin at the viewer','to smile warmly at the viewer']];
+// Her call (Dec 23): every human figure in the generator is white. Said once per person, only on lines this page writes. Statues, animals,
+// the scarecrow, the empty beekeeper's veil and Hylas (pale grey-green) keep their own descriptions.
+const WHO='woman|man|gentleman|lady’s maid|lady of the house|lady|scholar|bride|child|heroine|aristocrat|couple|widow|mourner|botanist|violinist|seamstress|naturalist|beekeeper|baker|painter|poet|traveler|astronomer|milliner|photographer|lace maker|bird watcher|watchmaker|architect|collector|gardener|governess|miniaturist|physician|sculptor|chemist|musician';
+const FAIR1=new RegExp('\\b(an?|the) ((?:(?:small|tall|graceful|beautiful|handsome|melancholy|young|dark-haired|Pre-Raphaelite|veiled|faceless|fae),? )*)('+WHO+')\\b','i'),FAIR2=/\b(friends|figures|graceful young people|riders)(?= (?:in|on)\b)/;
+function fairSkin(t){if(/fair-skinned/.test(t))return t;const m=t.match(FAIR1),k=m?m.index:t.search(FAIR2);if(k<0||/veil empty/.test(t)||/marble|statue|stone angel|scarecrow|\bbust\b/.test(t.slice(0,k+40)))return t;
+  if(m)return t.slice(0,k)+(/^the$/i.test(m[1])?m[1]:/^A/.test(m[1])?'A':'a')+(/^small /.test(m[2])?' small, fair-skinned ':' fair-skinned ')+m[2].replace(/^small /,'')+m[3]+t.slice(k+m[0].length);
+  return t.replace(FAIR2,'fair-skinned $1').replace('pale fair-skinned','pale, fair-skinned')}
 const calmFace=t=>S.fin==='story'?t:CALM.reduce((x,[a,b])=>x.replace(a,b),t);
 // Last look at each line (Dec 23): words that are right for most places, corrected for this one.
 const HARDFLOOR=/^(A Victorian glasshouse|A Victorian fernery|An old European mineral spa|A natural history museum|A small country chapel|A country-house bathing room|The back stairs|A farmhouse kitchen|A woodland cottage kitchen|The back room of a village bakery|A potting shed)/;
@@ -1494,7 +1502,7 @@ function buildBoard(){
  if(S.mb==='grid'){
   const G=B.grid,base=lv===1?'a':lv===2?'b':G.base,t=G.tiles.map((x,i)=>lv===3&&i===G.wi?x.w:x[base]);
   out.push(`A grid of ${t.length} matching panels, ${G.c} across and ${G.r} down, separated by thin cream borders. Every panel ${medP(med)}, with the same colors and light throughout.`);
-  t.forEach((x,i)=>out.push(`Panel ${i+1}: ${x}.`));
+  t.forEach((x,i)=>out.push(`Panel ${i+1}: ${fairSkin(x)}.`));
  }else{
   const own=S.setId==null&&S.sub.trim()?lc(S.sub.trim().replace(/[.]+$/,'')):null;
   let pics=lv===1?[calmFace(B.hero),...B.scenes.map(s=>s.a),...B.m1]:lv===2?[...B.scenes.map(s=>s.b),...B.occ,...B.m2]:[B.scenes[0].b,B.scenes[1].b,B.m3,B.scenes[2].b,B.occ[0],...B.m2];
@@ -1502,7 +1510,7 @@ function buildBoard(){
   const L=S.layer||{},kp=L.keepId&&KEEP.find(x=>x.id===L.keepId),so=(lv>=2&&SEAOBJ2[B.sea])||SEAOBJ[B.sea]||[];
   const objs=[...(lv===1?B.o1:B.o2),...(lv===3&&B.o3?[B.o3]:[]),...so,...(kp?[lv===1?kp.l1:kp.l2]:[])];
   out.push(pin?`A Drowned Arcadia mood board: ${pics.length} aged photographs with soft, foxed edges, pinned with small brass pins to a sheet of crumpled cream linen, loosely and unevenly arranged, overlapping each other, some tilted at different angles and some tucked half under others${S.mbIcons?`, with the ${tall?'top third':'left third'} of the linen left plain and empty`:', spread across the whole frame'}.`:`A Drowned Arcadia mood board: a layered scrapbook collage filling the whole frame edge to edge, ${pics.length} pictures with torn, foxed paper edges overlapping and layered at different angles on aged cream paper, with scraps of cream lace, pressed ferns and dried cream flowers tucked between them and gilt Art Nouveau corner ornaments of lilies and whiplash vines.`);
-  out.push(`The pictures show: ${pics.join('; ')}.`);
+  out.push(`The pictures show: ${pics.map(fairSkin).join('; ')}.`);
   out.push(`Scattered among the pictures and overlapping them here and there: ${objs.join('; ')}.`);
   if(lv>=2&&B.dt&&EDGE[B.dt])out.push(cap(EDGE[B.dt])+'.');
   if(S.mbSw)out.push(`A torn strip of watercolor paint swatches tucked in among them in ${list(cols(p).map(c=>CN[c].toLowerCase()))}.`);
