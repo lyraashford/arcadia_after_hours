@@ -74,7 +74,7 @@ export async function postImage({ text, buf, type, alt }) {
 export async function searchRecent(query, max = 15) {
   const q = new URLSearchParams({
     query, max_results: String(Math.max(10, Math.min(100, max))), sort_order: 'relevancy',
-    'tweet.fields': 'created_at,public_metrics,author_id,possibly_sensitive,lang,attachments',
+    'tweet.fields': 'created_at,public_metrics,author_id,possibly_sensitive,lang,attachments,reply_settings',
     expansions: 'attachments.media_keys', 'media.fields': 'url,preview_image_url,type,alt_text',
   });
   const j = await x('GET', `/tweets/search/recent?${q}`);

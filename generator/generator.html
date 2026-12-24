@@ -368,7 +368,7 @@ const SET=[
  {t:'A farmhouse kitchen',p:'kitchen',i:1,dc:['tarn','dust','over'],d:['copper pans hanging over a scrubbed oak table','bundles of dried herbs from the beams','jars of preserves in muted amber','a stone sink under a small window']},
  {t:'An attic sewing room under a sloped ceiling',p:'attic',i:1,dc:['dust','over','sun'],d:['a dress form in pinned muslin','a treadle sewing machine in dark walnut','wooden spools of cream and sage thread','a rag rug in faded olive and tan']},
  {t:'A Victorian bedroom',p:'bedroom',i:1,dc:['water','dust','over','tarn'],d:['a mahogany wardrobe with its door ajar','a brass bed with a cream lace coverlet','a washstand with an ironstone jug and basin','muted olive and cream fern-and-leaf wallpaper']},
- {k:'tw',t:'A mossy stone footbridge over a slow stream',p:'water woods',i:0,dc:['over','fog','water'],d:['an old oak arching overhead','a grey heron in the shallows','ferns along the banks','smooth stepping stones under clear water']},
+ {k:'tw',t:'A mossy stone footbridge over a slow stream',p:'water woods',i:0,dc:['over','fog','water'],d:['an old oak arching overhead','ivy trailing from the low stone wall','ferns along the banks','smooth stepping stones under clear water'],sw:1},
  {k:'t',t:'A forgotten statue garden',p:'garden',i:0,dc:['over','sun','fog'],d:['marble figures streaked with lichen','a clipped yew hedge','a stone fountain basin','a gravel path softened by moss']},
  {k:'t',t:'A woodland village of moss-roofed half-timbered cottages',p:'village woods',i:0,dc:['fog','over'],d:['a stone footbridge over a stream','pale cream foxgloves along the lanes','a church tower in the haze','smoke rising straight up from one chimney']},
  {t:'A long enfilade of open doorways through a country house',p:'house',i:1,dc:['dust','over'],d:['sage-green door frames receding one after another','gilt chairs set along the walls','pale parquet floors','tall windows letting in flat daylight']},
@@ -427,6 +427,12 @@ function standIn(t,F){if(NOVIEW.test(t))return'';
   let h=7;for(const c of t+S.sub)h=(h*31+c.charCodeAt(0))>>>0;
   const near=!DECK&&!FULLV.test(t)&&h%5<2,pos=who==='her'?'Her':who==='him'?'His':'The',all=two?'Both figures in full view':`${pos} whole figure in view`;
   return(near?`Seen from the waist up${g}, the scene close behind ${who} and a little softer`:`${all}, a few paces away${g}`)+`, with the same soft light ${out?'and weather ':''}on ${who} as on everything around${who==='the figure'?'':' '+who}.`}
+// What's in the stream at the footbridge (Dec 24, her note: the heron was in 3 of 4 rolls and getting samey). About a third of the
+// time it's an animal, about a third something sticking up out of the water, and otherwise nothing.
+const STREAM=[['a grey heron in the shallows','an otter resting on a flat stone in the stream','two brown ducks drifting near the bank','a roe deer drinking at the far bank','a sandy grey-brown fox crossing the stream on the stones','a pale swan drifting under the arch','a brown toad on a wet stone'],
+ ['a fallen branch sticking up out of the water','the top half of an old wooden cartwheel standing up out of the stream','an old iron gate half sunk in the stream, its top bar above the water','a cracked stone urn half sunk in the shallows','the bow of a sunken rowboat showing above the water','two worn, broken-off wooden posts standing up out of the water','an old wooden bucket half sunk in the shallows']];
+function propsOf(st,ok){const r=Math.random(),a=shuf(ok);if(!st.sw||r>=.7)return a.slice(0,3);
+  const cold=curSea()==='winter'||curSea()==='xmas',k=r<.35?0:1;return shuf([...a.slice(0,2),deal(STREAM[k].filter(x=>!cold||!/toad/.test(x)),'stream'+k)])}
 const AGED={
  'A Victorian parlor':['a cracked marble bust lying on its side on the rug','one lace curtain torn half off its rod','a settee cushion split open, its stuffing spilling out'],
  'A private library with a rolling ladder':['books fallen from the shelves, lying face down on the floor','the rolling ladder slipped off its rail and leaning crooked','a shelf collapsed at one end, its books slid into a heap'],
@@ -970,7 +976,7 @@ const NAT=[
  {id:'ferns',n:'Ferns',o:'ferns crowding every edge',i1:'potted ferns on every sill',i:'ferns growing up through the floorboards'},
  {id:'foxg',n:'Cream foxgloves',o:'tall pale cream foxgloves',i1:'pale cream foxgloves in a stoneware jug',i:'dead foxgloves in a stoneware jug, gone brown and papery'},
  {id:'moss',n:'Moss',o:'cushions of soft green moss on stone and roots',i:'moss spreading across the floor and up the furniture legs'}];
-const SEAX={winter:/foxglove|blossom|wildflower|seed ?heads?|windfall|hanging pears|lil(y|ies)|irises|pollen|dew|butterfl|golden at the tips|gone to seed|half full|straw hat with a sage ribbon|sun-warmed/i,spring:/windfall|seed ?heads?|copper-brown leaves|hanging pears|gone to seed|half full|snow|frost/i,summer:/windfall|copper-brown|blossom|snow|frost/i,autumn:/blossom|foxglove|irises|fresh green|snow|butterfl|wildflower|pollen/i};SEAX.xmas=SEAX.winter;
+const SEAX={winter:/\btoad\b|foxglove|blossom|wildflower|seed ?heads?|windfall|hanging pears|lil(y|ies)|irises|pollen|dew|butterfl|golden at the tips|gone to seed|half full|straw hat with a sage ribbon|sun-warmed/i,spring:/windfall|seed ?heads?|copper-brown leaves|hanging pears|gone to seed|half full|snow|frost/i,summer:/windfall|copper-brown|blossom|snow|frost/i,autumn:/blossom|foxglove|irises|fresh green|snow|butterfl|wildflower|pollen/i};SEAX.xmas=SEAX.winter;
 const seaOk=(t,s)=>!t||!s||!SEAX[s]||!SEAX[s].test(t);
 // Her call (Dec 17): seasons follow today's date (Northern Hemisphere) about 4 times in 5, otherwise another season.
 // Victorian Christmas only Dec 1–25 (about 1 in 4 at Level 1, 1 in 10 at Levels 2–3).
@@ -1252,7 +1258,7 @@ function genLayer(){XK=null;
   if(S.fin==='nouv'){const n=S.nvp,ok=nvFresh()&&n.k==='a'?NVA[n.i][3]:NVPL.map(x=>x[0]);L.nf=pick(NVFR.slice(1))[0];const pk=pick(ok);L.np=NVPL.findIndex(x=>x[0]===pk);if(nvFresh()&&n.k==='p')S.label=NVPL[L.np][1];const own=nvFresh()&&n.k==='a'?NVA[n.i]:null,p2=NVPL.map((x,k)=>k).filter(k=>k!==L.np);L.np2=pick(p2);L.nm=own&&own[4]?own[4]:pick(NVMO.filter(m=>!own||!m.includes(own[0].toLowerCase())&&!(own[0]==='Hedgehog'&&/mush/.test(m))));L.na=pick(NVAGE);S.layer=L;return}
   if(S.fin==='bot'){S.layer=L;return}
   if(S.season!=='none')L.seaId=S.season==='random'?pick(SEA).id:S.season;L.seaK=Math.random();SEAROLL=L.seaId||null;
-  if(S.setId!=null&&L.seaId){const st=SET[S.setId];if(S.sub.startsWith(st.t)&&!seaOk(S.sub.slice(st.t.length),L.seaId)){const ok=st.d.filter(d=>seaOk(d,L.seaId));S.sub=`${st.t}: ${list(shuf(ok).slice(0,3))}.`;$('sub').value=S.sub}}
+  if(S.setId!=null&&L.seaId){const st=SET[S.setId];if(S.sub.startsWith(st.t)&&!seaOk(S.sub.slice(st.t.length),L.seaId)){const ok=st.d.filter(d=>seaOk(d,L.seaId));S.sub=`${st.t}: ${list(propsOf(st,ok))}.`;$('sub').value=S.sub}}
   const dk=S.level===1?S.decay1:S.decay;
   if(dk!=='none'){
     const set=S.setId!=null?SET[S.setId]:null;
@@ -1287,7 +1293,7 @@ function genLayer(){XK=null;
 
 function useSetting(i){
   const st=SET[i];S.setId=i;S.indoor=!!st.i;
-  S.sub=`${st.t}: ${list(shuf(st.d).slice(0,3))}.`;
+  S.sub=`${st.t}: ${list(propsOf(st,st.d))}.`;
   $('sub').value=S.sub;genLayer();
 }
 // Surprise me skips a few settings that only make sense in milder weather (Dec 23): pretty picnics, croquet and mushroom rings.

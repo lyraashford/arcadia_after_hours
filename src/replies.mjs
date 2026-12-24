@@ -42,7 +42,7 @@ export function score(t, now = new Date()) {
 // nothing suggested in the past two weeks and no author suggested in the past three days.
 export function choose(byTopic, n, { seenPosts = new Set(), recentAuthors = new Set(), now = new Date() } = {}) {
   const lists = TOPICS.map(tp => (byTopic[tp.id] || [])
-    .filter(t => !t.possibly_sensitive && t.text && !seenPosts.has(t.id) && !recentAuthors.has(t.author_id))
+    .filter(t => canReply(t) && !t.possibly_sensitive && t.text && !seenPosts.has(t.id) && !recentAuthors.has(t.author_id))
     .map(t => ({ ...t, topic: tp.n, s: score(t, now) }))
     .sort((a, b) => b.s - a.s));
   const out = [], authors = new Set(), ids = new Set();
@@ -58,6 +58,10 @@ export function choose(byTopic, n, { seenPosts = new Set(), recentAuthors = new 
   }
   return out;
 }
+
+// Posts whose author limited who can reply (people they follow, people they mention, verified, subscribers) are
+// left out: X won't let her reply there (Dec 24, her report). A post with no setting listed counts as open.
+export const canReply = t => !t.reply_settings || String(t.reply_settings).toLowerCase() === 'everyone';
 
 export const SHAPES = ['short', 'question', 'joke', 'wish', 'plain'];
 export function shapeDeck(n) {
@@ -75,7 +79,7 @@ export function formatIdeas(ideas, users, { date, now = new Date(), follow = [],
   const who = new Map(users.map(u => [u.id, u]));
   const lines = [
     `**${TITLE} for ${date}.** ${ideas.length} recent posts from your corner of X, each with a reply drafted in the Drowned Arcadia voice.`, '',
-    `Open **Reply on X** while you're signed in to @DrownedArcadia: X opens with the reply already typed under that post. Change anything you like, then tap Reply. Skip any you don't love. Nothing is ever posted for you. Ticking **Replied** is just for your own tracking.`, '',
+    `Open **Reply on X** while you're signed in to @DrownedArcadia: X opens with the reply already typed under that post. Change anything you like, then tap Reply. Skip any you don't love. Posts with limited replies are left out, but if X won't let you reply to one, its author probably limited replies later: just skip it. Nothing is ever posted for you. Ticking **Replied** is just for your own tracking.`, '',
   ];
   ideas.forEach((t, i) => {
     const u = who.get(t.author_id), handle = u ? u.username : 'i';
@@ -123,6 +127,8 @@ export async function makeReplyIdeas(now = new Date(), log = console.log) {
     catch (e) { byTopic[tp.id] = []; log(`  ${tp.n}: search failed (${e.message})`); }
   }
   const all = Object.values(byTopic).flat();
+  const locked = all.filter(t => !canReply(t)).length;
+  if (locked) log(`  left out ${locked} post${locked === 1 ? '' : 's'} with limited replies`);
   if (!all.length) throw new Error('X search returned nothing (check the X sign-in and API credits).');
 
   // Draft until there are n good ones; the model skips posts it shouldn't reply to.
