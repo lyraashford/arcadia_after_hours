@@ -413,6 +413,20 @@ const SET=[
  {t:'A long gallery hung with oval portraits',p:'gallery house',i:1,dc:['dust','tarn','sun'],d:['oval portraits in gilt frames down one long wall','tall windows opposite','a long runner in faded olive','a marble bust on a plinth','pale parquet floors']},
  {t:'An attic nursery under the eaves',p:'nursery attic',i:1,dc:['dust','sun','over'],d:['a dapple-grey rocking horse','a small iron bed with a cream coverlet','a shelf of cloth dolls in faded cream dresses','a slate and chalk on a little desk','a dormer window with a window seat and faded sage cushions','a rag rug in faded olive and tan']},
  {t:'A potting shed lined with bell jars',p:'glass garden',i:1,dc:['over','dust','sun'],d:['a potting bench lined with hand-blown bell jars','terracotta pots stacked in towers','garden tools hung on nails','a row of old watering cans','a small window onto the garden']}];
+// Where a Level 1 person is in each setting (same order as SET). Without it the image model shot the scene and a portrait
+// separately and pasted one on the other (Dec 24, her catch: a close-up woman hovering over a river).
+const GROUND=['on the rug in the middle of the room','between the tall bookshelves','in the middle of the room','on the tiled path between the plants','on the weathered dock, close to the water','on the gravel path between the beds','on the woodland floor among the trunks','on the footpath through the meadow','beside the kitchen table','under the slope of the roof','at the foot of the bed','on the bridge, beside its low stone wall','on the gravel path among the statues','in the lane between the cottages','in the nearest room, just past the first doorway','on the hillside, beside the cloth','in the old aisle, between the broken walls','beside the desk','beside the writing desk','beside the vanity','under the branches, between the apple trees','on the pebbles at the edge of the water','on the platform, under the canopy','between the glass display cases','beside the tall windows','on the worn flagstones of the stage','under the dome, beside the telescope','beside the long cutting table','on the tiles beside the pool','in front of the wooden drawers','on the gravel path between the yew walls','on the gravel walk in front of the bandstand','in front of the painted backdrop','in the aisle between the pews','on the worn stone steps','on the narrow path between the ferns','under the stone arches','beside the pine table','on the gravel walk beside the pond','on the stone path beside the pool','beside the ring of mushrooms, among the beech trunks','inside the ring of stone benches','on the gravel walk beside the fountain','on the path between the headstones','on the tiles beside the washstand','between the small round tables','beside the worktop','beside the deep window','beside the bench of straw skeps','between two columns of the folly','on the bank beside the moored punt','on the lawn behind the house','beside the tall mirror','on the long runner, beside the wall of portraits','on the rag rug','beside the potting bench'];
+const OWNSPOT=/window seat|settee|piano|by the fire|doorframe|doorway|stone wall|lily pond|garden gate|\bstile\b|\bbench|trees?\b|wingback|shelf|mantel clock|\bdesk|\bbeds\b|table|window|by the door|tall grass|\bpath\b|blanket|dough|mirror|dress form|easel|telescope|trunk|hat block|basin/;
+const NOVIEW=/far (end|edge)|statue|marble|stone angel|\bstag\b|\bhare\b|portrait on the wall|hunting party|gathering of/;
+const FULLV=/skirt|kneel|walk|stroll|danc|chasing|tugging|sweeping|swoon|reclin|asleep|knee|tiptoe|picnic|trowel|hoop, gig|curled up|sitting|seated|back to back|basket|lying|stile|carrying|leaning|feet|parasol|ducking/;
+// The figure's place, how much of them is in view, and one light for them and the scene. Which view is picked from the pose
+// itself, so it stays put when the finish or the recipe changes, and Variation can change it.
+function standIn(t,F){if(NOVIEW.test(t))return'';
+  const two=/\bcouple\b|\bfriends\b/.test(t),m=t.match(/\b(young woman|woman|lady|seamstress|governess|widow|bride|heroine|girl|gentleman|young man|man)\b/),who=two?'them':!m?'the figure':/man$/.test(m[1])&&!/woman/.test(m[1])?'him':'her';
+  const g=S.setId!=null&&S.sub.startsWith(SET[S.setId].t)&&!OWNSPOT.test(t)?', '+GROUND[S.setId]:'',out=F.has('o')&&!F.has('i');
+  let h=7;for(const c of t+S.sub)h=(h*31+c.charCodeAt(0))>>>0;
+  const near=!DECK&&!FULLV.test(t)&&h%5<2,pos=who==='her'?'Her':who==='him'?'His':'The',all=two?'Both figures in full view':`${pos} whole figure in view`;
+  return(near?`Seen from the waist up${g}, the scene close behind ${who} and a little softer`:`${all}, a few paces away${g}`)+`, with the same soft light ${out?'and weather ':''}on ${who} as on everything around${who==='the figure'?'':' '+who}.`}
 const AGED={
  'A Victorian parlor':['a cracked marble bust lying on its side on the rug','one lace curtain torn half off its rod','a settee cushion split open, its stuffing spilling out'],
  'A private library with a rolling ladder':['books fallen from the shelves, lying face down on the floor','the rolling ladder slipped off its rail and leaning crooked','a shelf collapsed at one end, its books slid into a heap'],
@@ -1376,7 +1390,7 @@ function renderControls(){
     if(S.level>=2&&L.aged)out.push(cap(L.aged)+'.');
     const se=L.seaId&&SEA.find(x=>x.id===L.seaId);if(se)out.push(cap(seaP(se,S.level,F,L.seaK))+'.');
     const na=L.natId&&NAT.find(x=>x.id===L.natId),nt=na?natP(na,S.level,F,L.seaId||null):'';if(nt)out.push('Small in the background, easy to miss: '+nt+'.');
-    if(S.level===1&&L.fig)figI=out.push(cap(L.fig)+'.')-1;
+    if(S.level===1&&L.fig){figI=out.push(cap(L.fig)+'.')-1;const v=standIn(L.fig,F);if(v)out.push(v)}
     if(S.level===2&&L.occ)out.push(noWho(L.occ));
     if(S.level===3&&L.cast)castI=out.push(placeFix(L.cast,L.key))-1;
     const kp=L.keepId&&KEEP.find(x=>x.id===L.keepId);if(kp)out.push(keepP(kp,S.level));
