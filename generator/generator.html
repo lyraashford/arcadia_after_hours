@@ -414,7 +414,7 @@ const SET=[
  {t:'An attic nursery under the eaves',p:'nursery attic',i:1,dc:['dust','sun','over'],d:['a dapple-grey rocking horse','a small iron bed with a cream coverlet','a shelf of cloth dolls in faded cream dresses','a slate and chalk on a little desk','a dormer window with a window seat and faded sage cushions','a rag rug in faded olive and tan']},
  {t:'A potting shed lined with bell jars',p:'glass garden',i:1,dc:['over','dust','sun'],d:['a potting bench lined with hand-blown bell jars','terracotta pots stacked in towers','garden tools hung on nails','a row of old watering cans','a small window onto the garden']},
  // Three settings added Dec 25 (her idea): the big house gets a way in at the front.
- {t:'A country-house entrance hall with a grand staircase',p:'house',i:1,fx:2,dc:['dust','water','over','tarn'],d:['a wide mahogany staircase with carved newel posts, rising to a galleried landing','a stone-flagged floor in cream and taupe','a worn olive stair runner held by brass rods','a tall arched window letting in flat daylight','pale oak paneling to shoulder height','a hall table with a silver tray','a longcase clock at the foot of the stairs']},
+ {t:'A country-house entrance hall with a grand staircase',p:'house',i:1,fx:3,dc:['dust','water','over','tarn'],d:['a wide mahogany staircase with carved newel posts, rising to a galleried landing','a tall arched window on the half-landing letting in flat daylight','a stone-flagged floor in cream and taupe','a worn olive stair runner held by brass rods','pale oak paneling to shoulder height','a hall table with a silver tray','a longcase clock at the foot of the stairs']},
  {k:'gt',t:'A gravel carriage sweep before a country house',p:'drive',i:0,dc:['over','fog','sun'],d:['a wide curve of pale gravel','the front of a pale stone house with a pillared porch','broad stone steps up to the front door','a round lawn in the middle of the sweep','a stone mounting block beside the steps','clipped yew hedges','a pair of weathered stone urns on pedestals']},
  {k:'gt',t:'An old coach gate on a country road',p:'drive',i:0,dc:['over','fog','tarn'],d:['tall wrought-iron gates standing half open','stone gate piers topped with weathered stone finials','a small stone gate lodge with a slate roof','a gravel drive curving away between old lime trees','a low park wall furred with moss','a grass verge along the rutted road']}];
 // Where a Level 1 person is in each setting (same order as SET). Without it the image model shot the scene and a portrait
@@ -425,19 +425,20 @@ const NOVIEW=/far (end|edge)|statue|marble|stone angel|\bstag\b|\bhare\b|portrai
 const FULLV=/skirt|kneel|walk|stroll|danc|chasing|tugging|sweeping|swoon|reclin|asleep|knee|tiptoe|picnic|trowel|hoop, gig|curled up|sitting|seated|back to back|basket|lying|stile|carrying|leaning|feet|parasol|ducking/;
 // The figure's place, how much of them is in view, and one light for them and the scene. Which view is picked from the pose
 // itself, so it stays put when the finish or the recipe changes, and Variation can change it.
-function standIn(t,F){if(NOVIEW.test(t))return'';
+const hallView=()=>S.level!==1||S.setId==null||!S.sub.includes('mahogany staircase with carved newel posts, rising to a galleried landing')?'':/^(3:2|4:3|16:9)$/.test(arNow())?'wide':'tall';
+function standIn(t,F){if(NOVIEW.test(t))return'';const big=hallView()==='wide';
   const two=/\bcouple\b|\bfriends\b/.test(t),m=t.match(/\b(young woman|woman|lady|seamstress|governess|widow|bride|heroine|girl|gentleman|young man|man)\b/),who=two?'them':!m?'the figure':/man$/.test(m[1])&&!/woman/.test(m[1])?'him':'her';
   const g=S.setId!=null&&S.sub.startsWith(SET[S.setId].t)&&!OWNSPOT.test(t)?', '+GROUND[S.setId]:'',out=F.has('o')&&!F.has('i');
   let h=7;for(const c of t+S.sub)h=(h*31+c.charCodeAt(0))>>>0;
-  const near=!DECK&&!FULLV.test(t)&&h%5<2,pos=who==='her'?'Her':who==='him'?'His':'The',all=two?'Both figures in full view':`${pos} whole figure in view`;
-  return(near?`Seen from the waist up${g}, the scene close behind ${who} and a little softer`:`${all}, a few paces away${g}`)+`, with the same soft light ${out?'and weather ':''}on ${who} as on everything around${who==='the figure'?'':' '+who}.`}
+  const near=!DECK&&!big&&!FULLV.test(t)&&h%5<2,pos=who==='her'?'Her':who==='him'?'His':'The',all=two?'Both figures in full view':`${pos} whole figure in view`;
+  return(near?`Seen from the waist up${g}, the scene close behind ${who} and a little softer`:`${all}, ${big?`small enough that the hall rises high around ${who}`:'a few paces away'}${g}`)+`, with the same soft light ${out?'and weather ':''}on ${who} as on everything around${who==='the figure'?'':' '+who}.`}
 // What's in the stream at the footbridge (Dec 24, her note: the heron was in 3 of 4 rolls and getting samey). About a third of the
 // time it's an animal, about a third something sticking up out of the water, and otherwise nothing.
 const STREAM=[['a grey heron in the shallows','an otter resting on a flat stone in the stream','two brown ducks drifting near the bank','a roe deer drinking at the far bank','a sandy grey-brown fox crossing the stream on the stones','a pale swan drifting under the arch','a brown toad on a wet stone'],
  ['a fallen branch sticking up out of the water','the top half of an old wooden cartwheel standing up out of the stream','an old iron gate half sunk in the stream, its top bar above the water','a cracked stone urn half sunk in the shallows','the bow of a sunken rowboat showing above the water','two worn, broken-off wooden posts standing up out of the water','an old wooden bucket half sunk in the shallows']];
 // fx: how many of the setting's first details are always there, before two picked at random (Dec 25: a grand staircase needs its
 // stairs, and they have to lead somewhere; Dec 26: and its stone floor).
-function propsOf(st,ok){if(st.fx){const k=st.d.slice(0,st.fx);return[...k,...shuf(ok.filter(x=>!k.includes(x))).slice(0,2)]}const r=Math.random(),a=shuf(ok);if(!st.sw||r>=.7)return a.slice(0,3);
+function propsOf(st,ok){if(st.fx){const k=st.d.slice(0,st.fx);return[...k,...shuf(ok.filter(x=>!k.includes(x))).slice(0,st.fx>2?1:2)]}const r=Math.random(),a=shuf(ok);if(!st.sw||r>=.7)return a.slice(0,3);
   const cold=curSea()==='winter'||curSea()==='xmas',k=r<.35?0:1;return shuf([...a.slice(0,2),deal(STREAM[k].filter(x=>!cold||!/toad/.test(x)),'stream'+k)])}
 const AGED={
  'A Victorian parlor':['a cracked marble bust lying on its side on the rug','one lace curtain torn half off its rod','a settee cushion split open, its stuffing spilling out'],
@@ -1402,12 +1403,13 @@ function renderControls(){
   const out=[op];let figI=-1,castI=-1;
   let sub=S.sub.trim().replace(/\s+/g,' ');
   if(S.level>=2&&S.setId!=null&&sub.startsWith(SET[S.setId].t))sub=ageMetal(loosen(sub,SET[S.setId],L.seaId));
-  // Behind a couple, a staircase with its landing, gallery and doors all in view came out as a perspective puzzle with doubled railings,
-  // and "curving up out of sight" gave twisted railings, wainscoting that followed them and a flight as narrow as a back stair (Dec 26, her
-  // catches). Her fix: say which way the sides go. Straight, wide and seen from the front, both sides do the same thing.
-  let stair='';
-  if(S.level===1){const s0=sub;sub=sub.replace('a wide mahogany staircase with carved newel posts, rising to a galleried landing','a very wide, straight mahogany staircase in the middle of the back wall');
-    if(sub!==s0)stair=' The staircase is seen from directly in front and fills more than half the width of the picture. Its two handrails are straight and parallel, with one carved newel post at the foot of each, and its steps climb straight up and away from the viewer, out of the top of the frame. The paneling runs level along the walls on either side of it.'}
+  // The grand staircase (Dec 26, after ten renders): every hall she liked was a landscape picture from one corner, with the arched window on the
+  // half-landing. Every one that broke was a tall picture with people in front, whatever the wording. So the shape of the picture decides: wide
+  // shows the whole hall with small people, tall shows only the bottom of the stairs beside them.
+  let stair='';const hv=hallView();
+  if(hv==='wide')stair=' A wide view of the whole hall from one corner, with the stairs off to one side.';
+  if(hv==='tall'){sub=sub.replace(' with a grand staircase:',':').replace('a wide mahogany staircase with carved newel posts, rising to a galleried landing','a wide mahogany staircase along one side, cut off by the edge of the frame so that only its lowest steps and one carved newel post show').replace('a tall arched window on the half-landing letting in flat daylight','flat daylight falling from a tall window out of view');
+    stair=' The rest of the hall falls away softly behind.'}
   if(sub){sub=cap(sub);if(!/[.!?"')]$/.test(sub))sub+='.';out.push(sub+stair+paperLine(sub))}
   if(S.weave){
     const F=feats();
