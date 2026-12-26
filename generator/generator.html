@@ -969,7 +969,7 @@ const castT=c=>c.t==='scare'?scareText():c.t==='fae'?faeText():c.t==='court'?cou
 const SEA=[
  {id:'spring',n:'Spring',o:'early spring, pale cream blossom on the branches and fresh green leaves',i:'early spring light, a jug of pale cream blossom on the sill',
   o2:'early spring, pale cream blossom on the branches and fresh green leaves',i2:'early spring light, a jug of dead cream blossom on the sill, dried brown and dropping its petals'},
- {id:'summer',n:'Late summer',o:'late summer, grasses gone to seed and the light soft and golden',i:'late-summer light, a window propped open to the warm air, cream roses climbing outside it, any flowers in the room cream to match',
+ {id:'summer',n:'Late summer',o:'late summer, grasses gone to seed and the light soft and golden',i:'late-summer light, a window propped open to the warm air, cream roses blooming in the garden a little way off, any flowers in the room cream to match',
   o2:'late summer, grasses gone to seed and the light soft and golden',i2:'late-summer light, a window left open to the warm air, cream roses grown in over the sill and dropping their petals'},
  {id:'autumn',n:'Autumn',o:'autumn, copper and tan leaves drifting down',i:'autumn light, a plain cream bowl of windfall apples in muted gold and green',
   o2:'autumn, copper and tan leaves drifting down',i2:['autumn light, a plain cream bowl of old fruit, rotten and collapsing','autumn light, dead leaves blown in across the floor']},
@@ -1402,10 +1402,13 @@ function renderControls(){
   const out=[op];let figI=-1,castI=-1;
   let sub=S.sub.trim().replace(/\s+/g,' ');
   if(S.level>=2&&S.setId!=null&&sub.startsWith(SET[S.setId].t))sub=ageMetal(loosen(sub,SET[S.setId],L.seaId));
-  // Behind a couple, a staircase with its landing, gallery and doors all in view came out as a perspective puzzle with doubled railings
-  // (Dec 26, her catch, and her fix: say less). With people in front, the stairs go up out of sight, the wording the back stairs already use.
-  if(S.level===1)sub=sub.replace('newel posts, rising to a galleried landing','newel posts, curving up out of sight');
-  if(sub){sub=cap(sub);if(!/[.!?"')]$/.test(sub))sub+='.';out.push(sub+paperLine(sub))}
+  // Behind a couple, a staircase with its landing, gallery and doors all in view came out as a perspective puzzle with doubled railings,
+  // and "curving up out of sight" gave twisted railings, wainscoting that followed them and a flight as narrow as a back stair (Dec 26, her
+  // catches). Her fix: say which way the sides go. Straight, wide and seen from the front, both sides do the same thing.
+  let stair='';
+  if(S.level===1){const s0=sub;sub=sub.replace('a wide mahogany staircase with carved newel posts, rising to a galleried landing','a very wide, straight mahogany staircase in the middle of the back wall');
+    if(sub!==s0)stair=' The staircase is seen from directly in front and fills more than half the width of the picture. Its two handrails are straight and parallel, with one carved newel post at the foot of each, and its steps climb straight up and away from the viewer, out of the top of the frame. The paneling runs level along the walls on either side of it.'}
+  if(sub){sub=cap(sub);if(!/[.!?"')]$/.test(sub))sub+='.';out.push(sub+stair+paperLine(sub))}
   if(S.weave){
     const F=feats();
     if(L.decay)out.push(cap(L.decay)+'.');
