@@ -414,7 +414,7 @@ const SET=[
  {t:'An attic nursery under the eaves',p:'nursery attic',i:1,dc:['dust','sun','over'],d:['a dapple-grey rocking horse','a small iron bed with a cream coverlet','a shelf of cloth dolls in faded cream dresses','a slate and chalk on a little desk','a dormer window with a window seat and faded sage cushions','a rag rug in faded olive and tan']},
  {t:'A potting shed lined with bell jars',p:'glass garden',i:1,dc:['over','dust','sun'],d:['a potting bench lined with hand-blown bell jars','terracotta pots stacked in towers','garden tools hung on nails','a row of old watering cans','a small window onto the garden']},
  // Three settings added Dec 25 (her idea): the big house gets a way in at the front.
- {t:'A country-house entrance hall with a grand staircase',p:'house',i:1,fx:2,dc:['dust','water','over','tarn'],d:['a wide mahogany staircase with carved newel posts, the whole flight in view, climbing to an upper floor where a railed gallery leads off to the bedroom doors','a stone-flagged floor in cream and taupe','a worn olive stair runner held by brass rods','a tall arched window above the stairs letting in flat daylight','pale oak paneling to shoulder height','a hall table with a silver tray','a longcase clock at the foot of the stairs']},
+ {t:'A country-house entrance hall with a grand staircase',p:'house',i:1,fx:2,dc:['dust','water','over','tarn'],d:['a wide mahogany staircase with carved newel posts, rising to a galleried landing','a stone-flagged floor in cream and taupe','a worn olive stair runner held by brass rods','a tall arched window letting in flat daylight','pale oak paneling to shoulder height','a hall table with a silver tray','a longcase clock at the foot of the stairs']},
  {k:'gt',t:'A gravel carriage sweep before a country house',p:'drive',i:0,dc:['over','fog','sun'],d:['a wide curve of pale gravel','the front of a pale stone house with a pillared porch','broad stone steps up to the front door','a round lawn in the middle of the sweep','a stone mounting block beside the steps','clipped yew hedges','a pair of weathered stone urns on pedestals']},
  {k:'gt',t:'An old coach gate on a country road',p:'drive',i:0,dc:['over','fog','tarn'],d:['tall wrought-iron gates standing half open','stone gate piers topped with weathered stone finials','a small stone gate lodge with a slate roof','a gravel drive curving away between old lime trees','a low park wall furred with moss','a grass verge along the rutted road']}];
 // Where a Level 1 person is in each setting (same order as SET). Without it the image model shot the scene and a portrait
@@ -1402,6 +1402,9 @@ function renderControls(){
   const out=[op];let figI=-1,castI=-1;
   let sub=S.sub.trim().replace(/\s+/g,' ');
   if(S.level>=2&&S.setId!=null&&sub.startsWith(SET[S.setId].t))sub=ageMetal(loosen(sub,SET[S.setId],L.seaId));
+  // Behind a couple, a staircase with its landing, gallery and doors all in view came out as a perspective puzzle with doubled railings
+  // (Dec 26, her catch, and her fix: say less). With people in front, the stairs go up out of sight, the wording the back stairs already use.
+  if(S.level===1)sub=sub.replace('newel posts, rising to a galleried landing','newel posts, curving up out of sight');
   if(sub){sub=cap(sub);if(!/[.!?"')]$/.test(sub))sub+='.';out.push(sub+paperLine(sub))}
   if(S.weave){
     const F=feats();
