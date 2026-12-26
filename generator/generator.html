@@ -425,7 +425,7 @@ const NOVIEW=/far (end|edge)|statue|marble|stone angel|\bstag\b|\bhare\b|portrai
 const FULLV=/skirt|kneel|walk|stroll|danc|chasing|tugging|sweeping|swoon|reclin|asleep|knee|tiptoe|picnic|trowel|hoop, gig|curled up|sitting|seated|back to back|basket|lying|stile|carrying|leaning|feet|parasol|ducking/;
 // The figure's place, how much of them is in view, and one light for them and the scene. Which view is picked from the pose
 // itself, so it stays put when the finish or the recipe changes, and Variation can change it.
-const hallView=()=>S.level!==1||S.setId==null||!S.sub.includes('mahogany staircase with carved newel posts, rising to a galleried landing')?'':/^(3:2|4:3|16:9)$/.test(arNow())?'wide':'tall';
+const hallView=()=>S.level>2||S.setId==null||!S.sub.includes('mahogany staircase with carved newel posts, rising to a galleried landing')?'':/^(3:2|4:3|16:9)$/.test(arNow())?(S.level===1?'wide':''):'tall';
 function standIn(t,F){if(NOVIEW.test(t))return'';const big=hallView()==='wide';
   const two=/\bcouple\b|\bfriends\b/.test(t),m=t.match(/\b(young woman|woman|lady|seamstress|governess|widow|bride|heroine|girl|gentleman|young man|man)\b/),who=two?'them':!m?'the figure':/man$/.test(m[1])&&!/woman/.test(m[1])?'him':'her';
   const g=S.setId!=null&&S.sub.startsWith(SET[S.setId].t)&&!OWNSPOT.test(t)?', '+GROUND[S.setId]:'',out=F.has('o')&&!F.has('i');
@@ -1430,6 +1430,8 @@ function renderControls(){
   // Abandoned rooms kept getting a fresh pink bouquet nobody asked for (Dec 26, her call): any color, as long as it's dead. Rooms full of
   // living plants, a prompt that already has dead flowers and a scene she typed with its own flowers are left alone.
   if(S.level>=2&&S.weave){const F=feats();if(F.has('i')&&!F.has('o')&&!places().includes('glass')&&!(S.setId==null&&/flower|rose|bouquet|posy/i.test(S.sub))&&!/\b(dead|dried) (cream )?(flower|blossom|foxglove|rose)|of dead|flowering stems/i.test(out.join(' ')))out.push('Any cut flowers are long dead, brown and papery.')}
+  // Level 1 rooms in every season (Dec 26, her yes): flowers nobody named come out pink.
+  if(S.level===1&&S.weave&&!noScene()){const F=feats();if(F.has('i')&&!F.has('o')&&!places().includes('glass')&&!(S.setId==null&&/flower|rose|bouquet|posy/i.test(S.sub))&&!/flowers in the room cream|cream (flowers|roses|blossom)/i.test(out.join(' ')))out.push('Any flowers in the room are cream.')}
   const era=eraLine(L);if(era)out.push(era);
   let sh=p.sh;{const F1=feats();if(F1.has('o')&&!F1.has('i'))sh=sh.replace('pooling in the corners','pooling low in the shadows')}
   if(p.id==='bruise'&&S.bruise==='brown')sh='Slate and dusty brown-mauve only in the deepest shadows.';
