@@ -60,7 +60,9 @@ export function roll({ level = null, season } = {}) {
       // Whose things they are (Level 2): shown on the page and used for titles, never sent to the image model.
       who: d.getElementById('whose')?.dataset.who || '',
       // What the person is doing (Levels 1 and 3), and whether a Level 2 has anyone's things in it: 'yes', 'no' or '' when it doesn't apply.
-      pose: d.getElementById('prompt').dataset.pose || '', things: d.getElementById('prompt').dataset.things || '' };
+      pose: d.getElementById('prompt').dataset.pose || '', things: d.getElementById('prompt').dataset.things || '',
+      // The setting picked in the page's own menu ('' for plates and panels, which have none).
+      place: d.getElementById('set')?.disabled ? '' : d.getElementById('set')?.selectedOptions[0]?.value && d.getElementById('set').selectedOptions[0].textContent.trim() || '' };
     if (level && lv !== level) continue;
     // Botanical plates: note the specimen's groups (apo, hedge, wood, glass) from the generator's list.
     if (out.finish === 'Botanical plate') {
