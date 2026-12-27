@@ -1714,7 +1714,6 @@ function lint(){
   if(S.level===2&&!S.weave)n.push(['i',`Level 2 works best with <b>whose things these are</b> and <b>a clock</b> showing how long they've been gone.`]);
   if(S.fin==='trail'&&S.indoor)n.push(['w',`A <b>trail camera</b> indoors tends to cheat, framing the room through a doorway with a tree in front. Camcorder or CRT suits indoor scenes better.`]);
   if(S.pal==='bruise'&&S.bruise==='keep')n.push(['i',`If Bruise's mauve spreads into the haze, set <b>The mauve</b> to dusty brown-mauve or drop it.`]);
-  if(S.pal==='dust'&&!(S.weave&&L.decay)&&!/(peel|ivy|moss|crack|dust|fern|rot|flak)/i.test(t))n.push(['w',`Dust Sheet can look too clean on its own. Add some age from the Age and decay menu, or words like peeling plaster, ivy or moss.`]);
   if(L.seaId==='xmas')n.push(['i',`If the Christmas colors come out bright red or orange, add “dusty” or “faded” in front of them.`]);
   if(S.nat!=='none'&&S.nat!=='random'){const nn=NAT.find(x=>x.id===S.nat);if(nn&&!natP(nn,S.level,feats(),L.seaId||null))n.push(['w',`<b>${esc(nn.n)}</b> doesn't fit this scene, level or season, so it was left out. Try Surprise me to get one that fits.`])}
   if(S.level===3&&S.weave&&L.key==='c:mourner')n.push(['i',`<b>The mourner</b>: if her dress comes out black, regenerate.`]);
