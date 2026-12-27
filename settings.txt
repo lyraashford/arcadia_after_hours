@@ -33,6 +33,13 @@ CLOSE_BATCHES=false
 # Most Level 3 images in each morning's batch (her call, Dec 18). The rest go to Levels 1 and 2.
 MAX_LEVEL3=2
 
+# How many of the morning's Level 2 images have someone's things left behind in them (her idea, Dec 27). The rest of the
+# Level 2 images (there are usually 9) are only the old place itself. 0 = never any things, 9 = always.
+LEVEL2_WITH_THINGS=4
+
+# One of each pose in a morning's batch, men and women together: one teacup, one lantern, one person leaning on something.
+ONE_OF_EACH_POSE=true
+
 # Image quality: low, medium or high. Lower is cheaper.
 IMAGE_QUALITY=high
 

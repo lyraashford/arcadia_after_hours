@@ -290,7 +290,7 @@ const C={dbm:'#7D6A5E',cream:'#E5D0AD',alabaster:'#D7CDB3',almond:'#CEB994',khak
 
 const LEVELS=[
  {v:1,n:'1 · Pretty',s:'Pretty',h:'Atmosphere and gentle age. If anyone looks at you, the look has a feeling behind it.'},
- {v:2,n:'2 · Previous Occupant',s:'Previous Occupant',h:'Their things are still here, with a clock showing how long they’ve been gone. Nobody in the frame.'},
+ {v:2,n:'2 · Previous Occupant',s:'Previous Occupant',h:'Somebody lived here. Sometimes their things are still around, sometimes it’s only the place and how old it’s gotten. Nobody in the frame.'},
  {v:3,n:"3 · Someone's Here",s:'Someone’s Here',h:'From a distance it passes for Level 1. The closer you look, the more is wrong.'}];
 
 const PAL=[
@@ -1266,9 +1266,53 @@ function deal(a,tag){if(!DECK||!a.length)return pick(a);const u=DECK[tag]||(DECK
 // The damage line never fights the setting line (Dec 23): a ladder can't lean in the tree and lie in the grass, and the
 // boat already rotting on the pebbles doesn't need a second hull.
 const CLASH=[[/ladder leaning in/,/ladder fallen/],[/sundial/,/sundial/],[/stone urn/,/urn fallen/],[/birdbath/,/birdbath/],[/rowboat/,/rowboat/],[/wicker bath chairs/,/bath chairs/],[/wooden punt|punt pole/,/the punt cracked|punt pole/],[/stone bench inside/,/stone bench broken/]];
-function agedFor(st){const ok=st.a.filter(a=>!CLASH.some(([p,q])=>p.test(S.sub.slice(st.t.length))&&q.test(a))&&!(S.lim==='on'&&/lantern/.test(a)));return pick(ok.length?ok:st.a)}
+function agedFor(st,bare){const big=bare?st.a.filter(a=>!SMALLAGE.test(a)):[],ok=(big.length?big:st.a).filter(a=>!CLASH.some(([p,q])=>p.test(S.sub.slice(st.t.length))&&q.test(a))&&!(S.lim==='on'&&/lantern/.test(a)));return pick(ok.length?ok:st.a)}
+// Level 2 without anyone's things (Dec 27, her idea): sometimes the age of the place is the creepy part and the items get in its way.
+// BARE is how often Surprise me goes that way. A lamp left burning is an item, so that one always comes with things.
+const BARE=.55;
+const PLASTER=['parlor','library','music','bedroom','house','hotel','gallery','nursery','attic','workroom','millinery','photo','museum','tearoom','shop','observatory'];
+// [what age did to the place itself, indoors or out, kinds of place, words the scene has to have]
+const PLACEAGE=[
+ ['long cracks running through the old plaster, whole patches of it crumbled away from the wall','i',PLASTER],
+ ['the ceiling marked with old brown water stains, its paint hanging in dry flakes','i',PLASTER],
+ ['the walls faded unevenly, darker in the corners the light never reached','i',PLASTER],
+ ['the wallpaper lifting at every seam and hanging away from the wall in long strips','i',null,/wallpaper|damask/i],
+ ['the paint on the doors and window frames dried, split and curled up in flakes','i'],
+ ['the floorboards worn into a pale, shallow path by years of footsteps, the gaps between them gone dark','i',null,null,1],
+ ['the stone floor worn into shallow dips by years of footsteps','i',null,/kitchen|bakery|chapel|entrance hall/i],
+ ['the curtains worn thin as gauze and faded in uneven pale stripes','i',['parlor','hotel','bedroom','music']],
+ ['every doorframe and shelf settled a little out of square','i',['kitchen','attic','workroom','shop','tearoom','nursery','village']],
+ ['the old woodwork dried out and split along the grain, its varnish gone cloudy','i',['parlor','library','music','hotel','gallery','museum','shop','house','observatory','chapel']],
+ ['the whitewash fallen from the walls in patches, bare stone showing through','i',['chapel']],
+ ['the glaze on the tiles crazed all over with fine brown cracks, the grout gone dark','i',['bath','spa']],
+ ['the old panes gone milky, the white paint flaking off the ironwork between them','i',null,/glasshouse|fernery/i],
+ ['the wall boards shrunk apart with age, thin lines of daylight showing between them','i',null,/potting shed|attic/i],
+ ['the stone weathered soft at every edge and stained dark where rain has run down it for years','o',null,/stone|marble|masonry|column|ruin|cloister/i],
+ ['the old brick crumbling soft at its edges, the mortar washed out from between the rows','o',null,/brick/i],
+ ['the bare wood split along the grain and weathered to a dry silver-grey','o',null,/boathouse|dock|jetty|(?<!stone |marble |iron |lichen-covered )bench|platform|fence|(?<!iron )gates?\b|\bpunt|apiary/i],
+ ['rust come through the ironwork, the last of its old paint hanging on in flakes','o',['park','station','drive']],
+ ['the path almost gone, only a faint dip left where people used to walk','o',null,/lane|road|meadow|orchard|wood\b|clearing/i,2],
+ ['the oldest trees gone hollow, their bark split and thick with pale lichen','o',null,/tree|beech|oak|orchard|willow|wood\b/i],
+ ['the hedges grown shut and out of shape, years past their last cutting','o',null,/hedge|yew|maze|croquet/i],
+ ['old paint gone chalky and let go of the wood in long, curling strips','o',['station','park','village','hotel']],
+ ['the posts at the waterline rotted thin, a dark line showing how high the water used to come','o',null,/dock|jetty|boathouse|\bpunt/i],
+ ['everything people built here settled a little crooked','o',null,/boathouse|village|churchyard|apiary|old brick/i],
+ ['the land slowly taking the place back from every side','o']];
+// The same damage never gets named twice in one prompt.
+const AGEKW=/\b(paint|plaster|lichen|curtains?|lace|floorboards?|tiles?|path|hollow|trunk|ironwork|ceiling|roof|panes?|hedge|yew|wallpaper|crooked|walls?|water|dock|jetty|stone|wood|wooden|woodwork|beech|oak|trees?|gates?)\b/gi;
+const SMALLAGE=/book|spool|crockery|plates|teacup|cake dome|\bhats?\b|hatbox|inkwell|lamp|keys fallen|bottles|skein|thread|ribbon|fabric|flour|peel|basket|hamper|cloth|doll|lantern|oar|tools|washstand jug|moths|bones|scale|lens|music stand|trunk burst|bell fallen/i;
+function placeAge(F,L){const P=places(),hard=S.setId!=null&&HARDFLOOR.test(SET[S.setId].t),kw=s=>(String(s||'').toLowerCase().match(AGEKW)||[]).map(x=>x.replace(/s$/,'')),said=new Set([...kw(L.decay),...kw(L.aged)]),got=[];
+  const n=Math.random()<.5?2:1;
+  for(let k=0;k<n;k++){
+    const can=PLACEAGE.filter(a=>fits(a[1],F)&&(!a[2]||a[2].some(x=>P.includes(x)))&&(!a[3]||a[3].test(S.sub))&&!(a[4]===2&&(/path|snow/i.test(S.sub)||['winter','xmas'].includes(L.seaId)))&&!(a[4]===1&&(hard||/stone|marble|tile/i.test(S.sub.match(/\w+ floor/)||'')))&&!got.includes(a)),ok=can.filter(a=>!kw(a[0]).some(x=>said.has(x))),pool=ok.length?ok:k?[]:can;
+    if(!pool.length)break;
+    // Damage that belongs to this kind of place counts four times as much as the lines that fit anywhere.
+    const a=pick(pool.flatMap(a=>Array(a[2]||a[3]?4:1).fill(a)));got.push(a);kw(a[0]).forEach(x=>said.add(x));
+  }
+  let c='';if(got.length<2)for(let t=0;t<20;t++){const x=clockFor(L.dtype,F,L.seaId,[L.decay,L.aged,...got.map(a=>a[0])].join(' '));if(!/cup|feather|moth|thing/.test(x)){c=' '+x;break}}
+  return got.map(a=>cap(a[0])+'.').join(' ')+c+' The age of the place itself is the whole subject of the picture.'}
 function genLayer(){XK=null;
-  const L={},F=feats();
+  const L={},F=feats();if(S.level===2&&!noScene()&&(S.occ==='none'||S.occ==='random'&&S.lim!=='on'&&Math.random()<BARE))L.bare=1;
   if(S.fin==='nouv'){const n=S.nvp,ok=nvFresh()&&n.k==='a'?NVA[n.i][3]:NVPL.map(x=>x[0]);L.nf=pick(NVFR.slice(1))[0];const pk=pick(ok);L.np=NVPL.findIndex(x=>x[0]===pk);if(nvFresh()&&n.k==='p')S.label=NVPL[L.np][1];const own=nvFresh()&&n.k==='a'?NVA[n.i]:null,p2=NVPL.map((x,k)=>k).filter(k=>k!==L.np);L.np2=pick(p2);L.nm=own&&own[4]?own[4]:pick(NVMO.filter(m=>!own||!m.includes(own[0].toLowerCase())&&!(own[0]==='Hedgehog'&&/mush/.test(m))));L.na=pick(NVAGE);S.layer=L;return}
   if(S.fin==='bot'){S.layer=L;return}
   if(S.season!=='none')L.seaId=S.season==='random'?pick(SEA).id:S.season;L.seaK=Math.random();SEAROLL=L.seaId||null;
@@ -1280,7 +1324,7 @@ function genLayer(){XK=null;
     L.dtype=type;L.decay=decayPhrase(type,S.level,L.seaId,L.seaK)||(dk==='random'?'':decayPhrase(type,S.level,L.seaId));
     if(!L.decay&&dk==='random')for(const k of [...shuf(set?set.dc:[]),...shuf(DKEYS)]){L.decay=decayPhrase(k,S.level,L.seaId,L.seaK);if(L.decay){L.dtype=k;break}}
   }
-  {const st=S.setId!=null?SET[S.setId]:null;if(S.level>=2&&st&&st.a&&S.sub.startsWith(st.t))L.aged=agedFor(st)}
+  {const st=S.setId!=null?SET[S.setId]:null;if(S.level>=2&&st&&st.a&&S.sub.startsWith(st.t))L.aged=agedFor(st,L.bare)}
   if(S.level===1){
     const P=places(),fx=/^f\d+$/.test(S.fig)?+S.fig.slice(1):null,on=fx!=null||S.fig==='yes'||S.fig==='sit'||(S.fig==='surprise'&&Math.random()<.5);
     const sits=SIT.filter(s=>fits(s[1],F)&&poseOk(s[0],F,P)&&(!s[2].startsWith('o:')||occFits(OCC.find(o=>'o:'+o.id===s[2]),P,F)));
@@ -1288,8 +1332,9 @@ function genLayer(){XK=null;
     if(on&&useSit){const s=deal(sits,'sit');L.fig=s[0];L.link=s[2]}
     else if(on){L.fi=fx!=null?fx:rollFig();L.figT=fillFig(L.fi);const mood=L.fi===8?(S.cmood==='surprise'?pick(['playful','tender','romantic','dramatic','bitter']):S.cmood):'playful';if(mood!=='playful'){const ok=COUPLE[mood].filter(x=>fits(x[1],F)&&poseOk(x[0],F,P)),c=deal(ok.length?ok:COUPLE[mood].filter(x=>x[1]==='b'),'cp'+mood);L.ai=-1;L.mood=mood;L.fig=`${L.figT} ${c[0]}`}else{const ap=FIGACT[L.fi]?FIGACT[L.fi].filter(x=>fits(x[1],F)&&poseOk(x[0],F,P)):actsFor(F,P),a=deal(ap.length?ap:actsFor(F,P),'act'+L.fi);L.ai=ACTS.indexOf(a);L.fig=`${L.figT} ${a[0]}, ${deal(FIGG[L.fi]||GAZE,'gz'+L.fi)}`}}
   }
-  if(S.level===2){
-    const o=S.occ==='random'?deal(occPool(F),'occ'):OCC.find(x=>x.id===S.occ);L.key='o:'+o.id;
+  if(L.bare)L.occ=placeAge(F,L);
+  else if(S.level===2){
+    const o=OCC.find(x=>x.id===S.occ)||deal(occPool(F),'occ');L.key='o:'+o.id;
     L.occ=`Left behind by ${o.w} | ${ageMatch(spread(leftItems(o.x,F)),L.dtype)}. ${clockFor(L.dtype,F,L.seaId,L.decay)}`;
   }
   if(S.level===3){
@@ -1337,7 +1382,7 @@ function renderControls(){
   $('lvHint').textContent=LEVELS[S.level-1].h;
   const w=$('who');
   if(S.level===1){$('whoLab').textContent='Figure';w.dataset.s='fig';w.innerHTML=[['surprise','Surprise me'],['no','Nobody'],['yes','Anyone, with a natural gaze'],['sit','A little situation'],...FIGN.map((n,i)=>['f'+i,n])].map(([v,n])=>opt(v,n,S.fig===v)).join('')}
-  if(S.level===2){$('whoLab').textContent='Whose things';w.dataset.s='occ';w.innerHTML=opt('random','Surprise me (someone who fits)',S.occ==='random')+OCC.map(o=>opt(o.id,o.n+(occFits(o,P,F)?'':' · doesn’t fit here'),S.occ===o.id)).join('')}
+  if(S.level===2){$('whoLab').textContent='Whose things';w.dataset.s='occ';w.innerHTML=opt('random','Surprise me (things, or just the place)',S.occ==='random')+opt('none','Nobody’s, just the old place',S.occ==='none')+opt('any','Someone who fits',S.occ==='any')+OCC.map(o=>opt(o.id,o.n+(occFits(o,P,F)?'':' · doesn’t fit here'),S.occ===o.id)).join('')}
   if(S.level===3){$('whoLab').textContent='Who’s here';w.dataset.s='cast';w.innerHTML=opt('random','Surprise me',S.cast==='random')+CAST.map(c=>opt(c.id,c.n+(c.o&&inOnly?' · outdoors only':(c.re&&!c.re.test(S.sub))?' · needs a fountain':c.ind&&F.has('o')&&!F.has('i')?' · indoors only':c.w&&!F.has('w')?' · needs water':''),S.cast===c.id)).join('')}
   w.disabled=noScene();
   const dn=S.level===1?DN1:Object.fromEntries(DKEYS.map(k=>[k,DECAY[k].n]));
@@ -1415,7 +1460,7 @@ function renderControls(){
     const F=feats();
     if(L.decay)out.push(cap(L.decay)+'.');
     if(S.level>=2&&L.aged)out.push(cap(L.aged)+'.');
-    const se=L.seaId&&SEA.find(x=>x.id===L.seaId);if(se)out.push(cap(seaP(se,S.level,F,L.seaK))+'.');
+    const se=L.seaId&&SEA.find(x=>x.id===L.seaId);if(se){let v=seaP(se,S.level,F,L.seaK);if(L.bare&&S.level===2)v=v.replace('a jug of dead cream blossom on the sill, dried brown and dropping its petals','old petals blown in and dried brown along the sill').replace('a plain cream bowl of old fruit, rotten and collapsing','dead leaves blown in across the floor');out.push(cap(v)+'.')}
     const na=L.natId&&NAT.find(x=>x.id===L.natId),nt=na?natP(na,S.level,F,L.seaId||null):'';if(nt)out.push('Small in the background, easy to miss: '+nt+'.');
     if(S.level===1&&L.fig){figI=out.push(cap(L.fig)+'.')-1;const v=standIn(L.fig,F);if(v)out.push(v)}
     if(S.level===2&&L.occ)out.push(noWho(L.occ));
@@ -1432,7 +1477,7 @@ function renderControls(){
   if(S.level>=2&&S.weave){const F=feats();if(F.has('i')&&!F.has('o')&&!places().includes('glass')&&!(S.setId==null&&/flower|rose|bouquet|posy/i.test(S.sub))&&!/\b(dead|dried) (cream )?(flower|blossom|foxglove|rose)|of dead|flowering stems/i.test(out.join(' ')))out.push('Any cut flowers are long dead, brown and papery.')}
   // Level 1 rooms in every season (Dec 26, her yes): flowers nobody named come out pink.
   if(S.level===1&&S.weave&&!noScene()){const F=feats();if(F.has('i')&&!F.has('o')&&!places().includes('glass')&&!(S.setId==null&&/flower|rose|bouquet|posy/i.test(S.sub))&&!/flowers in the room cream|cream (flowers|roses|blossom)/i.test(out.join(' ')))out.push('Any flowers in the room are cream.')}
-  const era=eraLine(L);if(era)out.push(era);
+  const era=eraLine(L);if(era)out.push(L.bare&&S.level===2?era.replace(/^Every object in the scene is Victorian/,'Everything about the place is Victorian'):era);
   let sh=p.sh;{const F1=feats();if(F1.has('o')&&!F1.has('i'))sh=sh.replace('pooling in the corners','pooling low in the shadows')}
   if(p.id==='bruise'&&S.bruise==='brown')sh='Slate and dusty brown-mauve only in the deepest shadows.';
   if(p.id==='bruise'&&S.bruise==='drop')sh='Slate and mahogany only in the deepest shadows.';
@@ -1651,7 +1696,9 @@ function update(){
   $('triOut').innerHTML='';
   const pr=build();
   $('prompt').textContent=pr;
-  {const w=whoNow(),e=$('whose');if(e.dataset.who!==w||S.occ!=='random')e.open=false;e.hidden=!w||S.occ!=='random';e.dataset.who=w;$('whoseT').textContent=w?`${cap(w)}. Not in the prompt, just for you.`:''}
+  // For the morning batch: who is in the picture doing what (one of each pose per batch), and whether a Level 2 has anyone's things in it.
+  {const L=S.layer||{},d=$('prompt').dataset,on=S.weave&&!noScene();d.pose=S.fin==='nouv'?(nvFresh()&&S.nvp.k==='p'?S.sub:''):on?(S.level===1&&L.fig||S.level===3&&L.cast||''):'';d.things=S.level===2&&on?(L.bare?'no':'yes'):''}
+  {const w=whoNow(),e=$('whose');const my=!['random','any'].includes(S.occ);if(e.dataset.who!==w||my)e.open=false;e.hidden=!w||my;e.dataset.who=w;$('whoseT').textContent=w?`${cap(w)}. Not in the prompt, just for you.`:''}
   const p=PAL.find(x=>x.id===S.pal),f=FIN.find(x=>x.id===S.fin).n;
   for(const im of $('wash').querySelectorAll('img'))im.classList.toggle('on',+im.dataset.l===S.level);
   $('strip').innerHTML=cols(p).map(c=>`<i style="background:${C[c]}"></i>`).join('');
@@ -1787,6 +1834,7 @@ function tri(){
     else{ck=pick([...CAST.filter(x=>castFits(x,F)).map(x=>'c:'+x.id),...occPool(F).map(x=>'o:'+x.id)]);ch=chainOf(ck,F)}
     if(keep.level===1)v[1]={fig:L0.fig};
   }
+  if(keep.level===2&&L0.bare)v[2]={occ:L0.occ,bare:1};
   v[1]=v[1]||{fig:ch.l1};
   if(v[3]&&/slender woman/.test(v[3].cast||'')&&v[1].fig)v[1].fig=v[1].fig.replace('young man','young woman').replace('frock coat','gown');v[2]=v[2]||{occ:ageMatch(ch.l2,dt)+' '+clk()};v[3]=v[3]||{cast:ageMatch(ch.l3,dt)};
   const st0=S.setId!=null?SET[S.setId]:null,agedT=L0.aged||(st0&&st0.a&&S.sub.startsWith(st0.t)?agedFor(st0):'');

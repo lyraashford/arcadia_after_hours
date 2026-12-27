@@ -10,6 +10,7 @@ import { makeImage, writePost, plainCaption, isRefusal } from './openai.mjs';
 import { postImage, postText, whoAmI } from './x.mjs';
 import { usesOAuth2, accessToken } from './xauth.mjs';
 import * as inbox from './inbox.mjs';
+import { poseKeys } from './poses.mjs';
 import { repliesDue, makeReplyIdeas } from './replies.mjs';
 import * as gh from './github.mjs';
 import { formatBatch, parseBatch, markPosted, isBatch, tagOf, restoreImages, christmasNumbers } from './queue.mjs';
@@ -55,19 +56,42 @@ async function pool(tasks, n, fn) {
 }
 
 let platesLeft = Infinity;
-// Rolls until it gets a prompt the batch still has room for (botanical plates are capped per batch).
-function rollFor(level) {
-  for (let t = 0; t < 40; t++) {
-    const p = roll({ level });
-    if (p.finish !== 'Botanical plate') return p;
-    if (platesLeft > 0) { platesLeft--; return p; }
-  }
-  return roll({ level });
+let posesUsed = new Set();
+export function startBatch() { platesLeft = cfg.maxPlates; posesUsed = new Set(); }
+
+// Which Level 2 images have someone's things in them (LEVEL2_WITH_THINGS); the rest are only the old place itself (her idea,
+// Dec 27). Spread evenly through the batch. Returns one job per image: { level, things }.
+export function batchPlan(mix) {
+  const n2 = mix.filter(lv => lv === 2).length, want = Math.min(cfg.level2Things, n2); let k = 0;
+  return mix.map(level => {
+    if (level !== 2) return { level, things: '' };
+    k++; return { level, things: Math.floor(k * want / n2) > Math.floor((k - 1) * want / n2) ? 'yes' : 'no' };
+  });
 }
 
-async function makeOne(level, i) {
+// Rolls until it gets a prompt the batch still has room for: botanical plates are capped, a Level 2 has things or doesn't
+// as planned, and no pose comes up twice, whoever is doing it.
+export function rollFor({ level, things }) {
+  let last = null, person = false;
+  for (let t = 0; t < 120; t++) {
+    const p = roll({ level });
+    if (p.finish === 'Botanical plate' && platesLeft <= 0) continue;
+    if (things && p.things && p.things !== things) continue;
+    // A repeat is swapped for another person, never for an empty scene, so the limit doesn't thin the people out.
+    if (person && !p.pose && t < 100) continue;
+    last = p;
+    const keys = cfg.onePose ? poseKeys(p.pose) : [];
+    if (keys.some(k => posesUsed.has(k))) { person = true; continue; }
+    if (p.finish === 'Botanical plate') platesLeft--;
+    keys.forEach(k => posesUsed.add(k));
+    return p;
+  }
+  return last || roll({ level });
+}
+
+async function makeOne(job, i) {
   for (let attempt = 0; attempt < 3; attempt++) {
-    const p = rollFor(level);
+    const p = rollFor(job);
     try {
       const image = await makeImage(p.prompt, p.ar);
       log(`  #${i + 1} Level ${p.level} · ${p.recipe} · ${p.finish} · ${p.ar} → ${image.size}`);
@@ -86,9 +110,9 @@ export async function generate(now = new Date()) {
   need('OPENAI_API_KEY', 'GITHUB_TOKEN');
   const lp = localParts(now);
   const mix = levelMix();
+  startBatch();
   log(`Making a batch of ${mix.length} for ${lp.date}…`);
-  platesLeft = cfg.maxPlates;
-  const made = (await pool(mix, cfg.concurrency, makeOne)).filter(Boolean);
+  const made = (await pool(batchPlan(mix), cfg.concurrency, makeOne)).filter(Boolean);
   if (!made.length) throw new Error('No images came back from the image model. Check the OpenAI key, billing and model name.');
   made.sort((a, b) => a.level - b.level);
 
