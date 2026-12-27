@@ -1312,7 +1312,7 @@ function placeAge(F,L){const P=places(),hard=S.setId!=null&&HARDFLOOR.test(SET[S
   let c='';if(got.length<2)for(let t=0;t<20;t++){const x=clockFor(L.dtype,F,L.seaId,[L.decay,L.aged,...got.map(a=>a[0])].join(' '));if(!/cup|feather|moth|thing/.test(x)){c=' '+x;break}}
   return got.map(a=>cap(a[0])+'.').join(' ')+c+' The age of the place itself is the whole subject of the picture.'}
 function genLayer(){XK=null;
-  const L={},F=feats();if(S.level===2&&!noScene()&&(S.occ==='none'||S.occ==='random'&&S.lim!=='on'&&Math.random()<BARE))L.bare=1;
+  const L={},F=feats();if(S.level===2&&!noScene()&&(S.occ==='none'||S.occ==='random'&&S.lim!=='on'&&!/picnic/i.test(S.sub)&&Math.random()<BARE))L.bare=1;
   if(S.fin==='nouv'){const n=S.nvp,ok=nvFresh()&&n.k==='a'?NVA[n.i][3]:NVPL.map(x=>x[0]);L.nf=pick(NVFR.slice(1))[0];const pk=pick(ok);L.np=NVPL.findIndex(x=>x[0]===pk);if(nvFresh()&&n.k==='p')S.label=NVPL[L.np][1];const own=nvFresh()&&n.k==='a'?NVA[n.i]:null,p2=NVPL.map((x,k)=>k).filter(k=>k!==L.np);L.np2=pick(p2);L.nm=own&&own[4]?own[4]:pick(NVMO.filter(m=>!own||!m.includes(own[0].toLowerCase())&&!(own[0]==='Hedgehog'&&/mush/.test(m))));L.na=pick(NVAGE);S.layer=L;return}
   if(S.fin==='bot'){S.layer=L;return}
   if(S.season!=='none')L.seaId=S.season==='random'?pick(SEA).id:S.season;L.seaK=Math.random();SEAROLL=L.seaId||null;
@@ -1448,6 +1448,8 @@ function renderControls(){
   const out=[op];let figI=-1,castI=-1;
   let sub=S.sub.trim().replace(/\s+/g,' ');
   if(S.level>=2&&S.setId!=null&&sub.startsWith(SET[S.setId].t))sub=ageMetal(loosen(sub,SET[S.setId],L.seaId));
+  // With nobody's things in it, the place's own line doesn't bring luggage or a tea table either.
+  if(S.level===2&&S.layer&&S.layer.bare)sub=sub.replace(/forgotten luggage and old fittings/i,'Old benches and fittings').replace(/ and the dried-up remains of a tea, the china plain cream/,'');
   // The grand staircase (Dec 26, after ten renders): every hall she liked was a landscape picture from one corner, with the arched window on the
   // half-landing. Every one that broke was a tall picture with people in front, whatever the wording. So the shape of the picture decides: wide
   // shows the whole hall with small people, tall shows only the bottom of the stairs beside them.
