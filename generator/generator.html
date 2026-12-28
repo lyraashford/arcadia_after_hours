@@ -519,7 +519,7 @@ const AGED={
  'The shop front of a village bakery':['the bread baskets tipped over and empty','one pane of the bow window cracked across','the brass scale fallen from the counter, its pans on the floor'],
  'The front room of a village photographer’s house':['two of the bentwood chairs lying on their sides','framed photographs fallen from the wall, their glass cracked','the folding screen toppled against the staircase'],
  'A village cottage parlor with a boxed staircase':['the staircase door hanging from one hinge','plates fallen from the dresser and broken on the floor','the workbasket tipped over, its wool trailing across the rug'],
- 'A country solicitor’s office':['deed boxes fallen from the shelves, their lids sprung open and nothing inside','the high stool lying on its side','the door of the safe hanging open on an empty shelf'],
+ 'A country solicitor’s office':['deed boxes fallen from the shelves, their lids sprung open and nothing inside','one desk drawer pulled all the way out and left on the floor, empty','the door of the safe hanging open on an empty shelf'],
  'An old farmhouse and its yard':['the barn doors hanging off their hinges','slates slipped from the farmhouse roof and lying in the yard','a cart with a broken wheel left in the middle of the yard','nettles grown up through the cobbles and over the trough'],
  'The kitchen of a country house':['copper pans fallen from the dresser and lying dented on the flagstones','the door of the range hanging open, cold ash spilled on the floor','a bench overturned beside the long table'],
  'An attic landing under the roof':['one door fallen flat on the landing','the handrail broken away at the head of the stairs','the trunk burst open and empty'],
@@ -993,29 +993,29 @@ function placeOk(x){const P=places();return!P.length||!(x.pl&&!x.pl.some(p=>P.in
 // Her report (Dec 18): "in the middle ground" still landed the fae in the foreground (a detailed figure reads as the
 // subject), and the image model's own retries to push them back broke the rest of the picture. Concrete framing instead:
 // a wide shot, a distance in paces, empty ground in front, and a size cap in the frame (the trick that held the Hostess back).
+// Dec 28 (her four fae in the solicitor's office): every one filled the frame. "Half the frame's height" made the image model fail its own check and
+// pull the camera back, inventing walls as it went, and "close enough to see the face and hands" plus eyes, teeth and knuckles can only be drawn up
+// close. So: no measurements, the camera gets a place to stand, the furniture sets the size, and the only wrong details are ones that read across a room.
 function mgPre(c){const F=feats(),ins=F.has('i')&&!F.has('o');
-  // Dec 18 (her second pass): a third of the frame hid every detail the prompt named (ears, eyes, fingers, teeth).
-  // Now full-length with room around them, about half the frame tall, face and hands readable.
-  const at=ins?'A few steps away across the room, with some bare floor in front of them':'A few paces away, with a little open ground in front of them';
-  return c.id==='court'?`A full-length view. ${at}, the whole court in view from head to toe with room around them, the nearest figures about half the frame's height, close enough to see their faces and hands clearly`
-    :`A full-length view. ${at}, the whole figure in view from head to toe with room around them, about half the frame's height, close enough to see the face and hands clearly`}
+  if(c.id==='court')return'A wide view of the whole place, the trees rising high above everyone in it. A little way off, with open ground in between';
+  if(!ins)return'A wide view of the whole place, which fills most of the picture. A little way off, with open space in between, no bigger in the picture than the things around them';
+  return`A wide view of the whole ${onTrain()?'carriage, taken from the other end of it':`room${S.lim==='thr'?'':', taken from the doorway'}`}, with the ceiling and plenty of floor in the picture. ${onTrain()?'At the far end of it':'On the far side of the room'}, no bigger in the picture than the furniture around them`}
 const preOf=c=>c.mg?mgPre(c):c.pre!=null?c.pre:c.mir?'':c.near?'In full view, close to the camera':'Small in the frame, far away';
 // Her call (Dec 18): far-off fae read as ordinary people standing still. Now they sit or lean somewhere ordinary in the
 // middle ground, and up close they are plainly not human: three wrong details from the pool below, every time.
-const FAEW=['nearly a head too tall, with arms that hang a little past the knee','legs too long for the body, the knees folding at an odd height',
- 'long, slender pointed ears sweeping back through the hair','a narrow face that is too perfectly symmetrical, with cheekbones a little too high',
- 'pale eyes set very slightly too far apart','fingers with one knuckle too many','a polite, closed-lip smile with the tip of one small sharp tooth showing at the corner',
- 'skin with the faint grain of pale birch bark at the wrists and throat'];
-const FAEPO={o:['leaning against a tree trunk with arms folded','sitting on a low stone wall with one leg drawn up','perched on a fallen log, elbows resting on the knees','leaning on a wooden gate as if waiting for someone','sitting on a stile, hands laced around one knee','resting one hand on a mossy gatepost'],
- i:['leaning in a doorway with arms folded','sitting on the arm of a chair, one leg crossed over the other','perched on a deep windowsill','leaning against the mantel as if waiting for someone','sitting at the end of a bench, hands laced around one knee']};
-const FAEWH=[[/tree trunk|fallen log/,()=>feats().has('t')],[/stile/,()=>places().some(p=>['garden','meadow','village','yard','park','woods'].includes(p))&&!/hedge maze/i.test(S.sub)],[/gate/,()=>/\bgates?\b|kitchen garden|meadow|orchard|apiary|churchyard|village of|farmhouse and its yard|lane\b/i.test(S.sub)],[/mantel/,()=>hearth()]];
-const faePose=k=>pick([...FAEPO[k],...(k==='o'?['sitting on the ground with one knee drawn up']:[])].filter(t=>FAEWH.every(([re,ok])=>!re.test(t)||ok())));
-const FAEB=[FAEW[0],FAEW[1]],FAEE=FAEW[2],FAEF=FAEW.slice(3);
-const faeWrong=n=>{const a=[pick(FAEB),FAEE,pick(FAEF)];return a.slice(0,-1).join('; ')+'; and '+a[a.length-1]};
-function faeText(g){const F=feats(),ins=F.has('i')&&!F.has('o'),gg=g||S.fae;
-  const who=gg==='f'?'a fae woman in a pale Victorian gown':gg==='m'?'a fae man in a pale Victorian frock coat':pick(['a fae woman in a pale Victorian gown','a fae man in a pale Victorian frock coat']);
-  return `${who} whose lace is lichen and whose buttons are seeds, ${faePose(ins?'i':'o')}, unmistakably not human: ${faeWrong(3)}, watching the viewer with calm, unblinking interest`}
-function courtText(){return `a fae court of tall, pale figures in Victorian dress trimmed with lichen and seeds, seated in a ring on pale stone benches, some leaning back at their ease and one resting an arm along the bench, every one of them turned toward the viewer, unmistakably not human: ${faeWrong(3)}; one bench left empty for the viewer`}
+// Dec 28: poses are plain ones the image model can draw (crossed legs on a chair arm gave three trouser legs and a hand holding nothing), in a spot that
+// belongs to the setting (SEAT and GROUND). Sitting or standing a little too neatly is also creepier than lounging.
+const FAEPO={o:['leaning back against a tree trunk, arms hanging straight down','sitting on a low stone wall with one leg drawn up','leaning on a wooden gate, both forearms laid along the top bar'],i:['standing in an open doorway at the far end of the room, arms hanging straight down']};
+const FAEWH=[[/tree trunk/,()=>feats().has('t')],[/stone wall/,()=>/\bwall\b|churchyard|village of|brick|ruin|abbey|farmhouse/i.test(S.sub)],[/gate/,()=>/\bgates?\b|kitchen garden|meadow|orchard|apiary|churchyard|village of|farmhouse and its yard|lane\b/i.test(S.sub)],[/open doorway/,()=>!onTrain()&&!/^A long enfilade/.test(S.sub)]];
+const faeSpots=()=>{const st=S.setId!=null&&S.sub.startsWith(SET[S.setId].t)?S.setId:null;return st==null?['sitting down, both hands resting in their lap','standing with their arms hanging straight down']
+  :[`sitting ${SEAT[st]}, back very straight, both hands resting in their lap`,`standing ${/^A long enfilade/.test(S.sub)?'three doorways away':GROUND[st]}, arms hanging straight down`]};
+const faePose=k=>{const s=faeSpots();return pick([...s,...s,...FAEPO[k].filter(t=>FAEWH.every(([re,ok])=>!re.test(t)||ok()))])};
+const FAEE='long, slender pointed ears standing out clearly on either side of the head';
+const faeWrong=p=>`${FAEE}; and ${/^(standing|leaning back)/.test(p)?'nearly a head too tall, with arms that reach down past the knee':'arms and legs a little too long for the body'}`;
+function faeText(g){const F=feats(),ins=F.has('i')&&!F.has('o'),gg=g||S.fae,p=faePose(ins?'i':'o');
+  const w='a fae woman in a pale Victorian gown',m='a fae man in a pale Victorian frock coat',who=gg==='f'?w:gg==='m'?m:pick([w,m]);
+  return `${who} with pale green lichen grown over the collar and cuffs like lace, ${p}, unmistakably not human: ${faeWrong(p)}, watching the viewer with calm, unblinking interest`}
+function courtText(){return `a fae court of tall, pale figures in Victorian dress trimmed with lichen and seeds, seated in a ring on pale stone benches, some leaning back at their ease and one resting an arm along the bench, every one of them turned toward the viewer, unmistakably not human: ${FAEE}; and arms and legs a little too long for the body; one bench left empty for the viewer`}
 // The Scarecrow Lady is a thing, not a person in a costume (Dec 23, her idea): an abandoned scarecrow, limp and slumped, or up on
 // its frame in a way no scarecrow would be, with one part of her that's far too real. The pose has to suit the place.
 const SCAREP=[['slumped on the ground against an old stone wall, her legs stuck straight out in front of her and her head lolled onto one shoulder',P=>P.some(p=>['garden','meadow','village','yard','ruin'].includes(p))],
@@ -1594,7 +1594,9 @@ function renderControls(){
     const na=L.natId&&NAT.find(x=>x.id===L.natId),nt=na?natP(na,S.level,F,L.seaId||null):'';if(nt)out.push('Small in the background, easy to miss: '+nt+'.');
     if(S.level===1&&L.fig){const cand=isCandid(L);figI=out.push(cap(L.fig)+'.')-1;const v=standIn(L.fig,F,cand);if(v)out.push(v);if(cand)out.cand=1}
     if(S.level===2&&L.occ)out.push(noWho(L.occ));
-    if(S.level===3&&L.cast)castI=out.push(placeFix(L.cast,L.key))-1;
+    if(S.level===3&&L.cast){castI=out.push(placeFix(L.cast,L.key))-1;
+      // The fae's camera line goes first (Dec 28): said after the room, the image model had already picked its shot.
+      const wv=out[castI].match(/^(A wide view[^.]*\.) ([^]*)$/);if(wv){out[castI]=wv[2];out.splice(1,0,wv[1]);castI++}}
     const kp=L.keepId&&KEEP.find(x=>x.id===L.keepId);if(kp)out.push(keepP(kp,S.level));
   }
   {const F=feats(),sz2=(S.layer||{}).seaId;if((sz2==='winter'||sz2==='xmas')&&F.has('o')){const wx=S.weave&&S.layer.seaK!=null?winW(0,S.layer.seaK):'';for(let i=1;i<out.length;i++)out[i]=weatherize(winterize(out[i]),wx);if(!F.has('i'))for(let i=0;i<out.length;i++)out[i]=coldDress(out[i])}}
