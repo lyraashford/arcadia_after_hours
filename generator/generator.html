@@ -1054,8 +1054,8 @@ const BU=who=>`an old marble bust of ${who}, its features softened by age, its e
 // What the place offers a statue or a bust: its own seat, something to stand behind, the ground it would leave a mark in.
 function spotFor(){const F=feats(),ins=F.has('i')&&!F.has('o'),st=S.setId!=null&&S.sub.startsWith(SET[S.setId].t)?S.setId:null,train=st!=null&&/railway carriage/.test(SET[st].t),sea=curSea(),cold=sea==='winter'||sea==='xmas';
   const edge=ins?(train?'':'the frame of an open doorway'):/\bhedge|yew (?:walls?|walk)/i.test(S.sub)?'the corner of the tall hedge':F.has('t')||/\b(beech|oak|willow|apple|yews|trees?|trunks?)\b/i.test(S.sub)?'the trunk of a tree':/column|colonnade/i.test(S.sub)?'a stone column':/\bwalls?\b/i.test(S.sub)?'the end of the stone wall':'';
-  // One faint, crooked mark (Dec 28): "a narrow, clean track" came out ruler-straight, like a strip of carpet.
-  const drag=ins?'a faint, slightly crooked drag mark through the dust leading back to its own empty plinth against the far wall':`a faint, slightly crooked drag mark through the ${cold?'snow':sea==='autumn'?'fallen leaves':'moss and grass'} leading back to its own empty plinth some distance behind it`;
+  // One faint, crooked mark (Dec 28): "a narrow, clean track" came out ruler-straight, like a strip of carpet, and a "faint" one far thinner than the thing that made it.
+  const drag=ins?'a faint, slightly crooked drag mark, exactly as wide as its base, through the dust, leading back to its own empty plinth against the far wall':`a faint, slightly crooked drag mark, exactly as wide as its base, through the ${cold?'snow':sea==='autumn'?'fallen leaves':'moss and grass'}, leading back to its own empty plinth some distance behind it`;
   return{ins,st,train,edge,drag}}
 const CHAIRUP='on a low plinth, seen from the side, one empty wooden chair drawn up very close in front of it, facing it';
 function bustText(){const {ins,st,train,edge,drag}=spotFor(),b=BU(pick(['a woman','a young man'])),o=[];
@@ -1068,15 +1068,17 @@ function bustText(){const {ins,st,train,edge,drag}=spotFor(),b=BU(pick(['a woman
   return pick(o)}
 // Full statues and the stone angel, the same way (Dec 28): always an ordinary carving in an ordinary pose. No looks over the shoulder, no crossed legs, no
 // reaching hands, no clothes, nothing peeking out: a whole figure doing any of those looks like a person in a costume.
-function statueText(){const {ins,st,train,edge,drag}=spotFor(),who=pick(['a woman','a young man']),b=`an old marble statue of ${who} in carved drapery, streaked with lichen, its features worn soft and its arms at its sides, `,o=[];
+function statueText(){const {ins,st,train,drag}=spotFor(),who=pick(['a woman','a young man']),b=`an old marble statue of ${who} in carved drapery, streaked with lichen, its features worn soft and its arms at its sides, as tall as a grown person, `,o=[];
   if(train)return b+'standing at the far end of the aisle, facing the closed door, its back to the viewer';
   o.push(b+`standing on the ${ins?'floor in the middle of the room':'ground'}, ${drag}`,'a row of four matching old marble statues on plinths, streaked with lichen, their features worn soft and their arms at their sides, three of them facing away from the viewer and the last one facing the viewer',b+CHAIRUP);
-  if(ins)o.push(b+(/window/i.test(S.sub)?'standing on the floor right up against the window, facing the glass, its back to the viewer':'standing on the floor in the corner of the room, facing the wall, its back to the viewer'));
-  else{if(edge&&!/column/.test(edge))o.push(b+`standing on the ground right up against ${edge.replace(/the (corner|end) of /,'')}, facing it, its back to the viewer`);
+  // Looking out, never facing a wall, hedge or tree: that read as a sad man in timeout (Dec 28).
+  const win=/window/i.test(S.sub)&&!/high (frosted )?window|windows? set high|dormer|service window|casement/i.test(S.sub);
+  if(ins)o.push(b+(win?`standing on the floor directly in front of ${/windows\b/i.test(S.sub)?'one of the windows':'the window'}, centered on the glass, its head and shoulders outlined against the panes, looking out, its back to the viewer`:'standing on the floor in an open doorway at the far side of the room, looking out into the next room, its back to the viewer'));
+  else{o.push(b+'standing on the ground with its back to the viewer, looking off into the distance');
     if(st!=null&&/stone|bench|\brim\b|\bstep/.test(SEAT[st]))o.push(`an old marble statue of ${who} in carved drapery, streaked with lichen, its features worn soft, carved sitting down with its hands in its lap, placed ${SEAT[st]}, exactly where a person would sit, looking straight ahead`)}
   return pick(o)}
-function angelText(){const {edge,drag}=spotFor(),b='a lichen-streaked stone angel, its moss-furred wings folded, its head bowed and its hands clasped, ',o=[b+`standing on the ground, ${drag}`,b+CHAIRUP,b+'on a plinth, a yellowed cream lace shawl tucked snugly around its shoulders'];
-  if(edge&&!/column/.test(edge))o.push(b+`standing on the ground right up against ${edge.replace(/the (corner|end) of /,'')}, facing it, its back to the viewer`);
+function angelText(){const {drag}=spotFor(),b='a lichen-streaked stone angel, its moss-furred wings folded, its head bowed and its hands clasped, ',o=[b+`standing on the ground, ${drag}`,b+CHAIRUP,b+'on a plinth, a yellowed cream lace shawl tucked snugly around its shoulders'];
+  o.push(b+'standing on the ground with its back to the viewer, facing off into the distance');
   return pick(o)}
 const castT=c=>c.t==='scare'?scareText():c.t==='fae'?faeText():c.t==='court'?courtText():c.t==='bust'?bustText():c.t==='statue'?statueText():c.t==='angel'?angelText():Array.isArray(c.t)?pick(c.t):c.t;
 // o2/i2 = Levels 2-3. Nobody has been in the room for years, so nothing in it is freshly picked (Dec 22, her catch: fresh apples in a ruined music room).
@@ -1303,7 +1305,7 @@ function wrong3(dt,F,sea){const ins=F.has('i')&&!F.has('o'),W=[["standing perfec
 const CAST=[
  {id:'hostess',ng:1,mid:1,pre:'Seen from a distance, the whole figure in view from head to toe, small enough that the surroundings fill most of the frame',far:'Small in the frame, far away',n:'The Hostess',t:'a faceless woman with holes for eyes, seated on a mildewed, moss-covered settee, holding a plain cream teacup with a sage-green rim full of pond water, ferns and mildew around her; the eye holes are the darkest thing in the frame'},
  {id:'host',ng:1,mid:1,pre:'Seen from a distance, the whole figure in view from head to toe, small enough that the surroundings fill most of the frame',far:'Small in the frame, far away',n:'The Host',t:["a faceless gentleman with holes for eyes in a cream Victorian frock coat, waistcoat and cravat, holding a plain cream teacup and saucer with sage-green rims out toward the viewer at arm's length, his other hand behind his back; the eye holes are the darkest thing in the frame","a faceless gentleman with holes for eyes in a cream Victorian frock coat, waistcoat and cravat, one hand on the back of a moss-covered chair and the other gesturing for the viewer to sit, a plain cream teacup with a sage-green rim, full of pond water with floating duckweed, waiting on a lace-covered table beside it; the eye holes are the darkest thing in the frame"]},
- {id:'statue',ng:1,nt:1,pre:'Partway back in the scene, no bigger in the picture than the things around it',n:'A living statue',t:'statue'},
+ {id:'statue',ng:1,nt:1,pre:'Partway back in the scene and life-size',n:'A living statue',t:'statue'},
  {id:'fae',ng:1,nt:1,mg:1,n:'Victorian fae',t:'fae'},
  {id:'door',n:'The one in the doorway',t:['pale ash-blond','light ash-brown','faded honey-blond'].map(h=>`a woman in a cream dress standing at the farthest point of the scene, her ${h} hair loosely pinned up, facing the camera, perfectly still`)},
  {id:'bride',ng:1,n:'The bride',t:'a bride whose veil of flowering stems covers her face, moss settled on her shoulders, standing very still'},
