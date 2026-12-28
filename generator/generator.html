@@ -432,14 +432,21 @@ const GROUND=['on the rug in the middle of the room','between the tall bookshelv
 const OWNSPOT=/window seat|settee|piano|by the fire|doorframe|doorway|stone wall|lily pond|garden gate|\bstile\b|\bbench|trees?\b|wingback|shelf|mantel clock|\bdesk|\bbeds\b|table|window|by the door|tall grass|\bpath\b|blanket|dough|mirror|dress form|easel|telescope|trunk|hat block|basin/;
 const NOVIEW=/far (end|edge)|statue|marble|stone angel|\bstag\b|\bhare\b|portrait on the wall|hunting party|gathering of/;
 const FULLV=/skirt|kneel|walk|stroll|danc|chasing|tugging|sweeping|swoon|reclin|asleep|knee|tiptoe|picnic|trowel|hoop, gig|curled up|sitting|seated|back to back|basket|lying|stile|carrying|leaning|feet|parasol|ducking/;
+// Somewhere to sit in each setting (same order as SET; Dec 28, her catch: an aristocrat standing in a train aisle doing embroidery at the
+// camera). Sewing, reading and resting your chin on your hand are things people do sitting down. New setting = new line here.
+const SEAT=['on the settee','in the wingback chair','in a chair beside the tall windows','on a small iron chair among the plants','on the edge of the dock','on the lichen-covered bench','on a mossy root at the foot of a beech','on the low dry-stone wall','at the oak table','on a low stool under the window','on the edge of the bed','on the low stone wall of the bridge','on the rim of the stone basin','on a cottage doorstep','on one of the gilt chairs along the wall','on the picnic cloth','on a fallen stone','in the leather armchair','on the window seat','at the vanity','in the grass under an apple tree','on the edge of the beached rowboat','on one of the platform benches','on a bench between the display cases','in one of the wicker chairs','on one of the stone tiers','on the lowest step of the wooden ladder','on a stool at the cutting table','in one of the wicker bath chairs','on a stool at the counter','on the stone bench at the dead end','on the bandstand steps','on a stool beside the backdrop','in one of the pews','on the stone steps','on the iron bench','on the low wall under one of the arches','at the pine table','on the stone edge of the pond','on a flat rock beside the pool','on a mossy root at the foot of a beech','on one of the stone benches','on the rim of the fountain','on the mausoleum step','in the cane chair','at one of the small round tables','on a stool beside the worktop','in the low chair in the window recess','on the dry-stone wall','on the stone bench inside the colonnade','in the stern of the moored punt','in a wicker chair on the terrace','on the fitting stool','on a bench under the portraits','on the window seat','on a stool at the potting bench','on the lowest stair','on the front steps','on the low park wall','on a stool behind the counter','on one of the bentwood chairs','on the high-backed settle','in the wingback chair by the grate','on the edge of the stone trough','at the long table','on the top stair','in one of the seats by the window'];
+const SITTING=/^(with a book open|resting chin|embroidering)/;
+const seated=a=>!SITTING.test(a)?a:'sitting'+(S.setId!=null&&S.sub.startsWith(SET[S.setId].t)?' '+SEAT[S.setId]+(/^with/.test(a)?' ':', '):' down, ')+a;
 // The figure's place, how much of them is in view, and one light for them and the scene. Which view is picked from the pose
 // itself, so it stays put when the finish or the recipe changes, and Variation can change it.
 const hallView=()=>S.level>2||S.setId==null||!S.sub.includes('mahogany staircase with carved newel posts, rising to a galleried landing')?'':/^(3:2|4:3|16:9)$/.test(arNow())?(S.level===1?'wide':''):'tall';
-function standIn(t,F){if(NOVIEW.test(t))return'';const big=hallView()==='wide';
+function standIn(t,F,cand){if(NOVIEW.test(t))return'';const big=hallView()==='wide';
   const two=/\bcouple\b|\bfriends\b/.test(t),m=t.match(/\b(young woman|woman|lady|seamstress|governess|widow|bride|heroine|girl|gentleman|young man|man)\b/),who=two?'them':!m?'the figure':/man$/.test(m[1])&&!/woman/.test(m[1])?'him':'her';
-  const g=S.setId!=null&&S.sub.startsWith(SET[S.setId].t)&&!OWNSPOT.test(t)?', '+GROUND[S.setId]:'',out=F.has('o')&&!F.has('i');
+  const g=S.setId!=null&&S.sub.startsWith(SET[S.setId].t)&&!OWNSPOT.test(t)&&!/\bsitting (on|in|at) /.test(t)?', '+GROUND[S.setId]:'',out=F.has('o')&&!F.has('i');
   let h=7;for(const c of t+S.sub)h=(h*31+c.charCodeAt(0))>>>0;
   const near=!DECK&&!big&&!FULLV.test(t)&&h%5<2,pos=who==='her'?'Her':who==='him'?'His':'The',all=two?'Both figures in full view':`${pos} whole figure in view`;
+  // Her call (Dec 28): "whole figure in view" is how you ask for a portrait, so people stood and posed. Most of the time it's a moment somebody walked in on.
+  if(cand)return`An unposed, candid moment${g}, seen ${near?'from close by, from the waist up':big?`from across the hall, small enough that the hall rises high around ${who}`:`from several paces away with plenty of the scene around ${who}`}, with the same soft light ${out?'and weather ':''}on ${who} as on everything around${who==='the figure'?'':' '+who}.`;
   return(near?`Seen from the waist up${g}, the scene close behind ${who} and a little softer`:`${all}, ${big?`small enough that the hall rises high around ${who}`:'a few paces away'}${g}`)+`, with the same soft light ${out?'and weather ':''}on ${who} as on everything around${who==='the figure'?'':' '+who}.`}
 // What's in the stream at the footbridge (Dec 24, her note: the heron was in 3 of 4 rolls and getting samey). About a third of the
 // time it's an animal, about a third something sticking up out of the water, and otherwise nothing.
@@ -781,6 +788,37 @@ function poseOk(t,F,P){const ins=F.has('i')&&!F.has('o'),sea=S.season==='random'
 let SEAROLL=null; // the season this roll landed on, when Season is on Surprise me
 const GAZE=['smirking at the viewer','glancing back at the viewer over one shoulder with an inviting look','giving the viewer a sheepish sidelong glance','looking up with a bored half-smile','gazing out of frame, melancholy','posed for a portrait, calm and direct','flirting at the camera'];
 
+// Candid people (Dec 28, her call: "I'd like for them to not look like they're posing for a photo for the majority of the time"). POSED is how often
+// somebody still looks at the viewer or sits for a portrait; the rest of the time they're busy with their own afternoon.
+const POSED=.15;
+const CGAZE=['eyes lowered, absorbed','lost in thought, looking at nothing in particular','caught mid-laugh at something out of frame','gazing out of frame, melancholy','looking up with a bored half-smile at someone out of frame','smiling faintly at a private thought','head turned toward a sound somewhere out of frame','smirking at someone out of frame','yawning, half turned away'];
+const CFIGG=[,,,,,,['gazing out of frame, melancholy','eyes lowered, tired and sad','staring at nothing, wistful, loose strands of hair across her face'],,['too wrapped up in each other to notice anyone else','both caught mid-laugh, looking at each other','both looking off at something out of frame'],['completely absorbed','giggling at something out of frame','looking up at something out of frame with wide, curious eyes']];
+const lookOf=i=>Math.random()<POSED?[deal(FIGG[i]||GAZE,'gz'+i),1]:[deal(CFIGG[i]||CGAZE,'cg'+i),0];
+const thash=t=>{let h=11;for(const c of t+S.sub)h=(h*33+c.charCodeAt(0))>>>0;return h};
+const isCandid=L=>!L.posed&&(L.posed===0||!/viewer|camera/.test(L.fig)||thash(L.fig)%100>=POSED*100);
+// The written-out scenes that used to end with a look at the viewer: what each person is doing instead.
+const CANDID=[[/, giving the viewer a sheepish, mildly embarrassed smile|, glancing at the viewer with a soft, wistful smile(?=\.?$)/,', laughing at herself'],
+ [/holding out his (gloved )?hand to help the viewer over a stile, with a warm, slightly shy smile/,'climbing over a stile, one $1hand on the post, looking down for his footing'],
+ [/looking up from the keys at the viewer with .*?, mid-song/,'his eyes half closed, mid-song'],[/as if waiting for someone, looking up at the viewer with .*?(?=\.?$)/,'as if waiting for someone, staring out past the edge of the picture'],[/posy of cream flowers, glancing at the viewer with .*?(?=\.?$)/,'posy of cream flowers, her eyes lowered'],[/glancing down at the viewer for help/,'her fingertips just touching its spine'],
+ [/smiling at the viewer through the veil/,'smiling down at the bees through the veil'],[/pushing back his straw hat to (grin|smile warmly) at the viewer/,'pushing back his straw hat to wipe his brow'],
+ [/(caught mid-laugh on a windy day.*), glancing at the viewer/,'$1'],[/holding out a plain cream teacup to the viewer with .*?(?=\.?$)/,'a plain cream teacup raised halfway, smiling at something said out of frame'],
+ [/one rider glancing back at the viewer with a smile/,'one rider turned in the saddle to talk to another'],[/one of them beckoning the viewer to join/,'all of them leaning in to hear a story'],
+ [/(grinning|smiling warmly) at the viewer over a pale moth he has just caught/,'bent close over a pale moth he has just caught, delighted'],
+ [/glancing over his shoulder at the viewer with a bored half-smile/,'leaning back to squint at the canvas'],[/to (grin|smile warmly) at the viewer(?=\.?$)/,', squinting at the light'],
+ [/looking over the top of a heavy book at the viewer, thoroughly unimpressed/,'frowning into a heavy book, thoroughly unimpressed'],[/with a wooden hoop, giggling at the viewer/,'with a wooden hoop, giggling as it rolls away'],
+ [/one of them glancing over at the viewer with a smile/,'one of them laughing with her head thrown back'],[/eyes on the viewer over the strings with .*?(?=\.?$)/,'eyes closed over the strings'],
+ [/strolling along a narrow path into the soft fog, glancing back at the viewer over one shoulder with an inviting smile/,'strolling along a narrow path into the soft fog, holding the hem of her skirt up out of the grass'],
+ [/catching the viewer's eye in the reflection with a small smile/,'intent on her own reflection'],[/at the far end of the scene, glancing back at the viewer with a warm smile/,'at the far end of the scene, one hand on the doorframe, looking back into the room she just left'],
+ [/half turned toward the open door, glancing back at the viewer with [^.]*/,'half turned toward the open door, looking out through it'],[/at the far edge of the scene, glancing back at the viewer with [^.]*/,'at the far edge of the scene, trailing one hand through the leaves'],
+ [/(\bstanding close), her glancing back at the viewer with a secret smile as he kisses her temple/,'$1, her eyes closed and smiling as he kisses her temple'],
+ [/ holding a lace parasol, two distant rooks circling high overhead, smiling at the viewer/,' holding a lace parasol, looking up at two distant rooks circling high overhead']];
+function candid(t){for(const [a,b] of CANDID)if(a.test(t))return t.replace(a,b).replace(/ , /g,', ');
+  t=t.replace(' with a guilty little smile at being caught',' with a guilty little smile');
+  if(!/viewer|camera/.test(t))return t;
+  const m=t.match(/\b(young woman|woman|lady’s maid|lady|seamstress|governess|widow|bride|baker|girl|milliner|gentleman|young man|man)\b/),h=/\bhis\b/.test(t)?'his':/\bher\b/.test(t)?'her':!m?'their':/man$/.test(m[1])&&!/woman$/.test(m[1])?'his':'her';
+  const ends=[`, ${h} whole attention on what’s in front of ${h==='her'?'her':h==='his'?'him':'them'}`,', lost in thought',', looking off to one side with a faint smile',', caught mid-laugh at something out of frame'];
+  return t.replace(/,? (?:and )?(?:looking|glancing|smiling|laughing|grinning|giggling|catching|raising|regarding|lowering)\b[^,]*\b(?:viewer|camera)[^,.]*(?:, [a-z-]+ (?:smile|half-smile|look|eyes))?/,ends[thash(t)%ends.length])}
+
 const SIT=[
  ["a young woman who has just fallen into a lily pond, standing knee-deep and wringing pond water from her soaked lace hem, a sprig of duckweed in her hair and her straw hat floating behind her, giving the viewer a sheepish, mildly embarrassed smile",'w','o:water'],
  // Nothing flies away and nobody reaches after it: the image model never got her arm right (Dec 24, her note). Both hands have a job, and her hair shows the wind.
@@ -990,6 +1028,22 @@ const SCARER=['One real, pale human hand comes out of a straw-stuffed sleeve, it
  'Limp as she is, one gloved hand grips the handle of an open lace parasol and holds it perfectly upright and steady over her head'];
 function scareText(){const F=feats(),P=places(),ok=SCAREP.filter(x=>x[1](P,F)),p=pick(ok.length?ok:[SCAREP[3]]);
   return `an old, abandoned scarecrow in the shape of a woman, ${p[0]}, her sackcloth body stuffed with straw and sagging inside a weathered cream lace dress, straw poking from her collar, cuffs and hem, a blank sackcloth face under a straw hat. ${p[2]===2?'The hands at the ends of her sleeves are real, pale human hands, their fingers curled around the crossbar':p[2]===1?SCARER[0]:pick(SCARER)}. Two distant grey-brown rooks circle high overhead, tiny against the sky`}
+// The bust and the statue change pose (Dec 28, her catch: the bust was the same picture every time). Each one is a thing carved stone can't do.
+const BE='its face worn smooth except for the eyes, which are carved open and';
+const BUST=[`a marble bust on a plinth, ${BE} turned toward the viewer, the head angled a little too far on its neck`,
+ `a marble bust on a plinth with its shoulders facing away, its head turned all the way around over its own back, ${BE} fixed on the viewer`,
+ `a marble bust lying on its side on the ground beside its plinth, ${BE} rolled up toward the viewer`,
+ 'two marble busts on plinths side by side, both faces worn smooth, one with its eyes carved shut and facing straight ahead, the other turned toward the viewer with its eyes carved open',
+ 'a marble bust on a plinth in full profile, its face worn smooth except for one eye, which is carved open and has slid sideways to look at the viewer',
+ `a marble bust on a plinth with its chin sunk low, ${BE} looking up at the viewer from under its brow`,
+ 'a marble bust on a plinth under a yellowed linen dust sheet that has slipped off half of its face, which is worn smooth except for the one bare eye, carved open and turned toward the viewer',
+ `a marble bust leaning out over the front edge of its plinth, ${BE} turned toward the viewer`,
+ `a marble bust on a plinth, ${BE} turned toward the viewer, one marble hand resting over the edge of the plinth, where a bust shouldn’t have a hand`];
+const STATUE=['a lichen-streaked marble statue with its face worn smooth, sitting with its legs crossed on a stone bench and turned toward the viewer, moss growing only where a hand would rest',
+ 'a lichen-streaked marble statue with its face worn smooth, standing on the ground beside its own empty plinth, one hand still resting on it, its head turned toward the viewer, moss growing only where a hand would rest',
+ 'a lichen-streaked marble statue with its face worn smooth, sitting on the edge of its plinth with its knees drawn up and its chin on its folded arms, turned toward the viewer, moss growing only where a hand would rest',
+ 'a lichen-streaked marble statue with its face worn smooth, standing on its plinth with its back to the viewer, its head turned to look back over one shoulder, moss growing only where a hand would rest',
+ 'a lichen-streaked marble statue with its face worn smooth, halfway through stepping down from its plinth, one bare foot already on the ground, turned toward the viewer, moss growing only where a hand would rest'];
 const castT=c=>c.t==='scare'?scareText():c.t==='fae'?faeText():c.t==='court'?courtText():Array.isArray(c.t)?pick(c.t):c.t;
 // o2/i2 = Levels 2-3. Nobody has been in the room for years, so nothing in it is freshly picked (Dec 22, her catch: fresh apples in a ruined music room).
 const SEA=[
@@ -1214,7 +1268,7 @@ function wrong3(dt,F,sea){const ins=F.has('i')&&!F.has('o'),W=[["standing perfec
 const CAST=[
  {id:'hostess',ng:1,mid:1,pre:'Seen from a distance, the whole figure in view from head to toe, small enough that the surroundings fill most of the frame',far:'Small in the frame, far away',n:'The Hostess',t:'a faceless woman with holes for eyes, seated on a mildewed, moss-covered settee, holding a plain cream teacup with a sage-green rim full of pond water, ferns and mildew around her; the eye holes are the darkest thing in the frame'},
  {id:'host',ng:1,mid:1,pre:'Seen from a distance, the whole figure in view from head to toe, small enough that the surroundings fill most of the frame',far:'Small in the frame, far away',n:'The Host',t:["a faceless gentleman with holes for eyes in a cream Victorian frock coat, waistcoat and cravat, holding a plain cream teacup and saucer with sage-green rims out toward the viewer at arm's length, his other hand behind his back; the eye holes are the darkest thing in the frame","a faceless gentleman with holes for eyes in a cream Victorian frock coat, waistcoat and cravat, one hand on the back of a moss-covered chair and the other gesturing for the viewer to sit, a plain cream teacup with a sage-green rim, full of pond water with floating duckweed, waiting on a lace-covered table beside it; the eye holes are the darkest thing in the frame"]},
- {id:'statue',ng:1,n:'A living statue',t:'a lichen-streaked marble statue with its face worn smooth, sitting with its legs crossed on a stone bench and turned toward the viewer, moss growing only where a hand would rest'},
+ {id:'statue',ng:1,n:'A living statue',t:STATUE},
  {id:'fae',ng:1,nt:1,mg:1,n:'Victorian fae',t:'fae'},
  {id:'door',n:'The one in the doorway',t:['pale ash-blond','light ash-brown','faded honey-blond'].map(h=>`a woman in a cream dress standing at the farthest point of the scene, her ${h} hair loosely pinned up, facing the camera, perfectly still`)},
  {id:'bride',ng:1,n:'The bride',t:'a bride whose veil of flowering stems covers her face, moss settled on her shoulders, standing very still'},
@@ -1230,7 +1284,7 @@ CAST.push(
  {id:'child',n:'The solitary child',t:'a small child in a cream pinafore standing perfectly still with a child’s slate held against her chest, facing the viewer'},
  {id:'hare',ng:1,o:1,n:'The White Hare',t:'a white hare sitting up perfectly still in the grass, its eyes set at the front of its face like a predator’s, staring at the viewer'},
  {id:'angel',ng:1,o:1,no:['station'],n:'The stone angel',t:'a lichen-streaked stone angel with moss-furred wings on a plinth, its head turned toward the viewer and one hand reaching out, a pose no carved angel would hold'},
- {id:'bust',ng:1,nt:1,pre:'In full view',n:'The living bust',t:'a marble bust on a plinth with its face worn smooth except for the eyes, which are carved open and turned toward the viewer, the head angled a little too far on its neck'},
+ {id:'bust',ng:1,nt:1,pre:'In full view',n:'The living bust',t:BUST},
  {id:'nymph',o:1,re:/fountain|statue garden|basin/i,n:'The fountain nymph',t:'a marble nymph standing in a fountain basin, water still running from her cupped hands, her head turned toward the viewer with very still pale eyes, lily pads gathered around her ankles'},
  {id:'hylas',ng:1,nt:1,o:1,w:1,nre:/fountain|waterfall|footbridge/i,mid:1,pre:'Partway out across the water, small enough that the lilies and the bank fill most of the frame',far:'Far out across the water, small in the frame',n:'Hylas, After',t:'a beautiful young man standing waist-deep among the water lilies, his skin gone a pale grey-green like the pond, duckweed and small lily pads clinging to his shoulders and tangled in his wet dark curls, a soaked cream linen shirt clinging to him, his eyes gone completely dark with no whites, like deep still water, the darkest thing in the frame, watching the viewer with calm, patient stillness'},
  {id:'mourner',ng:1,n:'The mourner',t:'a mourner in faded dove-grey half-mourning, her veil lifted back from a pale, composed face, holding a posy of dried cream flowers, standing perfectly still and watching the viewer patiently, as if she has been waiting a long time'},
@@ -1402,7 +1456,7 @@ function genLayer(){XK=null;
     const sits=SIT.filter(s=>fits(s[1],F)&&poseOk(s[0],F,P)&&(!s[2].startsWith('o:')||occFits(OCC.find(o=>'o:'+o.id===s[2]),P,F)));
     const useSit=fx==null&&sits.length&&(S.fig==='sit'||(S.fig==='surprise'&&Math.random()<.4));
     if(on&&useSit){const s=deal(sits,'sit');L.fig=s[0];L.link=s[2]}
-    else if(on){L.fi=fx!=null?fx:rollFig();L.figT=fillFig(L.fi);const mood=L.fi===8?(S.cmood==='surprise'?pick(['playful','tender','romantic','dramatic','bitter']):S.cmood):'playful';if(mood!=='playful'){const ok=COUPLE[mood].filter(x=>fits(x[1],F)&&poseOk(x[0],F,P)),c=deal(ok.length?ok:COUPLE[mood].filter(x=>x[1]==='b'),'cp'+mood);L.ai=-1;L.mood=mood;L.fig=`${L.figT} ${c[0]}`}else{const ap=FIGACT[L.fi]?FIGACT[L.fi].filter(x=>fits(x[1],F)&&poseOk(x[0],F,P)):actsFor(F,P),a=deal(ap.length?ap:actsFor(F,P),'act'+L.fi);L.ai=ACTS.indexOf(a);L.fig=`${L.figT} ${a[0]}, ${deal(FIGG[L.fi]||GAZE,'gz'+L.fi)}`}}
+    else if(on){L.fi=fx!=null?fx:rollFig();L.figT=fillFig(L.fi);const mood=L.fi===8?(S.cmood==='surprise'?pick(['playful','tender','romantic','dramatic','bitter']):S.cmood):'playful';if(mood!=='playful'){const ok=COUPLE[mood].filter(x=>fits(x[1],F)&&poseOk(x[0],F,P)),c=deal(ok.length?ok:COUPLE[mood].filter(x=>x[1]==='b'),'cp'+mood);L.ai=-1;L.mood=mood;L.fig=`${L.figT} ${c[0]}`}else{const ap=FIGACT[L.fi]?FIGACT[L.fi].filter(x=>fits(x[1],F)&&poseOk(x[0],F,P)):actsFor(F,P),a=deal(ap.length?ap:actsFor(F,P),'act'+L.fi);L.ai=ACTS.indexOf(a);const lk=lookOf(L.fi);L.posed=lk[1];L.fig=`${L.figT} ${seated(a[0])}, ${lk[0]}`}}
   }
   if(L.bare)L.occ=placeAge(F,L);
   else if(S.level===2){
@@ -1538,7 +1592,7 @@ function renderControls(){
     if(S.level>=2&&L.aged)out.push(cap(L.aged)+'.');
     const se=L.seaId&&SEA.find(x=>x.id===L.seaId);if(se){let v=seaP(se,S.level,F,L.seaK);if(L.bare&&S.level===2)v=v.replace('a jug of dead cream blossom on the sill, dried brown and dropping its petals','old petals blown in and dried brown along the sill').replace('a plain cream bowl of old fruit, rotten and collapsing','dead leaves blown in across the floor');out.push(cap(v)+'.')}
     const na=L.natId&&NAT.find(x=>x.id===L.natId),nt=na?natP(na,S.level,F,L.seaId||null):'';if(nt)out.push('Small in the background, easy to miss: '+nt+'.');
-    if(S.level===1&&L.fig){figI=out.push(cap(L.fig)+'.')-1;const v=standIn(L.fig,F);if(v)out.push(v)}
+    if(S.level===1&&L.fig){const cand=isCandid(L);figI=out.push(cap(L.fig)+'.')-1;const v=standIn(L.fig,F,cand);if(v)out.push(v);if(cand)out.cand=1}
     if(S.level===2&&L.occ)out.push(noWho(L.occ));
     if(S.level===3&&L.cast)castI=out.push(placeFix(L.cast,L.key))-1;
     const kp=L.keepId&&KEEP.find(x=>x.id===L.keepId);if(kp)out.push(keepP(kp,S.level));
@@ -1546,7 +1600,7 @@ function renderControls(){
   {const F=feats(),sz2=(S.layer||{}).seaId;if((sz2==='winter'||sz2==='xmas')&&F.has('o')){const wx=S.weave&&S.layer.seaK!=null?winW(0,S.layer.seaK):'';for(let i=1;i<out.length;i++)out[i]=weatherize(winterize(out[i]),wx);if(!F.has('i'))for(let i=0;i<out.length;i++)out[i]=coldDress(out[i])}}
   if(S.level>=2&&S.lim!=='none'&&S.fin!=='bot'&&!(S.lim==='acc'&&(L.near||midNow(L)||S.level===3&&['c:bust','c:mirror','c:sitter'].includes(L.key)))){const F=feats(),v=LIMT[S.lim];out.push(S.lim==='on'&&/lantern|lamp\b/.test(out.join(' '))?'A candle left burning in broad daylight in a clouded, soot-stained glass jar.':F.has('i')&&!F.has('o')&&v.i||F.has('o')&&!F.has('i')&&(S.lim==='thr'?thrOut():v.o)||v.b)}
   for(let i=1;i<out.length;i++)out[i]=settle(out[i],L);
-  if(figI>0)out[figI]=fairSkin(calmFace(out[figI]));
+  if(figI>0)out[figI]=fairSkin(out.cand?candid(calmFace(out[figI])):calmFace(out[figI]));
   if(castI>0&&!['c:hylas','c:scare','c:beekeeper','c:statue','c:angel','c:bust','c:nymph','c:stag','c:hare'].includes(L.key))out[castI]=fairSkin(out[castI]);
   // Abandoned rooms kept getting a fresh pink bouquet nobody asked for (Dec 26, her call): any color, as long as it's dead. Rooms full of
   // living plants, a prompt that already has dead flowers and a scene she typed with its own flowers are left alone.
@@ -1568,7 +1622,7 @@ function renderControls(){
 }
 // Her call (Dec 23): smirks, smug grins and embarrassed looks belong to the storybook finish only; painted or photographed they
 // come out awkward. Every other finish gets a softer look. Only the figures this page writes are changed, never a subject she typed.
-const CALM=[['smirking at the viewer','looking at the viewer with a soft, quiet smile'],['with a slow smirk','with a soft, absorbed look'],['with a smirk','with a small, warm smile'],
+const CALM=[['smirking at the viewer','looking at the viewer with a soft, quiet smile'],['smirking at someone out of frame','smiling a little at someone out of frame'],['with a slow smirk','with a soft, absorbed look'],['with a smirk','with a small, warm smile'],
  ['a sheepish sidelong glance','a gentle sidelong glance'],['giving the viewer a sheepish, mildly embarrassed smile','glancing at the viewer with a soft, wistful smile'],['with a sheepish smile','with a soft smile'],
  [' with a guilty little smile at being caught, a stack of novels hidden beside her',', lost in her book, a stack of novels beside her'],['smiling at the viewer as if caught daydreaming','smiling softly at the viewer'],
  ['flirting at the camera','looking at the viewer with warm, steady eyes'],['a mischievous, inviting smile','a calm, inviting smile'],['a lazy, amused smile','a calm, faint smile'],['a warm, slightly flirtatious smile','a warm, gentle smile'],

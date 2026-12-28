@@ -56,8 +56,8 @@ async function pool(tasks, n, fn) {
 }
 
 let platesLeft = Infinity;
-let posesUsed = new Set(), placesUsed = new Set();
-export function startBatch() { platesLeft = cfg.maxPlates; posesUsed = new Set(); placesUsed = new Set(); }
+let posesUsed = new Set(), placesUsed = new Set(), ownersUsed = new Set();
+export function startBatch() { platesLeft = cfg.maxPlates; posesUsed = new Set(); placesUsed = new Set(); ownersUsed = new Set(); }
 
 // Which Level 2 images have someone's things in them (LEVEL2_WITH_THINGS); the rest are only the old place itself (her idea,
 // Dec 27). Spread evenly through the batch. Returns one job per image: { level, things }.
@@ -70,7 +70,7 @@ export function batchPlan(mix) {
 }
 
 // Rolls until it gets a prompt the batch still has room for: botanical plates are capped, a Level 2 has things or doesn't
-// as planned, no setting comes up twice (any level), and no pose comes up twice, whoever is doing it.
+// as planned, no setting comes up twice (any level), nobody's things turn up in two images, and no pose comes up twice, whoever is doing it.
 export function rollFor({ level, things }) {
   let last = null, person = false;
   for (let t = 0; t < 120; t++) {
@@ -78,6 +78,7 @@ export function rollFor({ level, things }) {
     if (p.finish === 'Botanical plate' && platesLeft <= 0) continue;
     if (things && p.things && p.things !== things) continue;
     if (cfg.onePlace && p.place && placesUsed.has(p.place)) continue;
+    if (cfg.onePerson && p.who && ownersUsed.has(p.who)) continue;
     // A repeat is swapped for another person, never for an empty scene, so the limit doesn't thin the people out.
     if (person && !p.pose && t < 100) continue;
     last = p;
@@ -86,6 +87,7 @@ export function rollFor({ level, things }) {
     if (p.finish === 'Botanical plate') platesLeft--;
     keys.forEach(k => posesUsed.add(k));
     if (p.place) placesUsed.add(p.place);
+    if (p.who) ownersUsed.add(p.who);
     return p;
   }
   return last || roll({ level });

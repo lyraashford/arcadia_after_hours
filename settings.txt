@@ -43,6 +43,9 @@ ONE_OF_EACH_POSE=true
 # One of each setting in a morning's batch, all three levels together: one Victorian bedroom, one apple orchard.
 ONE_OF_EACH_SETTING=true
 
+# Each person's left-behind things in only one image per morning: one bird watcher, one baker.
+ONE_OF_EACH_OWNER=true
+
 # Image quality: low, medium or high. Lower is cheaper.
 IMAGE_QUALITY=high
 

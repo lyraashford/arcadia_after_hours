@@ -49,6 +49,7 @@ export const cfg = {
   ownPreview: v('OWN_PREVIEW', 'true') !== 'false',
   maxPlates: Math.max(0, parseInt(v('MAX_PLATES', '1'), 10) || 0),
   level2Things: Math.max(0, parseInt(v('LEVEL2_WITH_THINGS', '4'), 10) || 0),
+  onePerson: v('ONE_OF_EACH_OWNER', 'true') !== 'false',
   onePlace: v('ONE_OF_EACH_SETTING', 'true') !== 'false',
   onePose: v('ONE_OF_EACH_POSE', 'true') !== 'false',
   maxLevel3: Math.max(0, parseInt(v('MAX_LEVEL3', '2'), 10) || 0),
