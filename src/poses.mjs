@@ -2,6 +2,7 @@
 // teacup are the same picture twice. Each line is a name for the pose and the words that give it away. A pose can count as
 // more than one thing (reading asleep in a chair uses up both "reading" and "asleep").
 const THEMES = [
+  ['guinea pig', /guinea pig/],
   ['teacup', /teacup/], ['lantern', /lantern/], ['reading', /\bbooks?\b|\bnovels?\b|\breading\b/], ['basket', /basket/],
   ['chin on hand', /chin (?:resting )?on (?:one|her|his|their) (?:hand|folded arms)|resting chin|cheek on (?:his|her) fist/],
   ['leaning', /\bleaning (?!in\b|into\b|back against his|out\b)/], ['clock', /\bclock\b/], ['embroidery', /embroider(?:ing|y) (?:at|hoop)|\bhoop\b/],

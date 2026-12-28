@@ -71,12 +71,14 @@ export async function postImage({ text, buf, type, alt }) {
 
 // Reading, for the daily reply ideas (replies.mjs). X bills these per post and per user returned,
 // so callers keep the numbers small.
-export async function searchRecent(query, max = 15) {
+// hours: only posts from the last so many hours (X keeps about a week).
+export async function searchRecent(query, max = 15, hours = 0) {
   const q = new URLSearchParams({
     query, max_results: String(Math.max(10, Math.min(100, max))), sort_order: 'relevancy',
     'tweet.fields': 'created_at,public_metrics,author_id,possibly_sensitive,lang,attachments,reply_settings',
     expansions: 'attachments.media_keys', 'media.fields': 'url,preview_image_url,type,alt_text',
   });
+  if (hours) q.set('start_time', new Date(Date.now() - hours * 36e5).toISOString().replace(/\.\d+Z$/, 'Z'));
   const j = await x('GET', `/tweets/search/recent?${q}`);
   const media = new Map((j.includes?.media || []).map(m => [m.media_key, m]));
   return (j.data || []).map(t => {
