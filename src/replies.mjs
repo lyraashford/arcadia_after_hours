@@ -19,7 +19,7 @@ import { draftReply } from './openai.mjs';
 export const LABEL = 'arcadia-replies';
 const TITLE = '💬 Reply ideas';
 
-const BASE = ' has:images -is:retweet -is:reply -is:quote lang:en -from:DrownedArcadia -nft -giveaway -"for sale" -"link in bio" -commissions';
+const BASE = ' has:images -is:retweet -is:reply -is:quote lang:en -from:DrownedArcadia -nft -giveaway -"for sale" -"link in bio" -commissions -cat -cats -kitten -kittens -kitty -feline';
 export const TOPICS = [
   { id: 'academia', n: 'Dark & light academia', q: '("dark academia" OR "light academia" OR "old library" OR "antique books" OR "reading room")' },
   { id: 'victorian', n: 'Victorian & Pre-Raphaelite', q: '("Victorian painting" OR "Victorian art" OR "Pre-Raphaelite" OR Waterhouse OR Millais OR "Victorian era" OR "Victorian house")' },
@@ -29,6 +29,11 @@ export const TOPICS = [
 
 const META = /<!-- reply-meta (\{[\s\S]*?\}) -->/;
 const metaOf = body => { try { const m = String(body || '').match(META); return m ? JSON.parse(m[1]) : null; } catch { return null; } };
+
+// No cats (Dec 28). Three checks: the X search leaves out the words above, this catches what search misses
+// (hashtags, emoji, the picture's description), and the drafting model skips any picture with a cat in it.
+const CAT = /\b(cats?|kitt(?:y|ies|ens?)|felines?|caturday|tabby|tabbies|tomcats?|meow\w*)\b|#\w*(?:cats|kitten|kitty)\w*|#\w*cat\b|[\u{1F408}\u{1F431}\u{1F638}-\u{1F640}]/iu;
+export const hasCat = t => CAT.test(`${t.text || ''}\n${t.imageAlt || ''}`);
 
 // Engagement, but not the giant posts where a reply is reply #900 and nobody sees it.
 export function score(t, now = new Date()) {
@@ -123,10 +128,10 @@ export async function makeReplyIdeas(now = new Date(), log = console.log) {
 
   const per = Math.max(10, Math.floor(cfg.replyReads / TOPICS.length)), byTopic = {};
   for (const tp of TOPICS) {
-    try { byTopic[tp.id] = await searchRecent(tp.q + BASE, per); log(`  ${tp.n}: ${byTopic[tp.id].length} posts`); }
+    try { const got = await searchRecent(tp.q + BASE, per); byTopic[tp.id] = got.filter(t => !hasCat(t)); log(`  ${tp.n}: ${byTopic[tp.id].length} posts`); }
     catch (e) { byTopic[tp.id] = []; log(`  ${tp.n}: search failed (${e.message})`); }
   }
-  const all = Object.values(byTopic).flat();
+  const all = Object.values(byTopic).flat(); // cats already gone, so they don't count toward the follow list either
   const locked = all.filter(t => !canReply(t)).length;
   if (locked) log(`  left out ${locked} post${locked === 1 ? '' : 's'} with limited replies`);
   if (!all.length) throw new Error('X search returned nothing (check the X sign-in and API credits).');

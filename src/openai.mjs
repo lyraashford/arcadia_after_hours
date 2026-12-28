@@ -90,7 +90,9 @@ Rules for every shape:
 - Never name a book, author, artist or place you can't read clearly in the post's text or picture. Small spine text is easy to misread, so leave it unnamed.
 - Different from every reply already written today (listed below), in wording, rhythm and opening word.
 
-Skip the post instead if it is political, about a death, tragedy or illness, sexual or graphic, selling something, a giveaway or engagement bait, drama or an argument, not in English, off-topic for an art and aesthetics account, or if you can't say anything specific and true.
+First look over the whole picture and the text for a cat. If there is a cat or kitten anywhere, real, painted, drawn or a figurine, even small or in the background, skip the post.
+
+Also skip the post if it is political, about a death, tragedy or illness, sexual or graphic, selling something, a giveaway or engagement bait, drama or an argument, not in English, off-topic for an art and aesthetics account, or if you can't say anything specific and true.
 
 Answer only with JSON: {"reply": "..."} or {"skip": "short reason"}.`;
 
