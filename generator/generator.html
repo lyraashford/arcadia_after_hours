@@ -1051,21 +1051,34 @@ function scareText(){const F=feats(),P=places(),ok=SCAREP.filter(x=>x[1](P,F)),p
 // faint smile came out like any other bust, since busts are carved that way. So the marble itself is always ordinary, and what's off is something
 // around it: it sits where a person would, it has clearly moved, or it's the only one in a row facing you.
 const BU=who=>`an old marble bust of ${who}, its features softened by age, its eyes plain blank marble, `;
-function bustText(){const F=feats(),ins=F.has('i')&&!F.has('o'),b=BU(pick(['a woman','a young man'])),st=S.setId!=null&&S.sub.startsWith(SET[S.setId].t)?S.setId:null,train=st!=null&&/railway carriage/.test(SET[st].t),sea=curSea(),cold=sea==='winter'||sea==='xmas';
+// What the place offers a statue or a bust: its own seat, something to stand behind, the ground it would leave a mark in.
+function spotFor(){const F=feats(),ins=F.has('i')&&!F.has('o'),st=S.setId!=null&&S.sub.startsWith(SET[S.setId].t)?S.setId:null,train=st!=null&&/railway carriage/.test(SET[st].t),sea=curSea(),cold=sea==='winter'||sea==='xmas';
   const edge=ins?(train?'':'the frame of an open doorway'):/\bhedge|yew (?:walls?|walk)/i.test(S.sub)?'the corner of the tall hedge':F.has('t')||/\b(beech|oak|willow|apple|yews|trees?|trunks?)\b/i.test(S.sub)?'the trunk of a tree':/column|colonnade/i.test(S.sub)?'a stone column':/\bwalls?\b/i.test(S.sub)?'the end of the stone wall':'';
-  const o=[];
+  // One faint, crooked mark (Dec 28): "a narrow, clean track" came out ruler-straight, like a strip of carpet.
+  const drag=ins?'a faint, slightly crooked drag mark through the dust leading back to its own empty plinth against the far wall':`a faint, slightly crooked drag mark through the ${cold?'snow':sea==='autumn'?'fallen leaves':'moss and grass'} leading back to its own empty plinth some distance behind it`;
+  return{ins,st,train,edge,drag}}
+const CHAIRUP='on a low plinth, seen from the side, one empty wooden chair drawn up very close in front of it, facing it';
+function bustText(){const {ins,st,train,edge,drag}=spotFor(),b=BU(pick(['a woman','a young man'])),o=[];
   if(st!=null)o.push(b+`set upright ${SEAT[st].replace(/^at /,'on a chair at ')}, exactly where a person would sit, facing the viewer`);
   if(edge)o.push(b+`standing on the ${ins?'floor':'ground'} and half hidden behind ${edge}, only one side of its face showing past the edge, turned toward the viewer`);
-  if(!train){o.push(b+(ins?'standing on the floor in the middle of the room, facing the viewer, a single narrow, clean track through the dust leading back to its own empty plinth against the far wall':`standing on the ground, facing the viewer, a single narrow track through the ${cold?'snow':sea==='autumn'?'fallen leaves':'moss and grass'} leading back to its own empty plinth some distance behind it`));
+  if(!train){o.push(b+`standing on the ${ins?'floor in the middle of the room':'ground'}, facing the viewer, ${drag}`);
     o.push('a row of four matching old marble busts on plinths, their features softened by age and their eyes plain blank marble, three of them facing the same way in profile and the last one facing the viewer');
-    o.push(b+`on a low plinth, seen from the side, one empty wooden chair drawn up very close in front of it, facing it`)}
+    o.push(b+CHAIRUP)}
   o.push(b+`${train?'set upright on one of the seats':'on a plinth'}, facing the viewer, a yellowed cream lace shawl tucked snugly around its shoulders`);
   return pick(o)}
-const STATUE=['a lichen-streaked marble statue with its features worn soft, sitting with its legs crossed on a stone bench and turned toward the viewer, moss growing only where a hand would rest',
- 'a lichen-streaked marble statue with its features worn soft, standing on the ground beside its own empty plinth, its head turned toward the viewer',
- 'a lichen-streaked marble statue with its features worn soft, sitting on the edge of its plinth as if it had been waiting, turned toward the viewer',
- 'a lichen-streaked marble statue with its features worn soft, standing on its plinth with its back to the viewer, its head turned to look back over one shoulder'];
-const castT=c=>c.t==='scare'?scareText():c.t==='fae'?faeText():c.t==='court'?courtText():c.t==='bust'?bustText():Array.isArray(c.t)?pick(c.t):c.t;
+// Full statues and the stone angel, the same way (Dec 28): always an ordinary carving in an ordinary pose. No looks over the shoulder, no crossed legs, no
+// reaching hands, no clothes, nothing peeking out: a whole figure doing any of those looks like a person in a costume.
+function statueText(){const {ins,st,train,edge,drag}=spotFor(),who=pick(['a woman','a young man']),b=`an old marble statue of ${who} in carved drapery, streaked with lichen, its features worn soft and its arms at its sides, `,o=[];
+  if(train)return b+'standing at the far end of the aisle, facing the closed door, its back to the viewer';
+  o.push(b+`standing on the ${ins?'floor in the middle of the room':'ground'}, ${drag}`,'a row of four matching old marble statues on plinths, streaked with lichen, their features worn soft and their arms at their sides, three of them facing away from the viewer and the last one facing the viewer',b+CHAIRUP);
+  if(ins)o.push(b+(/window/i.test(S.sub)?'standing on the floor right up against the window, facing the glass, its back to the viewer':'standing on the floor in the corner of the room, facing the wall, its back to the viewer'));
+  else{if(edge&&!/column/.test(edge))o.push(b+`standing on the ground right up against ${edge.replace(/the (corner|end) of /,'')}, facing it, its back to the viewer`);
+    if(st!=null&&/stone|bench|\brim\b|\bstep/.test(SEAT[st]))o.push(`an old marble statue of ${who} in carved drapery, streaked with lichen, its features worn soft, carved sitting down with its hands in its lap, placed ${SEAT[st]}, exactly where a person would sit, looking straight ahead`)}
+  return pick(o)}
+function angelText(){const {edge,drag}=spotFor(),b='a lichen-streaked stone angel, its moss-furred wings folded, its head bowed and its hands clasped, ',o=[b+`standing on the ground, ${drag}`,b+CHAIRUP,b+'on a plinth, a yellowed cream lace shawl tucked snugly around its shoulders'];
+  if(edge&&!/column/.test(edge))o.push(b+`standing on the ground right up against ${edge.replace(/the (corner|end) of /,'')}, facing it, its back to the viewer`);
+  return pick(o)}
+const castT=c=>c.t==='scare'?scareText():c.t==='fae'?faeText():c.t==='court'?courtText():c.t==='bust'?bustText():c.t==='statue'?statueText():c.t==='angel'?angelText():Array.isArray(c.t)?pick(c.t):c.t;
 // o2/i2 = Levels 2-3. Nobody has been in the room for years, so nothing in it is freshly picked (Dec 22, her catch: fresh apples in a ruined music room).
 const SEA=[
  {id:'spring',n:'Spring',o:'early spring, pale cream blossom on the branches and fresh green leaves',i:'early spring light, a jug of pale cream blossom on the sill',
@@ -1290,7 +1303,7 @@ function wrong3(dt,F,sea){const ins=F.has('i')&&!F.has('o'),W=[["standing perfec
 const CAST=[
  {id:'hostess',ng:1,mid:1,pre:'Seen from a distance, the whole figure in view from head to toe, small enough that the surroundings fill most of the frame',far:'Small in the frame, far away',n:'The Hostess',t:'a faceless woman with holes for eyes, seated on a mildewed, moss-covered settee, holding a plain cream teacup with a sage-green rim full of pond water, ferns and mildew around her; the eye holes are the darkest thing in the frame'},
  {id:'host',ng:1,mid:1,pre:'Seen from a distance, the whole figure in view from head to toe, small enough that the surroundings fill most of the frame',far:'Small in the frame, far away',n:'The Host',t:["a faceless gentleman with holes for eyes in a cream Victorian frock coat, waistcoat and cravat, holding a plain cream teacup and saucer with sage-green rims out toward the viewer at arm's length, his other hand behind his back; the eye holes are the darkest thing in the frame","a faceless gentleman with holes for eyes in a cream Victorian frock coat, waistcoat and cravat, one hand on the back of a moss-covered chair and the other gesturing for the viewer to sit, a plain cream teacup with a sage-green rim, full of pond water with floating duckweed, waiting on a lace-covered table beside it; the eye holes are the darkest thing in the frame"]},
- {id:'statue',ng:1,n:'A living statue',t:STATUE},
+ {id:'statue',ng:1,nt:1,pre:'Partway back in the scene, no bigger in the picture than the things around it',n:'A living statue',t:'statue'},
  {id:'fae',ng:1,nt:1,mg:1,n:'Victorian fae',t:'fae'},
  {id:'door',n:'The one in the doorway',t:['pale ash-blond','light ash-brown','faded honey-blond'].map(h=>`a woman in a cream dress standing at the farthest point of the scene, her ${h} hair loosely pinned up, facing the camera, perfectly still`)},
  {id:'bride',ng:1,n:'The bride',t:'a bride whose veil of flowering stems covers her face, moss settled on her shoulders, standing very still'},
@@ -1305,7 +1318,7 @@ CAST.push(
  {id:'beekeeper',ng:1,o:1,pl:['meadow','garden','village','yard'],n:'The Beekeeper',t:'a beekeeper in a veiled hat standing among straw skeps, the veil empty where a face should be, bees walking calmly across the empty space behind the netting'},
  {id:'child',n:'The solitary child',t:'a small child in a cream pinafore standing perfectly still with a child’s slate held against her chest, facing the viewer'},
  {id:'hare',ng:1,o:1,n:'The White Hare',t:'a white hare sitting up perfectly still in the grass, its eyes set at the front of its face like a predator’s, staring at the viewer'},
- {id:'angel',ng:1,o:1,no:['station'],n:'The stone angel',t:'a lichen-streaked stone angel with moss-furred wings on a plinth, its head turned toward the viewer and one hand held a little way out from its side'},
+ {id:'angel',ng:1,o:1,no:['station'],nt:1,pre:'Partway back in the scene, no bigger in the picture than the things around it',n:'The stone angel',t:'angel'},
  {id:'bust',ng:1,nt:1,pre:'Partway back in the scene, no bigger in the picture than the things around it',n:'The living bust',t:'bust'},
  {id:'nymph',o:1,re:/fountain|statue garden|basin/i,n:'The fountain nymph',t:'a marble nymph standing in a fountain basin, water still running from her cupped hands, her head turned toward the viewer with very still pale eyes, lily pads gathered around her ankles'},
  {id:'hylas',ng:1,nt:1,o:1,w:1,nre:/fountain|waterfall|footbridge/i,mid:1,pre:'Partway out across the water, small enough that the lilies and the bank fill most of the frame',far:'Far out across the water, small in the frame',n:'Hylas, After',t:'a beautiful young man standing waist-deep among the water lilies, his skin gone a pale grey-green like the pond, duckweed and small lily pads clinging to his shoulders and tangled in his wet dark curls, a soaked cream linen shirt clinging to him, his eyes gone completely dark with no whites, like deep still water, the darkest thing in the frame, watching the viewer with calm, patient stillness'},
@@ -1518,7 +1531,7 @@ function shades(p){if(p.id==='bruise'&&S.bruise==='brown')return['slate','dbm'];
 const cols=p=>[...p.s.slice(0,3),...shades(p)];
 const tip=p=>`${p.n}\nTints: ${p.s.slice(0,3).map(c=>CN[c]).join(', ')}\nShades: ${shades(p).map(c=>CN[c]).join(', ')}\n${p.d}`;
 const chips=a=>a.map(c=>`<span class="cc"><i style="background:${C[c]}"></i>${esc(CN[c])} <small>${C[c]}</small></span>`).join('');
-function exOn(fid,x){const k=fid+'.'+x.id;if(k in S.ex)return S.ex[k];if(x.d==='soft3'){const L=S.layer||{};return S.level===3&&SOFTCAST.includes(L.key)}if(x.d==='far3'){const L=S.layer||{};return S.level===3&&!L.near&&!midNow(L)&&!L.mir&&!['c:bust','c:sitter'].includes(L.key)}return!!x.d}
+function exOn(fid,x){const k=fid+'.'+x.id;if(k in S.ex)return S.ex[k];if(x.d==='soft3'){const L=S.layer||{};return S.level===3&&SOFTCAST.includes(L.key)}if(x.d==='far3'){const L=S.layer||{};return S.level===3&&!L.near&&!midNow(L)&&!L.mir&&!['c:bust','c:statue','c:angel','c:sitter'].includes(L.key)}return!!x.d}
 
 function renderControls(){
   const F=feats(),P=places(),inOnly=F.has('i')&&!F.has('o');
@@ -1622,7 +1635,7 @@ function renderControls(){
     const kp=L.keepId&&KEEP.find(x=>x.id===L.keepId);if(kp)out.push(keepP(kp,S.level));
   }
   {const F=feats(),sz2=(S.layer||{}).seaId;if((sz2==='winter'||sz2==='xmas')&&F.has('o')){const wx=S.weave&&S.layer.seaK!=null?winW(0,S.layer.seaK):'';for(let i=1;i<out.length;i++)out[i]=weatherize(winterize(out[i]),wx);if(!F.has('i'))for(let i=0;i<out.length;i++)out[i]=coldDress(out[i])}}
-  if(S.level>=2&&S.lim!=='none'&&S.fin!=='bot'&&!(S.lim==='acc'&&(L.near||midNow(L)||S.level===3&&['c:bust','c:mirror','c:sitter'].includes(L.key)))){const F=feats(),v=LIMT[S.lim];out.push(S.lim==='on'&&/lantern|lamp\b/.test(out.join(' '))?'A candle left burning in broad daylight in a clouded, soot-stained glass jar.':F.has('i')&&!F.has('o')&&v.i||F.has('o')&&!F.has('i')&&(S.lim==='thr'?thrOut():v.o)||v.b)}
+  if(S.level>=2&&S.lim!=='none'&&S.fin!=='bot'&&!(S.lim==='acc'&&(L.near||midNow(L)||S.level===3&&['c:bust','c:statue','c:angel','c:mirror','c:sitter'].includes(L.key)))){const F=feats(),v=LIMT[S.lim];out.push(S.lim==='on'&&/lantern|lamp\b/.test(out.join(' '))?'A candle left burning in broad daylight in a clouded, soot-stained glass jar.':F.has('i')&&!F.has('o')&&v.i||F.has('o')&&!F.has('i')&&(S.lim==='thr'?thrOut():v.o)||v.b)}
   for(let i=1;i<out.length;i++)out[i]=settle(out[i],L);
   if(figI>0)out[figI]=fairSkin(out.cand?candid(calmFace(out[figI])):calmFace(out[figI]));
   if(castI>0&&!['c:hylas','c:scare','c:beekeeper','c:statue','c:angel','c:bust','c:nymph','c:stag','c:hare'].includes(L.key))out[castI]=fairSkin(out[castI]).replace('fair-skinned tall, graceful','tall, graceful, fair-skinned');
@@ -1700,7 +1713,7 @@ function settle(t,L){const F=feats(),ins=F.has('i')&&!F.has('o'),out=F.has('o')&
 // Overcast wins, and the detail keeps its subject without the sun.
 const SUNX=[['the light soft and golden','bleached pale as straw'],['pollen drifting golden in the light','pale pollen drifting in the air'],['soft shafts of daylight','soft, even light between the trunks']];
 // Honeycomb's amber daylight (Dec 22): a snowy window keeps the snow but not the cold light.
-function warmLight(t){return S.pal==='honey'||S.pal==='dust'?t.replace(', the room lit by its pale grey light','').replace(', the light cold and blue-white','').replace(/ under a (heavy )?pale sky/g,'').replace('fading out into pale grey','fading out into the haze'):t}
+function warmLight(t){return S.pal==='honey'||S.pal==='dust'?t.replace('heavy snow falling past the windows','snow lying deep along the window ledges').replace(', the room lit by its pale grey light','').replace(', the light cold and blue-white','').replace(/ under a (heavy )?pale sky/g,'').replace('fading out into pale grey','fading out into the haze'):t}
 function evenLight(t){return /overcast/.test(t)?SUNX.reduce((x,[a,b])=>x.replace(new RegExp(a,'gi'),m=>/^[A-Z]/.test(m)?cap(b):b),t):t}
 
 // Levels 2–3: setting details are written to suit every level, so their metal ages here.
@@ -1838,7 +1851,7 @@ function lint(){
   if(S.pal==='dry'&&/\b(flowers?|blooms?|blossoms?|wildflowers?|poppy|poppies|daisy|daisies|roses?|foxgloves?)\b/i.test(t))n.push(['w',`Flowers can override Dry Grass. Leave them out, or name them in khaki and cream.`]);
   if(f==='bot'&&!exOn('bot',{id:'wash',d:1}))n.push(['i',`Turn on the sage-green wash if you want green leaves; without it the plate goes sepia.`]);
   {const L2=S.layer||{},hip=f==='cam'&&exOn('cam',{id:'hip',d:'far3'}),acc=S.level>=2&&S.lim==='acc';
-   if((hip||acc)&&(S.level===2||(S.level===1&&L2.fig)||(S.level===3&&(L2.near||midNow(L2)||L2.key==='c:bust'))))n.push(['i',`<b>${hip?'Hip height':'Shot by accident'}</b> aims the camera at nothing in particular, which fights a clear subject. Turn it off unless the figure is far away.`])}
+   if((hip||acc)&&(S.level===2||(S.level===1&&L2.fig)||(S.level===3&&(L2.near||midNow(L2)||['c:bust','c:statue','c:angel'].includes(L2.key)))))n.push(['i',`<b>${hip?'Hip height':'Shot by accident'}</b> aims the camera at nothing in particular, which fights a clear subject. Turn it off unless the figure is far away.`])}
   if(f==='vhs')n.push(['i',`If VHS comes out rosy or the window blows out, turn on the two options under the finish.`]);
   if(f==='vhs'&&S.ar!=='4:3')n.push(['i',`VHS likes a 4:3 frame. Pick 4:3 to avoid letterboxing.`]);
   if(f==='crt')n.push(['i',`CRT is always 4:3, so the aspect ratio is locked while it's picked.`]);
