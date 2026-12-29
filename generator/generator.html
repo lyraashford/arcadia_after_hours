@@ -1138,7 +1138,7 @@ const SEA=[
   o2:'late summer, grasses gone to seed and the light soft and golden',i2:'late-summer light, a window left open to the warm air, cream roses grown in over the sill and dropping their petals'},
  {id:'autumn',n:'Autumn',o:'autumn, copper and tan leaves drifting down',i:'autumn light, a plain cream bowl of windfall apples in muted gold and green',
   o2:'autumn, copper and tan leaves drifting down',i2:['autumn light, a plain cream bowl of old fruit, rotten and collapsing','autumn light, dead leaves blown in across the floor']},
- {id:'winter',n:'Winter',o:['winter, a light dusting of old snow under a pale sky, bare grey branches','winter, heavy snow falling softly, the far distance fading out into pale grey','winter, deep, untouched snow lying in soft drifts under a heavy pale sky','winter, hoarfrost thick on every bare twig and blade of grass','winter, frost on the bare branches, a thin freezing mist far off in the distance','winter, a half-thaw, the last old snow lying in patches on wet brown ground'],i:['winter, frost feathering the edges of the window panes','winter, heavy snow falling past the windows, the room lit by its pale grey light','winter, snow banked deep against the window outside, the light cold and blue-white','winter, snow-laden branches pressed against the glass outside','winter, icicles hanging past the window and a white garden beyond it','winter, a hushed snowy landscape visible through the window under a heavy pale sky']},
+ {id:'winter',n:'Winter',o:['winter, a light dusting of old snow under a pale sky, bare grey branches','winter, heavy snow falling softly, the far distance fading out into pale grey','winter, deep, untouched snow lying in soft drifts under a heavy pale sky','winter, hoarfrost thick on every bare twig and blade of grass','winter, frost on the bare branches, a thin freezing mist far off in the distance','winter, a half-thaw, the last old snow lying in patches on wet brown ground'],i:['winter, frost feathering the edges of the window panes','winter, heavy snow falling past the windows, the room lit by its pale grey light','winter, deep snow over the garden outside the closed window, the light cold and blue-white','winter, snow-laden branches a little way outside the closed window','winter, icicles hanging past the window and a white garden beyond it','winter, a hushed snowy landscape visible through the window under a heavy pale sky']},
  {id:'xmas',n:'Victorian Christmas',xm:1}];
 const NAT=[
  {id:'rabbit',n:'Rabbit',a:1,o:'a grey-brown rabbit sitting up in the grass',i:'a grey-brown rabbit sitting in the middle of the floor'},
@@ -1236,7 +1236,7 @@ function trainSea(s,lv,k){const l=lv>=2?1:0;if(TRAIN[s.id])return TRAIN[s.id][l]
     'Christmas decorations still up years later: a garland of ivy and holly gone brown and brittle along the luggage racks, and an old wicker hamper on one seat, its faded, dusty burgundy ribbon frayed'],
    ['Victorian Christmas, a small wreath of evergreen and dark wine-red holly berries hung on the door at the end of the carriage, and a plain cream paper star in each window',
     'Christmas decorations still up years later: a small wreath gone brown and brittle on the door at the end of the carriage, and a faded cream paper star still hanging in one window']][k<.5?0:1][l];
-  return['winter, frost feathering the edges of the window panes','winter, heavy snow falling past the windows',l?'winter, snow banked deep against the glass outside':'winter, snow lying deep over the fields outside','winter, bare, snow-laden trees close outside the glass'][Math.floor(k*4)]}
+  return['winter, frost feathering the edges of the window panes','winter, heavy snow falling past the windows',l?'winter, snow lying deep over the siding outside':'winter, snow lying deep over the fields outside','winter, bare, snow-laden trees close outside the glass'][Math.floor(k*4)]}
 let XK=null;const xk=i=>{if(!XK)XK=[0,0,0,0,0].map(()=>Math.random());return XK[i]};
 const xpick=(arr,i,lv)=>arr[Math.floor(xk(i)*arr.length)][lv>=2?1:0];
 // Christmas shares winter's weather (Dec 21, her call): always outdoors, about half the time through the window indoors,
@@ -1758,7 +1758,7 @@ function settle(t,L){const F=feats(),ins=F.has('i')&&!F.has('o'),out=F.has('o')&
     t=S.level>=2?t.replace('misty fields sliding past outside','an overgrown siding in the mist outside'):cold?t.replace('misty fields sliding past outside','snowy fields sliding past outside'):t}
   if(HARDFLOOR.test(st))t=t.replace(/growing up between the floorboards|growing up through the floorboards/g,'growing up through the cracks in the floor').replace(/up through the floorboards/g,'up through the cracks in the floor').replace(/\bfloorboards\b/g,'floor');
   if(ins&&!hearth())t=t.replace(/(draped )?along the mantel/g,(m,a)=>(a||'')+'over the doorway').replace('tucked behind the picture frames','tucked along the window ledges').replace('dried brown behind the picture frames','dried brown along the window ledges');
-  if(/^A faded seaside hotel/.test(st))t=t.replace('a white garden beyond it','a white shoreline beyond it');
+  if(/^A faded seaside hotel/.test(st))t=t.replace('a white garden beyond it','a white shoreline beyond it').replace('deep snow over the garden outside','deep snow over the shoreline outside');
   if(S.level>=2)t=t.replace(/a clipped yew hedge\b/g,'an overgrown yew hedge').replace(/clipped yew hedge/g,'overgrown yew hedge').replace('tall yew walls clipped into arches','tall yew walls grown out of shape');
   if(S.level===2||S.level===3&&S.layer&&S.layer.key==='c:lit')t=t.replace('smoke rising straight up from one chimney','crooked old chimneys');
   if(ins&&cold&&S.level>=2)t=t.replace('pale cream climbing roses','bare, thorny climbing roses');
@@ -1780,7 +1780,8 @@ function settle(t,L){const F=feats(),ins=F.has('i')&&!F.has('o'),out=F.has('o')&
 // Overcast wins, and the detail keeps its subject without the sun.
 const SUNX=[['the light soft and golden','bleached pale as straw'],['pollen drifting golden in the light','pale pollen drifting in the air'],['soft shafts of daylight','soft, even light between the trunks']];
 // Honeycomb's amber daylight (Dec 22): a snowy window keeps the snow but not the cold light.
-function warmLight(t){return S.pal==='honey'||S.pal==='dust'?t.replace('heavy snow falling past the windows','snow lying deep along the window ledges').replace(', the room lit by its pale grey light','').replace(', the light cold and blue-white','').replace(/ under a (heavy )?pale sky/g,'').replace('fading out into pale grey','fading out into the haze'):t}
+// Snow stays away from the window itself (Dec 29): "along the window ledges" and "banked against the window" piled it up on the inside of the sill.
+function warmLight(t){return S.pal==='honey'||S.pal==='dust'?t.replace('heavy snow falling past the windows','snow-covered trees outside the closed windows').replace(', the room lit by its pale grey light','').replace(', the light cold and blue-white','').replace(/ under a (heavy )?pale sky/g,'').replace('fading out into pale grey','fading out into the haze'):t}
 function evenLight(t){return /overcast/.test(t)?SUNX.reduce((x,[a,b])=>x.replace(new RegExp(a,'gi'),m=>/^[A-Z]/.test(m)?cap(b):b),t):t}
 
 // Levels 2–3: setting details are written to suit every level, so their metal ages here.
