@@ -1328,9 +1328,9 @@ CAST.push(
  {id:'court',o:1,pl:['woods','garden','ruin','amphi','park','meadow','yard'],nre:/waterfall|footbridge/i,ng:1,nt:1,mg:1,n:'The forest court',t:'court'});
 // Retired from Level 3 (Dec 28, her call). First the bride, the whole party and the solitary child: they came out as ordinary
 // people standing there, and the ones with no place of their own turned up far more than their share. Then, the same night, the
-// one in the doorway, the Hostess and the Host. To bring one back, take its name out of this list. Their left-behind things stay
+// one in the doorway, the Hostess and the Host, and the Mirror the next day. To bring one back, take its name out of this list. Their left-behind things stay
 // in STORY, like the masked figure's.
-const RETIRED3=['bride','party','child','door','hostess','host'];for(let i=CAST.length-1;i>=0;i--)if(RETIRED3.includes(CAST[i].id))CAST.splice(i,1);
+const RETIRED3=['bride','party','child','door','hostess','host','mirror'];for(let i=CAST.length-1;i>=0;i--)if(RETIRED3.includes(CAST[i].id))CAST.splice(i,1);
 const TELL=[['Their proportions are a little too long.','b'],['A flat, unblinking gaze with predator-set eyes.','b',1],['Moss has grown in a ring around where they stand.','b'],['No footprints in the dew on the grass around them.','g'],['Wind-blurred grass in the foreground while they stay perfectly still.','g'],['The leaves around them stir in the wind while they stay perfectly still.','t'],['The dust on the floor around them is undisturbed, with no footprints.','i'],['A draft stirs the curtains while they stay perfectly still.','i']];
 
 const LIM={none:'None',acc:'Shot by accident',thr:'Through a doorway',on:'Something left on',nob:'The photo nobody would take'};
