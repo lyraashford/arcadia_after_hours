@@ -1104,27 +1104,30 @@ function sitterText(){const f='an old oval portrait in a worn gilt frame hangs o
    'the wall is hung with old portraits in worn gilt frames of different shapes and sizes, painted flat on canvas and darkened with age, every one of them of the same woman in the same cream lace dress'])}
 // The Open Door (Dec 29, her pick: "invitation and unknown presence the best"). A door somebody left open, with a lamp lit behind it. Never a figure, a
 // shadow or a silhouette in it, and never a red or orange glow. Each place uses a door it really has. Pretty is the bait.
-const LAMP='soft, honey-colored lamplight';
-const LITDOOR=[[/enfilade/i,[`in the very last room, at the end of all the open doorways, a lamp is lit, its ${LAMP} just reaching the doorframe`]],
+// Dec 29, after her first two: the source is never in view ("inspires more curiosity to go see what is causing the light"), so nothing here says lamp or
+// candle, or the image model hangs one in the doorway. And a building with its door open has its own damage spelled out, the kind that shows through
+// snow, or the light and a snowy roof turn it into a Christmas card.
+const LAMP='faint, soft, honey-colored light',DEEP='from somewhere deeper inside, around a corner';
+const LITDOOR=[[/enfilade/i,[`in the very last room, at the end of all the open doorways, ${LAMP} falls across the floor from one side, from somewhere out of sight`]],
  [/back stairs/i,[`a door has been left open somewhere above, out of sight, and ${LAMP} falls down the upper steps`]],
  [/attic landing/i,[`one of the plank doors stands a little way open, and ${LAMP} falls through the gap in a narrow strip across the floorboards`]],
- [/boxed staircase/i,[`the plank door of the boxed staircase stands open, and ${LAMP} falls down the lowest steps from the room above`]],
- [/railway carriage/i,[`the door at the far end of the carriage stands open, and ${LAMP} shows from the next carriage along`]],
+ [/boxed staircase/i,[`the plank door of the boxed staircase stands open, and ${LAMP} falls down the lowest steps from somewhere above, out of sight`]],
+ [/railway carriage/i,[`the door at the far end of the carriage stands open, and ${LAMP} falls into the aisle from somewhere out of sight in the next carriage along`]],
  [/glasshouse|fernery|potting shed/i,[]],
- [/boathouse on a still pond/i,[`the boathouse door stands open, and ${LAMP} falls out across the dock and onto the still water`]],
- [/lakeshore/i,[`far across the water, the door of the stone boathouse stands open, its ${LAMP} reflected in a thin line on the lake`]],
- [/woodland village/i,[`the door of one cottage stands open, and ${LAMP} falls out across the lane`]],
- [/churchyard/i,[`the door of the small stone mausoleum stands open, and ${LAMP} shows from inside`]],
- [/railway station/i,[`the waiting room door stands open, and ${LAMP} falls out across the platform`]],
- [/carriage sweep/i,[`the front door of the house stands open at the top of the steps, and ${LAMP} shows from the hall inside`]],
- [/coach gate/i,[`the door of the small gate lodge stands open, and ${LAMP} falls out across the gravel`]],
- [/croquet lawn/i,[`one door onto the terrace at the back of the house stands open, and ${LAMP} falls out across the stone`]],
- [/farmhouse and its yard/i,[`the kitchen door of the farmhouse stands open, and ${LAMP} falls out across the cobbles`]]];
+ [/boathouse on a still pond/i,[`the boathouse has boards missing from its walls and a sagging, broken roof, but its door stands open, and ${LAMP} falls out across the dock ${DEEP}`]],
+ [/lakeshore/i,[`far across the water, the stone boathouse is half swallowed by ivy, with slates missing from its roof, but its door stands open, and ${LAMP}, ${DEEP}, is reflected in a thin line on the lake`]],
+ [/woodland village/i,[`the cottages are ruined and long empty, their plaster fallen away in patches, their windows broken and dark, their roofs sagging and full of holes; the door of the nearest one stands open, and ${LAMP} falls out across the ground ${DEEP}`]],
+ [/churchyard/i,[`the small stone mausoleum is cracked and wound with ivy, one corner of its roof broken away, but its door stands open, and ${LAMP} falls out onto the step ${DEEP}`]],
+ [/railway station/i,[`the station is long closed, its paint peeling off in strips, its windows broken and dark and its canopy missing panes; the waiting room door stands open, and ${LAMP} falls out across the platform ${DEEP}`]],
+ [/carriage sweep/i,[`the house is ruined and long empty, its windows broken and dark, its stone streaked and wound with ivy, part of its roof fallen in; the front door stands open at the top of the steps, and ${LAMP} falls out across them ${DEEP}`]],
+ [/coach gate/i,[`the small gate lodge is ruined and long empty, its windows broken and dark and slates missing from its roof, but its door stands open, and ${LAMP} falls out across the ground ${DEEP}`]],
+ [/croquet lawn/i,[`the house is ruined and long empty, its windows broken and dark and its back wall wound with ivy; one door onto the terrace stands open, and ${LAMP} falls out across the stone ${DEEP}`]],
+ [/farmhouse and its yard/i,[`the farmhouse is ruined and long empty, its windows broken and dark and holes in its sagging roof, but the kitchen door stands open, and ${LAMP} falls out across the yard ${DEEP}`]]];
 const LITROOM=[`at the far side of the room, one door stands a little way open, and ${LAMP} falls through the gap in a narrow strip across the floor`,
- `at the far side of the room, a door stands open onto a small lit room beyond, only the corner of a table with a clean cream cloth and one chair pulled out from it showing in the ${LAMP}`,
- `at the far side of the room, a door stands open onto a dim passage, and at the far end of the passage ${LAMP} shows from around a corner`];
+ `at the far side of the room, a door stands open onto a small room beyond, only the corner of a table with a clean cream cloth and one chair pulled out from it showing, in ${LAMP} from somewhere out of sight`,
+ `at the far side of the room, a door stands open onto a dim passage, and at the far end of the passage ${LAMP} falls across the wall from around a corner`];
 function litSpots(){const x=LITDOOR.find(a=>a[0].test(placeName())),F=feats();return x?x[1]:F.has('i')&&!F.has('o')?LITROOM:[]}
-const litText=()=>(pick(litSpots())||LITROOM[0])+', the only lamp lit anywhere in the picture. Everything else is old and long neglected';
+const litText=()=>(pick(litSpots())||LITROOM[0])+'. It is the only warm light in the picture, and whatever gives it off is hidden from view';
 const EMPTY3={lit:litText,chairs:chairsText,tea:teaText,backs:backsText,sitter:sitterText},EMPTYK=['c:lit','c:chairs','c:tea','c:backs','c:sitter'];
 const castT=c=>EMPTY3[c.t]?EMPTY3[c.t]()+(c.t==='lit'?'. There is nobody in sight':feats().has('i')?'. There is nobody in the room':'. There is nobody in the scene'):c.t==='scare'?scareText():c.t==='fae'?faeText():c.t==='court'?courtText():c.t==='bust'?bustText():c.t==='statue'?statueText():c.t==='angel'?angelText():Array.isArray(c.t)?pick(c.t):c.t;
 // o2/i2 = Levels 2-3. Nobody has been in the room for years, so nothing in it is freshly picked (Dec 22, her catch: fresh apples in a ruined music room).
@@ -1684,13 +1687,15 @@ function renderControls(){
   if(S.weave){
     const F=feats();
     if(L.decay)out.push(cap(L.decay)+'.');
-    if(S.level>=2&&L.aged&&!(S.level===3&&(L.key==='c:chairs'&&/chair|stool|bench/i.test(L.aged)||L.key==='c:lit'&&/\bdoors?\b|\blamp\b|lantern|boathouse roof/i.test(L.aged))))out.push(cap(L.aged)+'.');
+    if(S.level>=2&&L.aged&&!(S.level===3&&(L.key==='c:chairs'&&/chair|stool|bench/i.test(L.aged)||L.key==='c:lit'&&(!feats().has('i')||/\bdoors?\b|\blamp\b|lantern/i.test(L.aged)))))out.push(cap(L.aged)+'.');
     const se=L.seaId&&SEA.find(x=>x.id===L.seaId);if(se){let v=seaP(se,S.level,F,L.seaK);if(L.bare&&S.level===2)v=v.replace('a jug of dead cream blossom on the sill, dried brown and dropping its petals','old petals blown in and dried brown along the sill').replace('a plain cream bowl of old fruit, rotten and collapsing','dead leaves blown in across the floor');out.push(cap(v)+'.')}
     const na=L.natId&&NAT.find(x=>x.id===L.natId),nt=na?natP(na,S.level,F,L.seaId||null):'';if(nt)out.push('Small in the background, easy to miss: '+nt+'.');
     if(S.level===1&&L.fig){const cand=isCandid(L);figI=out.push(cap(L.fig)+'.')-1;const v=standIn(L.fig,F,cand);if(v)out.push(v);if(cand)out.cand=1}
     if(S.level===2&&L.occ)out.push(noWho(L.occ));
     if(S.level===3&&L.cast){castI=out.push(placeFix(L.cast,L.key))-1;
       // The portrait gallery can't show its painted faces and have them turned to the wall.
+      // An unlit ceiling lamp in the train would get lit, and the light's source has to stay hidden.
+      if(L.key==='c:lit')for(let k=0;k<castI;k++)out[k]=out[k].replace(/, a small (tarnished )?brass lamp in the ceiling(?=[,.]| and)/,'').replace(/ and a small (tarnished )?brass lamp in the ceiling/,'');
       if(L.key==='c:backs')for(let k=0;k<castI;k++)out[k]=out[k].replace('A long gallery hung with oval portraits','A long portrait gallery').replace(/ ?(?:an )?(?:the )?old frames flaking and the painted faces darkened with age\.?/i,'').replace(/oval portraits in gilt frames down one long wall(?:, | and )?/i,'');
       // The fae's camera line goes first (Dec 28): said after the room, the image model had already picked its shot.
       const wv=out[castI].match(/^(A wide view[^.]*\.) ([^]*)$/);if(wv){out[castI]=wv[2];out.splice(1,0,wv[1]);castI++}}
@@ -1755,7 +1760,7 @@ function settle(t,L){const F=feats(),ins=F.has('i')&&!F.has('o'),out=F.has('o')&
   if(ins&&!hearth())t=t.replace(/(draped )?along the mantel/g,(m,a)=>(a||'')+'over the doorway').replace('tucked behind the picture frames','tucked along the window ledges').replace('dried brown behind the picture frames','dried brown along the window ledges');
   if(/^A faded seaside hotel/.test(st))t=t.replace('a white garden beyond it','a white shoreline beyond it');
   if(S.level>=2)t=t.replace(/a clipped yew hedge\b/g,'an overgrown yew hedge').replace(/clipped yew hedge/g,'overgrown yew hedge').replace('tall yew walls clipped into arches','tall yew walls grown out of shape');
-  if(S.level===2)t=t.replace('smoke rising straight up from one chimney','crooked old chimneys');
+  if(S.level===2||S.level===3&&S.layer&&S.layer.key==='c:lit')t=t.replace('smoke rising straight up from one chimney','crooked old chimneys');
   if(ins&&cold&&S.level>=2)t=t.replace('pale cream climbing roses','bare, thorny climbing roses');
   if(sz&&sz!=='summer')t=t.replace('a midsummer gathering','a quiet gathering').replace('A midsummer gathering','A quiet gathering');
   if(sz==='spring'&&out)t=t.replace('sun-bleached to the same pale khaki as everything around them','sun-bleached to pale khaki');

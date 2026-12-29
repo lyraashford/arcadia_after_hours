@@ -17,7 +17,7 @@ const THEMES = [
   ['lying down', /\blying on (?:his|her)\b/], ['kneeling', /\bkneeling\b/], ['knees drawn up', /knees? drawn up/], ['reflection', /reflection/], ['spectacles', /polishing/], ['in profile', /seen in profile|in profile over still/], ['from behind', /seen from behind|back to the viewer/],
   // The look on their face counts too, when it changes how they stand.
   ['over the shoulder', /over (?:one|his|her|their) shoulder(?!s)|glancing back|looking back/],
-  ['portrait', /posed for a portrait/], ['lamplit door', /honey-colored lamplight/], ['empty chairs', /every one of them empty/], ['portrait on the wall', /old oval portrait in a worn gilt frame|old portraits in worn gilt frames|old framed portraits/], ['bust', /\bbust\b/], ['riders', /\briders\b/], ['slate', /child’s slate/],
+  ['portrait', /posed for a portrait/], ['light in a doorway', /faint, soft, honey-colored light/], ['empty chairs', /every one of them empty/], ['portrait on the wall', /old oval portrait in a worn gilt frame|old portraits in worn gilt frames|old framed portraits/], ['bust', /\bbust\b/], ['riders', /\briders\b/], ['slate', /child’s slate/],
 ];
 
 export function poseKeys(text) {
