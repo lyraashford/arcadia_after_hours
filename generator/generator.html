@@ -1326,6 +1326,11 @@ CAST.push(
  {id:'hylas',ng:1,nt:1,o:1,w:1,nre:/fountain|waterfall|footbridge/i,mid:1,pre:'Partway out across the water, small enough that the lilies and the bank fill most of the frame',far:'Far out across the water, small in the frame',n:'Hylas, After',t:'a beautiful young man standing waist-deep among the water lilies, his skin gone a pale grey-green like the pond, duckweed and small lily pads clinging to his shoulders and tangled in his wet dark curls, a soaked cream linen shirt clinging to him, his eyes gone completely dark with no whites, like deep still water, the darkest thing in the frame, watching the viewer with calm, patient stillness'},
  {id:'mourner',ng:1,n:'The mourner',t:'a mourner in faded dove-grey half-mourning, her veil lifted back from a pale, composed face, holding a posy of dried cream flowers, standing perfectly still and watching the viewer patiently, as if she has been waiting a long time'},
  {id:'court',o:1,pl:['woods','garden','ruin','amphi','park','meadow','yard'],nre:/waterfall|footbridge/i,ng:1,nt:1,mg:1,n:'The forest court',t:'court'});
+// Retired from Level 3 (Dec 28, her call). First the bride, the whole party and the solitary child: they came out as ordinary
+// people standing there, and the ones with no place of their own turned up far more than their share. Then, the same night, the
+// one in the doorway, the Hostess and the Host. To bring one back, take its name out of this list. Their left-behind things stay
+// in STORY, like the masked figure's.
+const RETIRED3=['bride','party','child','door','hostess','host'];for(let i=CAST.length-1;i>=0;i--)if(RETIRED3.includes(CAST[i].id))CAST.splice(i,1);
 const TELL=[['Their proportions are a little too long.','b'],['A flat, unblinking gaze with predator-set eyes.','b',1],['Moss has grown in a ring around where they stand.','b'],['No footprints in the dew on the grass around them.','g'],['Wind-blurred grass in the foreground while they stay perfectly still.','g'],['The leaves around them stir in the wind while they stay perfectly still.','t'],['The dust on the floor around them is undisturbed, with no footprints.','i'],['A draft stirs the curtains while they stay perfectly still.','i']];
 
 const LIM={none:'None',acc:'Shot by accident',thr:'Through a doorway',on:'Something left on',nob:'The photo nobody would take'};
@@ -1356,7 +1361,10 @@ let S=JSON.parse(JSON.stringify(DEF));
 let H=[];
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s){if(!s.dmig){s.decay1='none';s.decay='random';s.dmig=1;s.layer=null}if(s.dmig<2){s.season='none';s.nat='none';s.keep='none';s.lim='none';s.dmig=2;s.layer=null}S=Object.assign(S,s);
  // A finish that has since been removed (early digital camera, Dec 22) can still be saved in the browser: fall back to one that suits the level.
- if(!FIN.some(f=>f.id===S.fin))S.fin=(REC[S.level]||REC[1])[0]}}catch(e){}
+ if(!FIN.some(f=>f.id===S.fin))S.fin=(REC[S.level]||REC[1])[0];
+ // The same for a Level 3 figure that has since been retired (the bride, the whole party, the solitary child, Dec 28).
+ if(S.cast!=='random'&&!CAST.some(c=>c.id===S.cast)){S.cast='random';S.layer=null}
+ if(S.layer&&/^c:/.test(S.layer.key||'')&&!CAST.some(c=>'c:'+c.id===S.layer.key))S.layer=null}}catch(e){}
 try{H=JSON.parse(localStorage.getItem(HKEY)||'[]')||[]}catch(e){H=[]}
 const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const storeH=()=>{try{localStorage.setItem(HKEY,JSON.stringify(H))}catch(e){}};
@@ -2000,7 +2008,9 @@ function tri(){
   else if(keep.level===2&&key){ch=chainOf(key,F);v[2]={occ:L0.occ}}
   else{
     if(keep.level===1&&L0.link)ch=chainOf(L0.link,F);
-    else if(keep.level===1&&L0.fi!=null){const a=ACTS[L0.ai]||[],it=L0.fi===8?shuf(COUPLEX[L0.mood||'playful']).slice(0,2):[pick(FIGX[L0.fi]),L0.pig?'a small wicker basket lined with flattened, yellowed hay':ACTX[a[0]]].filter(Boolean);ch={l2:`Left behind by ${FIGW[L0.fi]} | ${spread(it)}.`,l3:`Small in the frame, far away: ${(L0.figT||fillFig(L0.fi)).replace(/,$/,'')}, ${wrong3(dt,F,L0.seaId)}.`}}
+    else if(keep.level===1&&L0.fi!=null){const a=ACTS[L0.ai]||[],it=L0.fi===8?shuf(COUPLEX[L0.mood||'playful']).slice(0,2):[pick(FIGX[L0.fi]),L0.pig?'a small wicker basket lined with flattened, yellowed hay':ACTX[a[0]]].filter(Boolean);ch={l2:`Left behind by ${FIGW[L0.fi]} | ${spread(it)}.`,l3:`Small in the frame, far away: ${(L0.figT||fillFig(L0.fi)).replace(/,$/,'')}, ${wrong3(dt,F,L0.seaId)}.`};
+      // No bride, couple or child standing there at Level 3 (Dec 28, her call): someone who fits the place is here instead.
+      if([7,8,9].includes(L0.fi)){const p3=CAST.filter(x=>castFits(x,F));if(p3.length){ck='c:'+pickCast(p3).id;ch.l3=chainOf(ck,F).l3}}}
     else{ck=pick([...CAST.filter(x=>castFits(x,F)).map(x=>'c:'+x.id),...occPool(F).map(x=>'o:'+x.id)]);ch=chainOf(ck,F)}
     if(keep.level===1)v[1]={fig:L0.fig};
   }
