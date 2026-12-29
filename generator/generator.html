@@ -320,7 +320,7 @@ const finText=(f,p,label)=>f.t.replace('{label}',label).replace('{tones}',()=>li
 // CRT is always 4:3 (Dec 21, her call). The chosen aspect ratio is kept and comes back when the finish changes.
 const arNow=()=>S.fin==='crt'&&!DECK?'4:3':S.ar;
 const MODERN={auto:1,s70:1,vhs:1,cam:1,disp:1,crt:1,trail:1};
-const NOPPL=['c:stag','c:hare','c:statue','c:angel','c:bust','c:nymph'];
+const NOPPL=['c:stag','c:hare','c:statue','c:angel','c:bust','c:nymph','c:sitter','c:chairs','c:tea','c:backs'];
 const PPL_RE=/\b(man|men|woman|women|girl|boy|lady|ladies|gentleman|gentlemen|child|children|figure|people|couple|bride|person|he|she)\b/i;
 function eraLine(L){if(!MODERN[S.fin])return'';const ppl=(S.weave&&((S.level===1&&L.fig)||(S.level===3&&L.cast&&!NOPPL.includes(L.key))))||PPL_RE.test(S.sub);return ppl?'All clothing in the scene is authentic late-Victorian, from the 1880s, and every object in it is Victorian.':'Every object in the scene is Victorian, from around the 1880s.'}
 // NEWFIN: finishes still waiting for her first look. They're in the menu, but Surprise me and the bot skip them.
@@ -932,6 +932,9 @@ Object.assign(STORY,{
  'o:doctor':{l1:"a young physician in a slate-grey frock coat checking his pocket watch, glancing at the viewer with a reassuring smile",l3:"a physician standing perfectly still at the foot of an empty, neatly made bed, holding a brass stethoscope out toward the viewer, his eyes flat and unblinking"},
  'o:scholar':{l1:"a scholar in wire spectacles looking over the top of a heavy book at the viewer, thoroughly unimpressed",l3:"a scholar standing perfectly still with an open book held out toward the viewer, its pages gone soft and green with moss, his finger still marking his place, his eyes flat and unblinking"},
  'o:sculptor':{l1:"a sculptor in a dusty shirt with his sleeves rolled up, chisel in hand beside a half-carved bust, grinning at the viewer",l3:"a sculptor standing perfectly still beside a freshly carved marble bust that has the viewer’s face, marble dust lying undisturbed on his shoulders"},
+ 'c:chairs':{w:"a family who held little concerts at home",x:["a violin with snapped, curling strings","a dropped lace fan, yellowed and torn along its folds","a blackened candlestick, its candle burned down to a stub","a single stiff, yellowed glove","a small, dull brass hand bell","a pair of cracked opera glasses, their brass crusted with dull green"],l1:"a few friends in cream, taupe and sage sitting together on mismatched old chairs, laughing at something one of them has just said"},
+ 'c:tea':{w:"someone who always had the kettle on",x:["a cracked cream teapot furred with mildew inside","a blackened teaspoon","a yellowed, crumpled linen napkin","a dented tea tin, its lid rusted shut","a chipped sugar bowl gone hard and grey inside","a pair of rust-spotted wire spectacles"],l1:"a young woman in a cream lace dress with both hands around a steaming cream teacup, her eyes half closed, content"},
+ 'c:backs':{w:"the last of the family in the portraits",x:["an empty oval frame, its gilt flaking off","a rusted picture hook fallen to the floor","a length of rusted picture wire","a dented brass name plate gone nearly black","a cracked miniature in a dull, tarnished frame","a moth-eaten feather duster"],l1:"a young man in a taupe waistcoat straightening an old family portrait on the wall, his head tilted"},
  'c:sitter':{w:"the woman in the portrait",x:["an empty oval frame on the wall, its canvas gone and its gilt flaking off","a torn, yellowed lace sleeve-end caught on the frame’s edge","a rusted picture hook fallen to the floor"],l1:"an oval gilt-framed portrait on the wall of a woman in a cream lace dress, painted with a soft, melancholy smile"},
  'c:beekeeper':{w:"a beekeeper",x:["a straw skep gone grey, one side sagging in","a veiled hat on a peg, its netting yellowed and torn","a jar of crystallized honey"],l1:"a beekeeper in a veiled hat lifting a straw skep, smiling at the viewer through the veil"},
  'c:masked':{w:"a masquerade that never ended",x:["a pale masquerade mask left on a chair, its paint cracked and flaking","a cracked, faded lacquer fan","a yellowed cream evening glove, stiff and creased"],l1:"a young woman in a cream evening gown lowering a pale masquerade mask to smile at the viewer"},
@@ -1003,7 +1006,7 @@ const SX={
  'c:court':['a blackened silver goblet tipped over on a bench','a withered crown of woven fern','a small harp missing its strings, its gilt flaking and its wood split']};
 for(const k in SX)if(STORY[k]&&STORY[k].x)STORY[k].x=[...STORY[k].x,...SX[k]];
 if(STORY['c:fae'].in)STORY['c:fae'].in.x=[...STORY['c:fae'].in.x,'a withered crown of woven fern left on the table','a blackened silver bell on a frayed sage ribbon','a window standing open with its latch broken'];
-const castFits=(x,F)=>!(x.o&&F.has('i')&&!F.has('o'))&&!(x.ind&&F.has('o')&&!F.has('i'))&&!(x.w&&!F.has('w'))&&(!x.re||x.re.test(S.sub))&&!(x.nre&&x.nre.test(S.sub))&&placeOk(x);
+const castFits=(x,F)=>!(x.fit&&!x.fit(F))&&!(x.o&&F.has('i')&&!F.has('o'))&&!(x.ind&&F.has('o')&&!F.has('i'))&&!(x.w&&!F.has('w'))&&(!x.re||x.re.test(S.sub))&&!(x.nre&&x.nre.test(S.sub))&&placeOk(x);
 // Some of the cast belong to certain kinds of place (Dec 23): hives, benches, fountains and lilies don't turn up on a railway platform.
 function placeOk(x){const P=places();return!P.length||!(x.pl&&!x.pl.some(p=>P.includes(p)))&&!(x.no&&x.no.includes(P[0]))}
 // Her report (Dec 18): "in the middle ground" still landed the fae in the foreground (a detailed figure reads as the
@@ -1080,7 +1083,24 @@ function statueText(){const {ins,st,train,drag}=spotFor(),who=pick(['a woman','a
 function angelText(){const {drag}=spotFor(),b='a lichen-streaked stone angel, its moss-furred wings folded, its head bowed and its hands clasped, ',o=[b+`standing on the ground, ${drag}`,b+CHAIRUP,b+'on a plinth, a yellowed cream lace shawl tucked snugly around its shoulders'];
   o.push(b+'standing on the ground with its back to the viewer, facing off into the distance');
   return pick(o)}
-const castT=c=>c.t==='scare'?scareText():c.t==='fae'?faeText():c.t==='court'?courtText():c.t==='bust'?bustText():c.t==='statue'?statueText():c.t==='angel'?angelText():Array.isArray(c.t)?pick(c.t):c.t;
+// Level 3 with nobody in it (Dec 29, her yes to all three): an ordinary old room with one quiet thing wrong. At a glance it has to pass for just a room.
+const chairsOk=()=>{const F=feats(),ins=F.has('i')&&!F.has('o');return ins?!/back stairs|attic landing|fernery|glasshouse|potting shed|railway carriage|bathing room|chapel|entrance hall|mineral spa|museum/i.test(S.sub):/bandstand|croquet lawn/i.test(S.sub)};
+function chairsText(){if(/bandstand/i.test(S.sub))return'the old folding wooden chairs on the lawn have all been turned away from the bandstand to face the viewer, every one of them empty';
+  if(/croquet lawn/i.test(S.sub))return'the old wicker chairs from the terrace stand out on the grass in a loose half circle, all of them facing the viewer and every one of them empty';
+  return pick(['every chair in the room stands upright in its usual place, but turned around to face the viewer, even the ones that belong at a table or a desk, and every one of them is empty',
+   'ten mismatched old wooden chairs from all over the house stand in loose, uneven rows across the room, all of them facing the viewer and every one of them empty',
+   'seven mismatched old wooden chairs stand in a loose half circle across the room, every one of them empty, and one more empty chair stands closer to the viewer, seen from behind, facing them'])}
+const TEASPOT=[[/railway carriage/i,''],[/picnic/i,'on the old picnic cloth'],[/back stairs/i,'on one of the steps'],[/enfilade/i,'on one of the gilt chairs along the wall'],[/entrance hall/i,'on the hall table'],[/attic landing/i,'on the lid of the old trunk'],[/dressing room/i,'on the vanity'],[/private library/i,'on a small table beside the wingback chair'],[/writing room/i,'on the flat top of the writing desk'],[/study|solicitor/i,'on the corner of the desk'],[/back room of a village bakery/i,'on the pine worktop'],[/shop front of a village bakery|apothecary/i,'on the counter'],[/fernery/i,'on the iron bench'],[/potting shed/i,'on the potting bench'],[/glasshouse/i,'on a small iron table among the plants'],[/fitting room/i,'on the fitting stool'],[/embroidery workroom/i,'on the deep window ledge'],[/portrait gallery|oval portraits/i,'on the bench under the portraits'],[/attic nursery/i,'on the little desk'],[/photography studio/i,'on a small table beside the camera']];
+const TEAPL={parlor:'on a small table beside an armchair',music:'on the closed lid of the piano',kitchen:'on the scrubbed table',attic:'on the lid of an old trunk',bedroom:'on the table beside the bed',museum:'on top of a glass display case',hotel:'on the reception desk',observatory:'on the desk under the telescope',millinery:'on the cutting table',chapel:'on the end of a pew',bath:'on the washstand',tearoom:'on one of the lace-covered tables',spa:'on the marble rim of the fountain',library:'on the corner of the desk',photo:'on the round table'};
+function teaSpot(){const F=feats(),x=TEASPOT.find(a=>a[0].test(S.sub));if(x)return x[1];if(!(F.has('i')&&!F.has('o')))return'';const p=places().find(k=>TEAPL[k]);return p?TEAPL[p]:'on a small table'}
+function teaText(){const sp=teaSpot(),out=!feats().has('i'),gl=places().includes('glass');return`a little way back in the scene, no bigger than a real teacup, one clean cream teacup with a sage-green rim stands ${sp||'on a small table'}, full of hot tea, a thin curl of steam rising from it, while everything around it is ${out?'weathered and long abandoned':gl?'overgrown and long abandoned':'old and thick with dust'}`}
+const backsText=()=>`one wall is hung with old framed portraits of different sizes, all of them turned around to face the wall, so that only their plain, dusty wooden backs and hanging wires show, except for one small, faded portrait of ${pick(['a woman in slate grey','a gentleman in a slate-grey coat'])} that still faces out`;
+// The Sitter (overhauled Dec 29, her call). She used to lean out of her frame and stare. Now it's always a flat, ordinary old painting, and what's off is what was painted.
+function sitterText(){const f='an old oval portrait in a worn gilt frame hangs on the far wall, an ordinary size, painted flat on canvas and darkened with age: ';
+  return pick([f+'a woman in a cream lace dress, painted from behind, only her pinned-up hair and the back of her collar showing',f+'a woman in a cream lace dress sitting in this very same room, the painted walls and furniture around her matching the real ones',f+'an empty chair with a cream lace shawl left over its arm',f+'a woman in a cream lace dress sitting upright with her eyes closed, her face calm',
+   'the wall is hung with old portraits in worn gilt frames of different shapes and sizes, painted flat on canvas and darkened with age, every one of them of the same woman in the same cream lace dress'])}
+const EMPTY3={chairs:chairsText,tea:teaText,backs:backsText,sitter:sitterText},EMPTYK=['c:chairs','c:tea','c:backs','c:sitter'];
+const castT=c=>EMPTY3[c.t]?EMPTY3[c.t]()+(feats().has('i')?'. There is nobody in the room':'. There is nobody in the scene'):c.t==='scare'?scareText():c.t==='fae'?faeText():c.t==='court'?courtText():c.t==='bust'?bustText():c.t==='statue'?statueText():c.t==='angel'?angelText():Array.isArray(c.t)?pick(c.t):c.t;
 // o2/i2 = Levels 2-3. Nobody has been in the room for years, so nothing in it is freshly picked (Dec 22, her catch: fresh apples in a ruined music room).
 const SEA=[
  {id:'spring',n:'Spring',o:'early spring, pale cream blossom on the branches and fresh green leaves',i:'early spring light, a jug of pale cream blossom on the sill',
@@ -1316,7 +1336,10 @@ const CAST=[
  {id:'walk',nt:1,o:1,n:'The one walking away',t:['a woman in a cream dress walking away along a narrow path into a thin, pale mist, her back to the viewer; in the foreground, a cream fringed lace shawl left draped over a mossy stone wall','a woman in a cream dress walking away along a narrow path into a thin, pale mist, her back to the viewer; in the foreground, her folded lace parasol left lying in the grass','a woman in a cream dress walking away along a narrow path into a thin, pale mist, her back to the viewer; in the foreground, her straw hat with a sage ribbon left hanging on a gatepost']},
  {id:'mirror',mir:1,nt:1,n:'The Mirror',t:'a tall standing mirror in a worn, tarnished gilt frame facing the viewer; the scene itself is empty, but in the reflection only, a woman in a cream dress stands just behind where the viewer would be'}];
 CAST.push(
- {id:'sitter',ind:1,nt:1,pre:'',n:'The Sitter',t:'an oval gilt portrait frame on the wall with a woman in a cream lace dress leaning out of it, one arm resting over the edge of the frame and her lace sleeve spilling down the wallpaper; her face is calm, expressionless and perfectly still, her eyes flat and unblinking, fixed on the viewer, and the painted background inside the frame behind her is empty. She is the only person in the room'},
+ {id:'sitter',ind:1,nt:1,pre:'',pl:['parlor','library','music','bedroom','house','hotel','gallery','nursery','tearoom','workroom','millinery','photo','museum','observatory'],nre:/attic landing/i,n:'The Sitter',t:'sitter'},
+ {id:'chairs',ng:1,nt:1,pre:'',fit:F=>chairsOk(),n:'The Audience (empty chairs)',t:'chairs'},
+ {id:'tea',ng:1,nt:1,pre:'',fit:F=>!!teaSpot(),n:'Fresh Pot (one hot cup of tea)',t:'tea'},
+ {id:'backs',ind:1,ng:1,nt:1,pre:'',pl:['parlor','library','music','bedroom','house','hotel','gallery','nursery','tearoom','workroom','millinery','photo','museum','observatory'],nre:/attic landing|back stairs|enfilade/i,n:'Face the Wall (turned portraits)',t:'backs'},
  {id:'beekeeper',ng:1,o:1,pl:['meadow','garden','village','yard'],n:'The Beekeeper',t:'a beekeeper in a veiled hat standing among straw skeps, the veil empty where a face should be, bees walking calmly across the empty space behind the netting'},
  {id:'child',n:'The solitary child',t:'a small child in a cream pinafore standing perfectly still with a child’s slate held against her chest, facing the viewer'},
  {id:'hare',ng:1,o:1,n:'The White Hare',t:'a white hare sitting up perfectly still in the grass, its eyes set at the front of its face like a predator’s, staring at the viewer'},
@@ -1328,9 +1351,9 @@ CAST.push(
  {id:'court',o:1,pl:['woods','garden','ruin','amphi','park','meadow','yard'],nre:/waterfall|footbridge/i,ng:1,nt:1,mg:1,n:'The forest court',t:'court'});
 // Retired from Level 3 (Dec 28, her call). First the bride, the whole party and the solitary child: they came out as ordinary
 // people standing there, and the ones with no place of their own turned up far more than their share. Then, the same night, the
-// one in the doorway, the Hostess and the Host, and the Mirror the next day. To bring one back, take its name out of this list. Their left-behind things stay
+// one in the doorway, the Hostess and the Host, and the Mirror and the mourner the next day. To bring one back, take its name out of this list. Their left-behind things stay
 // in STORY, like the masked figure's.
-const RETIRED3=['bride','party','child','door','hostess','host','mirror'];for(let i=CAST.length-1;i>=0;i--)if(RETIRED3.includes(CAST[i].id))CAST.splice(i,1);
+const RETIRED3=['bride','party','child','door','hostess','host','mirror','mourner'];for(let i=CAST.length-1;i>=0;i--)if(RETIRED3.includes(CAST[i].id))CAST.splice(i,1);
 const TELL=[['Their proportions are a little too long.','b'],['A flat, unblinking gaze with predator-set eyes.','b',1],['Moss has grown in a ring around where they stand.','b'],['No footprints in the dew on the grass around them.','g'],['Wind-blurred grass in the foreground while they stay perfectly still.','g'],['The leaves around them stir in the wind while they stay perfectly still.','t'],['The dust on the floor around them is undisturbed, with no footprints.','i'],['A draft stirs the curtains while they stay perfectly still.','i']];
 
 const LIM={none:'None',acc:'Shot by accident',thr:'Through a doorway',on:'Something left on',nob:'The photo nobody would take'};
@@ -1541,7 +1564,7 @@ function shades(p){if(p.id==='bruise'&&S.bruise==='brown')return['slate','dbm'];
 const cols=p=>[...p.s.slice(0,3),...shades(p)];
 const tip=p=>`${p.n}\nTints: ${p.s.slice(0,3).map(c=>CN[c]).join(', ')}\nShades: ${shades(p).map(c=>CN[c]).join(', ')}\n${p.d}`;
 const chips=a=>a.map(c=>`<span class="cc"><i style="background:${C[c]}"></i>${esc(CN[c])} <small>${C[c]}</small></span>`).join('');
-function exOn(fid,x){const k=fid+'.'+x.id;if(k in S.ex)return S.ex[k];if(x.d==='soft3'){const L=S.layer||{};return S.level===3&&SOFTCAST.includes(L.key)}if(x.d==='far3'){const L=S.layer||{};return S.level===3&&!L.near&&!midNow(L)&&!L.mir&&!['c:bust','c:statue','c:angel','c:sitter'].includes(L.key)}return!!x.d}
+function exOn(fid,x){const k=fid+'.'+x.id;if(k in S.ex)return S.ex[k];if(x.d==='soft3'){const L=S.layer||{};return S.level===3&&SOFTCAST.includes(L.key)}if(x.d==='far3'){const L=S.layer||{};return S.level===3&&!L.near&&!midNow(L)&&!L.mir&&!['c:bust','c:statue','c:angel',...EMPTYK].includes(L.key)}return!!x.d}
 
 function renderControls(){
   const F=feats(),P=places(),inOnly=F.has('i')&&!F.has('o');
@@ -1634,18 +1657,20 @@ function renderControls(){
   if(S.weave){
     const F=feats();
     if(L.decay)out.push(cap(L.decay)+'.');
-    if(S.level>=2&&L.aged)out.push(cap(L.aged)+'.');
+    if(S.level>=2&&L.aged&&!(S.level===3&&L.key==='c:chairs'&&/chair|stool|bench/i.test(L.aged)))out.push(cap(L.aged)+'.');
     const se=L.seaId&&SEA.find(x=>x.id===L.seaId);if(se){let v=seaP(se,S.level,F,L.seaK);if(L.bare&&S.level===2)v=v.replace('a jug of dead cream blossom on the sill, dried brown and dropping its petals','old petals blown in and dried brown along the sill').replace('a plain cream bowl of old fruit, rotten and collapsing','dead leaves blown in across the floor');out.push(cap(v)+'.')}
     const na=L.natId&&NAT.find(x=>x.id===L.natId),nt=na?natP(na,S.level,F,L.seaId||null):'';if(nt)out.push('Small in the background, easy to miss: '+nt+'.');
     if(S.level===1&&L.fig){const cand=isCandid(L);figI=out.push(cap(L.fig)+'.')-1;const v=standIn(L.fig,F,cand);if(v)out.push(v);if(cand)out.cand=1}
     if(S.level===2&&L.occ)out.push(noWho(L.occ));
     if(S.level===3&&L.cast){castI=out.push(placeFix(L.cast,L.key))-1;
+      // The portrait gallery can't show its painted faces and have them turned to the wall.
+      if(L.key==='c:backs')for(let k=0;k<castI;k++)out[k]=out[k].replace('A long gallery hung with oval portraits','A long portrait gallery').replace(/ ?(?:an )?(?:the )?old frames flaking and the painted faces darkened with age\.?/i,'').replace(/oval portraits in gilt frames down one long wall(?:, | and )?/i,'');
       // The fae's camera line goes first (Dec 28): said after the room, the image model had already picked its shot.
       const wv=out[castI].match(/^(A wide view[^.]*\.) ([^]*)$/);if(wv){out[castI]=wv[2];out.splice(1,0,wv[1]);castI++}}
     const kp=L.keepId&&KEEP.find(x=>x.id===L.keepId);if(kp)out.push(keepP(kp,S.level));
   }
   {const F=feats(),sz2=(S.layer||{}).seaId;if((sz2==='winter'||sz2==='xmas')&&F.has('o')){const wx=S.weave&&S.layer.seaK!=null?winW(0,S.layer.seaK):'';for(let i=1;i<out.length;i++)out[i]=weatherize(winterize(out[i]),wx);if(!F.has('i'))for(let i=0;i<out.length;i++)out[i]=coldDress(out[i])}}
-  if(S.level>=2&&S.lim!=='none'&&S.fin!=='bot'&&!(S.lim==='acc'&&(L.near||midNow(L)||S.level===3&&['c:bust','c:statue','c:angel','c:mirror','c:sitter'].includes(L.key)))){const F=feats(),v=LIMT[S.lim];out.push(S.lim==='on'&&/lantern|lamp\b/.test(out.join(' '))?'A candle left burning in broad daylight in a clouded, soot-stained glass jar.':F.has('i')&&!F.has('o')&&v.i||F.has('o')&&!F.has('i')&&(S.lim==='thr'?thrOut():v.o)||v.b)}
+  if(S.level>=2&&S.lim!=='none'&&S.fin!=='bot'&&!(S.lim==='acc'&&(L.near||midNow(L)||S.level===3&&['c:bust','c:statue','c:angel',...EMPTYK].includes(L.key)))){const F=feats(),v=LIMT[S.lim];out.push(S.lim==='on'&&/lantern|lamp\b/.test(out.join(' '))?'A candle left burning in broad daylight in a clouded, soot-stained glass jar.':F.has('i')&&!F.has('o')&&v.i||F.has('o')&&!F.has('i')&&(S.lim==='thr'?thrOut():v.o)||v.b)}
   for(let i=1;i<out.length;i++)out[i]=settle(out[i],L);
   if(figI>0)out[figI]=fairSkin(out.cand?candid(calmFace(out[figI])):calmFace(out[figI]));
   if(castI>0&&!['c:hylas','c:scare','c:beekeeper','c:statue','c:angel','c:bust','c:nymph','c:stag','c:hare'].includes(L.key))out[castI]=fairSkin(out[castI]).replace('fair-skinned tall, graceful','tall, graceful, fair-skinned');
@@ -1861,7 +1886,7 @@ function lint(){
   if(S.pal==='dry'&&/\b(flowers?|blooms?|blossoms?|wildflowers?|poppy|poppies|daisy|daisies|roses?|foxgloves?)\b/i.test(t))n.push(['w',`Flowers can override Dry Grass. Leave them out, or name them in khaki and cream.`]);
   if(f==='bot'&&!exOn('bot',{id:'wash',d:1}))n.push(['i',`Turn on the sage-green wash if you want green leaves; without it the plate goes sepia.`]);
   {const L2=S.layer||{},hip=f==='cam'&&exOn('cam',{id:'hip',d:'far3'}),acc=S.level>=2&&S.lim==='acc';
-   if((hip||acc)&&(S.level===2||(S.level===1&&L2.fig)||(S.level===3&&(L2.near||midNow(L2)||['c:bust','c:statue','c:angel'].includes(L2.key)))))n.push(['i',`<b>${hip?'Hip height':'Shot by accident'}</b> aims the camera at nothing in particular, which fights a clear subject. Turn it off unless the figure is far away.`])}
+   if((hip||acc)&&(S.level===2||(S.level===1&&L2.fig)||(S.level===3&&(L2.near||midNow(L2)||['c:bust','c:statue','c:angel',...EMPTYK].includes(L2.key)))))n.push(['i',`<b>${hip?'Hip height':'Shot by accident'}</b> aims the camera at nothing in particular, which fights a clear subject. Turn it off unless the figure is far away.`])}
   if(f==='vhs')n.push(['i',`If VHS comes out rosy or the window blows out, turn on the two options under the finish.`]);
   if(f==='vhs'&&S.ar!=='4:3')n.push(['i',`VHS likes a 4:3 frame. Pick 4:3 to avoid letterboxing.`]);
   if(f==='crt')n.push(['i',`CRT is always 4:3, so the aspect ratio is locked while it's picked.`]);
