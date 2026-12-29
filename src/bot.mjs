@@ -13,6 +13,7 @@ import * as inbox from './inbox.mjs';
 import { poseKeys } from './poses.mjs';
 import { repliesDue, makeReplyIdeas } from './replies.mjs';
 import * as gh from './github.mjs';
+import { fixedCopy } from './fixes.mjs';
 import { formatBatch, parseBatch, markPosted, isBatch, tagOf, restoreImages, christmasNumbers } from './queue.mjs';
 import { TAGS, FINISH_TAGS, APOTHECARY_TAGS, XMAS_TAG, LIGHT_TAG, isOutdoor } from './style.mjs';
 
@@ -371,8 +372,11 @@ export async function post(now = new Date(), { force = false } = {}) {
       const m = meta.find(x => x.n === it.n) || {};
       const imgAsset = rel.assets.find(a => a.name === m.file) || rel.assets.find(a => a.name.startsWith(`${it.n}.`));
       if (!imgAsset) throw new Error(`The image file for #${it.n} is missing from release ${tag}`);
-      const buf = await gh.downloadAsset(imgAsset);
-      const type = imgAsset.name.endsWith('.png') ? 'image/png' : 'image/jpeg';
+      // A repaired copy in fixes/ goes up instead of the original.
+      const fixed = fixedCopy(tag, it.n);
+      if (fixed) log(`Using the repaired copy of #${it.n}.`);
+      const buf = fixed ? fixed.buf : await gh.downloadAsset(imgAsset);
+      const type = (fixed || imgAsset).name.endsWith('.png') ? 'image/png' : 'image/jpeg';
       const text = postText(it.caption || m.caption || '', botTags(it.tags));
       let note;
       const stamp = ` <!-- at:${now.toISOString()} -->`;
