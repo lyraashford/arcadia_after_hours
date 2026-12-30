@@ -64,6 +64,8 @@ export const cfg = {
   // Daily reply ideas (replies.mjs). 0 turns them off.
   replyIdeas: Math.max(0, Math.min(30, parseInt(v('REPLY_IDEAS', '15'), 10) || 0)),
   replyHour: +v('REPLY_HOUR', '9'),
+  // Which days get a list ('Mon', 'Thu'...). 'daily' or nothing recognizable = every day.
+  replyDays: (d => d.length ? d : ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'])(['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].filter(x => v('REPLY_DAYS', 'mon,thu').toLowerCase().split(/[\s,]+/).some(y => y.slice(0, 3) === x.toLowerCase()))),
   replyReads: Math.max(40, Math.min(200, parseInt(v('REPLY_READS', '60'), 10) || 60)),
 };
 

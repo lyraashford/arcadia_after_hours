@@ -117,7 +117,7 @@ async function recentIdeaIssues() {
 export async function repliesDue(now = new Date()) {
   if (!cfg.replyIdeas) return false;
   const lp = localParts(now);
-  if (lp.hour < cfg.replyHour) return false;
+  if (!cfg.replyDays.includes(lp.weekday) || lp.hour < cfg.replyHour) return false;
   return !(await recentIdeaIssues()).some(i => i.title.includes(lp.date));
 }
 
@@ -126,7 +126,7 @@ export async function makeReplyIdeas(now = new Date(), log = console.log) {
   const past = await recentIdeaIssues();
   const metas = past.map(i => ({ i, m: metaOf(i.body) })).filter(x => x.m);
   const seenPosts = new Set(metas.filter(x => now - Date.parse(x.i.created_at) < 14 * 864e5).flatMap(x => x.m.picked || []));
-  const recentAuthors = new Set(metas.filter(x => now - Date.parse(x.i.created_at) < 3 * 864e5).flatMap(x => x.m.pickedAuthors || []));
+  const recentAuthors = new Set(metas.filter(x => now - Date.parse(x.i.created_at) < 7 * 864e5).flatMap(x => x.m.pickedAuthors || []));
 
   const per = Math.max(10, Math.floor(cfg.replyReads / TOPICS.length)), byTopic = {};
   for (const tp of TOPICS) {
@@ -154,11 +154,11 @@ export async function makeReplyIdeas(now = new Date(), log = console.log) {
   let users = [];
   try { users = await usersByIds([...new Set(ideas.map(t => t.author_id))]); } catch (e) { log(`  author lookup failed (${e.message}); ideas posted without names`); }
 
-  // Weekly follow list on Sundays, from the authors that turned up most over the past week.
+  // Weekly follow list with the week's first list (Mondays, unless REPLY_DAYS says otherwise), from the authors that turned up most over the past week.
   const authorsSeen = {};
   for (const t of all) authorsSeen[t.author_id] = (authorsSeen[t.author_id] || 0) + 1;
   let follow = [];
-  if (lp.weekday === 'Sun') {
+  if (lp.weekday === cfg.replyDays[0]) {
     const tally = { ...authorsSeen };
     for (const x of metas) if (now - Date.parse(x.i.created_at) < 7 * 864e5) for (const [a, c] of Object.entries(x.m.authors || {})) tally[a] = (tally[a] || 0) + c;
     const top = Object.entries(tally).filter(([, c]) => c >= 2).sort((a, b) => b[1] - a[1]).slice(0, 10);
@@ -170,7 +170,7 @@ export async function makeReplyIdeas(now = new Date(), log = console.log) {
 
   const meta = { date: lp.date, picked: ideas.map(t => t.id), pickedAuthors: [...new Set(ideas.map(t => t.author_id))], authors: authorsSeen };
   const body = formatIdeas(ideas, users, { date: prettyTime(now).replace(/,.*$/, ''), now, follow, meta });
-  await gh.ensureLabelNamed(LABEL, 'b7c4a0', 'Daily reply ideas: drafts to post by hand');
+  await gh.ensureLabelNamed(LABEL, 'b7c4a0', 'Reply ideas: drafts to post by hand');
   const issue = await gh.createIssueWithLabels(`${TITLE} · ${lp.date}`, body, [LABEL]);
   log(`Reply ideas: ${ideas.length} drafted (issue #${issue.number})${follow.length ? `, plus ${follow.length} accounts worth following` : ''}.`);
 
