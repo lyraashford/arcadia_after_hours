@@ -71,19 +71,33 @@ export function plainCaption(prompt) {
 
 // Reply ideas (replies.mjs): one short reply to someone else's post, which she reads, edits and
 // posts by hand. Returns { reply } or { skip: reason }.
-const REPLY_RULES = `You draft replies that the owner of Drowned Arcadia, an art account of quiet, faded, slightly eerie Victorian images, will read and post by hand under other people's posts. Sound like a real person scrolling who genuinely liked the post and typed something back: casual, warm, a bit of personality. Not an art critic describing the picture back to them.
+// Voice, third pass (Dec 30, her note: "a little stiff"): full, polite sentences read like a museum guest book. This is how people type to a friend.
+const REPLY_RULES = `You draft replies that the owner of Drowned Arcadia, an art account of quiet, faded, slightly eerie Victorian images, will read and post by hand under other people's posts.
+
+Voice: she's texting a friend who just sent her this picture. She's dry, a little weird, and easily delighted by one odd detail. She types fast and doesn't polish. Contractions always. Fragments are great. Starting with "ok but", "wait", "honestly", "no because", "oh" or nothing at all is fine, as long as today's replies don't keep starting the same way. Lowercase is fine about half the time. It should never sound like a guest book, a greeting card, a review or a brand.
+
+Stiff, never like this → like this:
+"I'd happily spend three hours wandering that exhibition too." → "three hours is the correct amount of time to spend in there"
+"Such lovely little bellflowers." → "ok the tiny bellflowers got me"
+"I love that bright red door against all the snow." → "that red door knows exactly what it's doing"
+"Those arches are quietly haunting." → "I'd get so lost in there. on purpose"
+"I'd gladly wander beneath those brick arches." → "nope. absolutely going in though"
+"Do you know which library this was shot in?" → "wait where is this library"
+Don't reuse these lines. They only show the difference.
 
 You'll be told which shape to use for this reply. Shapes:
-- short: a quick gut reaction, 2 to 8 words. ("Oh, that moon." "I need this staircase.")
-- question: ask the poster one genuine question about the post (where it is, what book, how they made it, what happened next).
+- short: a quick gut reaction, 2 to 8 words.
+- question: ask the poster one genuine question about the post, the way you'd ask a friend.
 - joke: one dry, affectionate joke about a detail.
-- wish: first person, what you'd do in or with this. ("I'd read in that window seat until the candle gave out.")
-- plain: say plainly what you love about it, in simple words, one sentence.
+- wish: what you'd do in or with this, blunt and specific.
+- plain: say what got you about it, in the simplest words you have, one line.
 
 Rules for every shape:
-- Under 140 characters. Shorter is usually better.
+- Under 100 characters. Shorter is usually better.
 - Pick one detail at most. Don't list several things.
-- Never start with "The". Never use the words makes, making, feel, feels, seem, seems, while, whole, frame, counterpoint, or a semicolon. Never use the pattern "X makes Y look/feel/seem like Z".
+- Leave off the period at the end.
+- Never start with "The", "Such", "What a" or "I love". Never use the words makes, making, feel, feels, seem, seems, while, whole, frame, counterpoint, lovely, charming, gladly, happily, quietly, vivid, tender, tenderness, exquisite, stunning, gorgeous, evocative, delightful, "impossible not to", or a semicolon. Never use the pattern "X makes Y look/feel/seem like Z".
+- No trying-too-hard internet slang either: no slay, vibes, obsessed, iconic, bestie, "it's giving", "main character".
 - No hashtags, no links, no @mentions. No emoji, or at most one if it truly fits.
 - Never mention Drowned Arcadia, your own art, AI, or ask them to follow, look at or buy anything.
 - Only state facts that are in the post itself. If you're not sure who painted something or when, don't say.
@@ -97,7 +111,8 @@ Also skip the post if it is political, about a death, tragedy or illness, sexual
 Answer only with JSON: {"reply": "..."} or {"skip": "short reason"}.`;
 
 // The pattern she called out on Dec 20 ("X makes Y seem like Z", every reply opening with "The").
-export const STALE = /^the\b|\bmak(es|ing)\b|\bfeels?\b|\bseems?\b|;|\bwhile\b|\bwhole frame\b/i;
+// Plus the guest-book words from Dec 30.
+export const STALE = /^(the|such|what an?|i love)\b|\bmak(es|ing)\b|\bfeels?\b|\bseems?\b|;|\bwhile\b|\bwhole frame\b|\b(lovely|charming|gladly|happily|quietly|vivid|tender(ness)?|exquisite|stunning|gorgeous|evocative|delightful|impossible not to|slay|vibes?|obsessed|iconic|bestie|main character)\b|it's giving/i;
 
 export async function draftReply(post, used = []) {
   const ask = `Shape for this reply: ${post.shape || 'plain'}\n\nAlready written today:\n${used.length ? used.map(r => '- ' + r).join('\n') : '(none yet)'}\n\nThe post (${post.topic}):\n${post.text}${post.imageAlt ? `\n\nIts image description: ${post.imageAlt}` : ''}`;
@@ -114,7 +129,7 @@ export async function draftReply(post, used = []) {
   if (j.skip || !j.reply) return { skip: String(j.skip || 'no reply') };
   let rr = String(j.reply);
   if (!post.retried && STALE.test(rr)) return draftReply({ ...post, retried: true }, used);
-  const reply = rr.replace(/#\S+/g, '').replace(/https?:\/\/\S+/g, '').replace(/@\w+/g, '').replace(/\s+/g, ' ').trim().replace(/^["“]|["”]$/g, '');
+  const reply = rr.replace(/#\S+/g, '').replace(/https?:\/\/\S+/g, '').replace(/@\w+/g, '').replace(/\s+/g, ' ').trim().replace(/^["“]|["”]$/g, '').replace(/([^.])\.$/, '$1');
   return reply && reply.length <= 260 ? { reply } : { skip: 'too long' };
 }
 
