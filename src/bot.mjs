@@ -56,9 +56,9 @@ async function pool(tasks, n, fn) {
   return results;
 }
 
-let platesLeft = Infinity;
+let platesLeft = Infinity, panelsLeft = cfg.maxPanels, subjectsUsed = new Set();
 let posesUsed = new Set(), placesUsed = new Set(), ownersUsed = new Set();
-export function startBatch() { platesLeft = cfg.maxPlates; posesUsed = new Set(); placesUsed = new Set(); ownersUsed = new Set(); }
+export function startBatch() { platesLeft = cfg.maxPlates; panelsLeft = cfg.maxPanels; subjectsUsed = new Set(); posesUsed = new Set(); placesUsed = new Set(); ownersUsed = new Set(); }
 
 // Which Level 2 images have someone's things in them (LEVEL2_WITH_THINGS); the rest are only the old place itself (her idea,
 // Dec 27). Spread evenly through the batch. Returns one job per image: { level, things }.
@@ -70,13 +70,16 @@ export function batchPlan(mix) {
   });
 }
 
-// Rolls until it gets a prompt the batch still has room for: botanical plates are capped, a Level 2 has things or doesn't
+// Rolls until it gets a prompt the batch still has room for: botanical plates and Art Nouveau panels are capped and never
+// show the same thing twice, a Level 2 has things or doesn't
 // as planned, no setting comes up twice (any level), nobody's things turn up in two images, and no pose comes up twice, whoever is doing it.
 export function rollFor({ level, things }) {
   let last = null, person = false;
   for (let t = 0; t < 120; t++) {
     const p = roll({ level });
     if (p.finish === 'Botanical plate' && platesLeft <= 0) continue;
+    if (p.finish === 'Art Nouveau panel' && panelsLeft <= 0) continue;
+    if (p.subject && subjectsUsed.has(p.subject)) continue;
     if (things && p.things && p.things !== things) continue;
     if (cfg.onePlace && p.place && placesUsed.has(p.place)) continue;
     if (cfg.onePerson && p.who && ownersUsed.has(p.who)) continue;
@@ -86,6 +89,8 @@ export function rollFor({ level, things }) {
     const keys = cfg.onePose ? poseKeys(p.pose) : [];
     if (keys.some(k => posesUsed.has(k))) { person = true; continue; }
     if (p.finish === 'Botanical plate') platesLeft--;
+    if (p.finish === 'Art Nouveau panel') panelsLeft--;
+    if (p.subject) subjectsUsed.add(p.subject);
     keys.forEach(k => posesUsed.add(k));
     if (p.place) placesUsed.add(p.place);
     if (p.who) ownersUsed.add(p.who);

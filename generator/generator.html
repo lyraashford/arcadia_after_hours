@@ -1135,9 +1135,11 @@ const litText=()=>(pick(litSpots())||LITROOM[0])+'. It is the only warm light in
 // Props that used to belong to a person standing beside them (Dec 30, her yes). Her rule: no second person in a picture. The image model doesn't know who's
 // looking, so "your portrait" or "a figure exactly where you stand" can't be drawn. What's wrong has to be there for anybody to see.
 const inRoom=()=>feats().has('i')&&!feats().has('o');
-const easelText=()=>inRoom()?'an old wooden easel stands a little way back in the room, holding a weathered painting of this very same room, its paint cracked and darkened; in the painting, a small figure in a cream dress stands in the middle of the room, and in the real room that spot is empty'
-  :'an old wooden easel stands a little way back in the scene, holding a weathered painting of this very same view, its paint cracked and darkened; in the painting, a small figure in a cream dress stands off in the distance, and in the real scene that spot is empty';
-const modelText=()=>'a small wooden model of this very same room, its front wall left off, stands on a low table across the room, with every piece of furniture in it in the right place and one tiny carved wooden figure standing alone in the middle of its floor';
+// Dec 30, her notes: sometimes the painting of the room is enough by itself, and whoever is in it can face either way.
+function easelText(){const r=inRoom(),w=r?'room':'view',at=r?'in the middle of the room':'off in the distance',a=`an old wooden easel stands a little way back in the ${r?'room':'scene'}, holding a weathered painting of this very same ${w}, its paint cracked and darkened`,x=Math.random();
+  if(x<.4)return a+`; the painting shows the ${r?'room':'place'} exactly as it is now, with the same wear and the same fallen things, and nobody in it`;
+  return a+`; in the painting, a small figure in a cream dress stands ${at}, ${x<.7?'seen from behind':'looking calmly out of the painting'}, and in the real ${r?'room':'scene'} that spot is empty`}
+const modelText=()=>'off to one side of the room, half in shadow, a small wooden model of this very same room stands on a low table, no bigger than a hatbox, its front wall left off, its wood as grey, dusty and worn as everything around it, with one tiny carved figure standing alone inside';
 const cameraText=()=>`an old wooden bellows camera on a tripod stands a little way back in the ${inRoom()?'room':'scene'}, its lens pointed straight at the viewer, its slate-grey focusing cloth hanging loose`;
 const KIDCHAIRS='a neat row of small, worn children’s chairs stands across the room, all of them facing the viewer and every one of them empty, a blank slate propped on each seat';
 const EMPTY3={easel:easelText,model:modelText,camera:cameraText,lit:litText,chairs:chairsText,tea:teaText,backs:backsText,sitter:sitterText},EMPTYK=['c:easel','c:model','c:camera','c:lit','c:chairs','c:tea','c:backs','c:sitter'];
@@ -1948,7 +1950,7 @@ function update(){
   const pr=build();
   $('prompt').textContent=pr;
   // For the morning batch: who is in the picture doing what (one of each pose per batch), and whether a Level 2 has anyone's things in it.
-  {const L=S.layer||{},d=$('prompt').dataset,on=S.weave&&!noScene();d.pose=S.fin==='nouv'?(nvFresh()&&S.nvp.k==='p'?S.sub:''):on?(S.level===1&&L.fig||S.level===3&&L.cast||''):'';d.things=S.level===2&&on?(L.bare?'no':'yes'):''}
+  {const L=S.layer||{},d=$('prompt').dataset,on=S.weave&&!noScene();d.pose=S.fin==='nouv'?(nvFresh()&&S.nvp.k==='p'?S.sub:''):on?(S.level===1&&L.fig||S.level===3&&L.cast||''):'';d.things=S.level===2&&on?(L.bare?'no':'yes'):'';d.subject=S.fin==='nouv'&&nvFresh()?(S.nvp.k==='p'?NVP[S.nvp.i][0]:S.nvp.k==='a'?NVA[S.nvp.i][0]:S.sub):S.fin==='bot'?S.sub:''}
   {const w=whoNow(),e=$('whose');const my=!['random','any'].includes(S.occ);if(e.dataset.who!==w||my)e.open=false;e.hidden=!w||my;e.dataset.who=w;$('whoseT').textContent=w?`${cap(w)}. Not in the prompt, just for you.`:''}
   const p=PAL.find(x=>x.id===S.pal),f=FIN.find(x=>x.id===S.fin).n;
   for(const im of $('wash').querySelectorAll('img'))im.classList.toggle('on',+im.dataset.l===S.level);

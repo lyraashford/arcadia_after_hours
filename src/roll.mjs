@@ -61,6 +61,8 @@ export function roll({ level = null, season } = {}) {
       who: d.getElementById('whose')?.dataset.who || '',
       // What the person is doing (Levels 1 and 3), and whether a Level 2 has anyone's things in it: 'yes', 'no' or '' when it doesn't apply.
       pose: d.getElementById('prompt').dataset.pose || '', things: d.getElementById('prompt').dataset.things || '',
+      // What an Art Nouveau panel or a botanical plate is of ('Garden snail', a specimen); '' for everything else.
+      subject: d.getElementById('prompt').dataset.subject || '',
       // The setting picked in the page's own menu ('' for plates and panels, which have none).
       place: d.getElementById('set')?.disabled ? '' : d.getElementById('set')?.selectedOptions[0]?.value && d.getElementById('set').selectedOptions[0].textContent.trim() || '' };
     if (level && lv !== level) continue;

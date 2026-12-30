@@ -48,6 +48,7 @@ export const cfg = {
   captionStyle: v('CAPTION_STYLE', 'title'),
   ownPreview: v('OWN_PREVIEW', 'true') !== 'false',
   maxPlates: Math.max(0, parseInt(v('MAX_PLATES', '1'), 10) || 0),
+  maxPanels: Math.max(0, parseInt(v('MAX_PANELS', '2'), 10) || 0),
   level2Things: Math.max(0, parseInt(v('LEVEL2_WITH_THINGS', '4'), 10) || 0),
   onePerson: v('ONE_OF_EACH_OWNER', 'true') !== 'false',
   onePlace: v('ONE_OF_EACH_SETTING', 'true') !== 'false',
