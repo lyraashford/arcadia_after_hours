@@ -727,7 +727,7 @@ function nvLook(i,was){const x=NVP[i],o=was||{},fresh=(a,l)=>{const r=a.filter(y
   const g=x[1]==='e'?pick(['f','m']):x[1];
   return g==='c'?{po:fresh(x[3],o.po),a:one('f',0,0,o.a),b:one('m',0,0,o.b)}:{po:fresh(x[3],o.po),a:one(g,x[4],x[5],o.a)}}
 function nvText(){const n=S.nvp;if(n.k!=='p'){const a=NVA[n.i],po=(n.v&&n.v.po)||a[2][0];return cap(a[1]+(/^(its|their) /.test(po)?', ':' ')+po)+'.'}
-  const x=NVP[n.i],v=n.v,an=t=>(/^[aeiou]/.test(t)?'an ':'a ')+t,her=v.a.g==='f',who=(p,noun,h)=>`${an(p.sk+' '+noun)} with ${p.fc?p.fc+(/ and /.test(p.hs)?', ':' and '):''}${p.hs.replace('{C}',h)}`;
+  const x=NVP[n.i],v=n.v,an=t=>(/^[aeiou]/.test(t)?'an ':'a ')+t,her=v.a.g==='f',who=(p,noun,h)=>`${an((/handsome/.test(noun)?'':p.g==='f'?'beautiful, ':'handsome, ')+p.sk+' '+noun)} with ${p.fc?p.fc+(/ and /.test(p.hs)?', ':' and '):''}${p.hs.replace('{C}',h)}`;
   if(v.b)return cap(`a young couple ${v.po}: ${who(v.a,'woman',n.h)}, in ${v.a.of}, and ${who(v.b,'man',n.h2)}, in ${v.b.of}`).replace('couple her head','couple, her head').replace('couple him kissing','couple, him kissing')+'.';
   return cap(`${who(v.a,x[2].replace('{mw}',her?'woman':'man'),n.h)}, in ${v.a.of}, ${v.po}`).replace(/\{his\}/g,her?'her':'his').replace(/\{he\}/g,her?'she':'he').replace(/\{him\}/g,her?'her':'him')+'.'}
 // Variation: the same person or animal in a new frame; people get a new look and pose too.
@@ -815,27 +815,30 @@ const thash=t=>{let h=11;for(const c of t+S.sub)h=(h*33+c.charCodeAt(0))>>>0;ret
 // same young man and woman every time. Now each person is dealt an age, a face shape and features. Close up they get the whole face; a few paces
 // away only what can be seen from there (age, build, face shape, hair), since a detail that's too small makes the model move the camera in.
 const FACE={
- m:{shape:['a long, narrow face with hollow cheeks','a broad, square face with a heavy jaw','a round, soft-cheeked face','a lean, angular face with a pointed chin','an oval face with high cheekbones','a wide face with strong cheekbones and a blunt chin','a long face with a strong, cleft chin','a soft, heart-shaped face','a craggy, rectangular face','a narrow face with a fine, delicate jaw'],
-  nose:['a large, high-bridged Roman nose','a short nose with a slight bump from an old break','a long, thin nose','a broad, straight nose','a hooked nose','a short, slightly upturned nose','a strong, slightly crooked nose','a small, straight nose'],
-  brow:['thick, straight brows','soft, arched brows','heavy brows that nearly meet','thin, pale brows','bushy, uneven brows','low, dark brows'],
-  mouth:['a wide, thin mouth','a full lower lip','a small, bow-shaped mouth','a wide, full mouth','a narrow, slightly lopsided mouth','thin lips with a deep dip in the upper one'],
-  mark:['a short beard','a neat mustache','long sideburns','a light shadow of stubble','a full, soft beard','a small mole on one cheek','a scatter of freckles','ears that stick out a little','a deep dimple in one cheek','lines at the corners of his eyes','','',''],
-  far:['a long, narrow face','a broad, square face','a round face','a lean, angular face','a wide, strong-boned face','a long face and a strong nose','a square face and a short beard','a narrow face and a neat mustache','a round face and long sideburns','a broad face and a full, soft beard'],
-  build:['tall and lanky','broad-shouldered and sturdy','slight and narrow-shouldered','short and stocky','tall and powerfully built','a little heavyset','lean and long-limbed'],
-  hair:['straight {C} hair combed back from his forehead','short, neatly parted {C} hair','thick, wavy {C} hair','straight {C} hair falling over his forehead','close-cropped {C} hair','long, straight {C} hair tied back at the neck','fine, flyaway {C} hair','curly {C} hair','thick, unruly {C} hair']},
- f:{shape:['a round, soft face with full cheeks','a long, oval face with high cheekbones','a heart-shaped face with a small, pointed chin','a square face with a strong jaw','a wide face with broad cheekbones','a narrow, delicate face','a long face with a firm chin','a round face with a dimpled chin','a diamond-shaped face with sharp cheekbones','a strong, angular face'],
-  nose:['a short, upturned nose','a long, straight nose','a strong Roman nose','a small, rounded nose','a narrow nose with a slight bump','a broad, soft nose','a long nose that turns down slightly at the tip','a small, straight nose'],
-  brow:['thick, straight brows','fine, high-arched brows','soft, pale brows','full, dark brows','low, gently sloping brows','thin, straight brows'],
-  mouth:['a wide mouth','a small, full mouth','thin, gently curved lips','a full lower lip','a wide, thin mouth','a small, bow-shaped mouth'],
-  mark:['a scatter of freckles across her nose','a small mole beside her mouth','a small mole on one cheek','dimples in both cheeks','heavily freckled cheeks','a slight gap between her front teeth','ears that stick out a little','faint lines at the corners of her eyes','','','',''],
-  far:['a round, soft face','a long, oval face','a heart-shaped face','a square, strong-jawed face','a wide face and broad cheekbones','a narrow face','a long face and a strong nose','a strong, angular face'],
-  build:['tall and willowy','small and slight','tall and sturdy','short and round-figured','broad-shouldered and strong','softly rounded','slim and long-necked'],
-  hair:['straight {C} hair worn in a low, soft bun','loose, wavy {C} hair','a thick {C} braid over one shoulder','loosely pinned-up {C} hair','curly, pinned-up {C} hair','{C} hair parted in the middle and looped over her ears','long, straight {C} hair','fine, flyaway {C} hair in a loose knot','thick, curly {C} hair']},
+ m:{shape:['a long, lean face with sharp cheekbones','a broad, square face with a strong jaw','a round, soft-cheeked face with a warm look','a lean, angular face with a clean jawline','an oval face with high cheekbones','a wide face with strong cheekbones','a long face with a strong, cleft chin','a soft, heart-shaped face','a rugged, square-jawed face','a narrow face with a fine, delicate jaw'],
+  nose:['a high-bridged Roman nose','a strong nose with a slight bump from an old break','a long, elegant nose','a broad, straight nose','an aquiline nose','a short, straight nose','a strong, slightly crooked nose','a small, straight nose'],
+  brow:['thick, straight brows','soft, arched brows','strong, dark brows','fine, level brows','full, expressive brows','low, dark brows'],
+  mouth:['a wide, well-shaped mouth','a full lower lip','a soft, bow-shaped mouth','a wide, full mouth','a finely drawn mouth with one corner a little higher than the other','a deep dip in the upper lip'],
+  mark:['a short, neat beard','a neat mustache','trim sideburns','a light shadow of stubble','a full, well-kept beard','a small mole on one cheek','a scatter of freckles','a deep dimple in one cheek','faint smile lines at the corners of his eyes','','','',''],
+  far:['a long, lean face','a broad, square face','a round, soft-cheeked face','a lean, angular face','a wide, strong-boned face','a long face and a strong nose','a square face and a short, neat beard','a narrow face and a neat mustache','an oval face and trim sideburns','a broad face and a full, well-kept beard'],
+  build:['tall and lanky','broad-shouldered and sturdy','slender and graceful','compact and strong','tall and powerfully built','solid and broad-chested','lean and long-limbed'],
+  hair:['straight {C} hair combed back from his forehead','short, neatly parted {C} hair','thick, wavy {C} hair','straight {C} hair falling over his forehead','close-cropped {C} hair','long, straight {C} hair tied back at the neck','soft, windblown {C} hair','curly {C} hair','thick, unruly {C} hair']},
+ f:{shape:['a round, soft face with full cheeks','a long, oval face with high cheekbones','a heart-shaped face with a small, pointed chin','a square face with a strong jaw','a wide face with broad cheekbones','a narrow, delicate face','a long, elegant face with a firm chin','a round face with a dimpled chin','a diamond-shaped face with sharp cheekbones','a strong, angular face'],
+  nose:['a short, upturned nose','a long, straight nose','a strong Roman nose','a small, rounded nose','a narrow nose with a slight bump','a soft, rounded nose','an elegant aquiline nose','a small, straight nose'],
+  brow:['thick, straight brows','fine, high-arched brows','soft, pale brows','full, dark brows','softly sloping brows','slender, straight brows'],
+  mouth:['a wide, full mouth','a small, full mouth','gently curved lips','a full lower lip','a wide, expressive mouth','a small, bow-shaped mouth'],
+  mark:['a scatter of freckles across her nose','a small mole beside her mouth','a small mole on one cheek','dimples in both cheeks','freckled cheeks','a tiny gap between her front teeth','faint smile lines at the corners of her eyes','','','',''],
+  far:['a round, soft face','a long, oval face','a heart-shaped face','a square, strong-jawed face','a wide face and broad cheekbones','a narrow, delicate face','a long, elegant face and a strong nose','a strong, angular face'],
+  build:['tall and willowy','small and slight','tall and statuesque','small and curvy','broad-shouldered and strong','full-figured and graceful','slim and long-necked'],
+  hair:['straight {C} hair worn in a low, soft bun','loose, wavy {C} hair','a thick {C} braid over one shoulder','loosely pinned-up {C} hair','curly, pinned-up {C} hair','{C} hair parted in the middle and looped over her ears','long, straight {C} hair','soft {C} hair in a loose knot','thick, curly {C} hair']},
  c:{shape:['a round face with full cheeks','a small, pointed face','a square little face with a stubborn chin','a long, thin face','a wide face with plump cheeks','a heart-shaped face'],
   nose:['a button nose','a short, upturned nose','a small, straight nose','a small, broad nose'],brow:['straight, serious brows','pale, barely visible brows','thick, dark brows','soft, arched brows'],mouth:['a wide mouth','a small, full mouth','a thin little mouth'],
   mark:['a scatter of freckles across the nose','rosy cheeks','ears that stick out a little','dimples in both cheeks','',''],far:['a round face','a small, pointed face','a square little face','a long, thin face'],
   hair:['two short {C} braids','straight {C} hair cut in a blunt fringe','curly {C} hair','fine, flyaway {C} hair','long, straight {C} hair tied back with a cream ribbon','short, wavy {C} hair']}};
-const EYES=['wide-set brown eyes','deep-set grey eyes','round hazel eyes','narrow, dark-brown eyes','large grey-green eyes','heavy-lidded brown eyes','almond-shaped hazel eyes','pale grey-blue eyes','close-set dark-brown eyes','down-turned grey eyes'];
+const EYES=['wide-set brown eyes','deep-set grey eyes','round hazel eyes','dark-brown eyes with long lashes','large grey-green eyes','heavy-lidded brown eyes','almond-shaped hazel eyes','pale grey-blue eyes','dark, intent brown eyes','soft, down-turned grey eyes'];
+// Her call (Jan 2): different from each other, but always very attractive. Grown-ups only; the children are just children. The lists above hold
+// features that flatter, and a bold nose always gets a soft mouth, so nobody is dealt strong everything.
+const LOOKS={m:['strikingly handsome','very handsome','remarkably handsome'],f:['strikingly beautiful','very beautiful','remarkably beautiful']};
 const AGEY=['early twenties','mid-twenties','late twenties','late twenties','early thirties','early thirties','late thirties'],AGEG=[...AGEY,'early forties','late forties','fifties'];
 function faceRnd(n){let a=n>>>0;return()=>{a=(a+0x6D2B79F5)>>>0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 const NOFACE=/beekeeper|veil(ed)? (hat|over)|faceless|from behind|friends|riders|marble|statue|stag\b|\bhare\b|portrait on the wall/;
@@ -845,12 +848,12 @@ const shutEyes=/eyes (half )?closed|asleep|sleeping|eyes lowered|looking down|ha
 function faceBit(k,rnd){const g=x=>x[Math.floor(rnd()*x.length)],F=FACE[k],sh=g(F.shape);return sh+(/ with | and /.test(sh)?', ':' and ')+g(F.nose)}
 // {say: a sentence after the person, hair: how the hair is worn, old: true when "young" should go}
 function faceOf(t,view,seed){if(!view||NOFACE.test(t))return null;const rnd=faceRnd(seed),g=x=>x[Math.floor(rnd()*x.length)],near=/waist up|from close by/.test(view);
-  if(/\bcouple\b/.test(t)){const one=k=>near?faceBit(k,rnd):g(FACE[k].far);return{say:`She has ${one('f')}; he has ${one('m')}.`}}
+  if(/\bcouple\b/.test(t)){const one=k=>near?faceBit(k,rnd):g(FACE[k].far);return{say:`Both of them are strikingly good-looking. She has ${one('f')}; he has ${one('m')}.`}}
   const k=faceSex(t),F=FACE[k],he=k==='m'?'He':k==='f'?'She':'The child';
   const age=k==='c'?g(['about five','about six','about eight','about ten']):`in ${k==='m'?'his':'her'} ${g(/\byoung\b|bride|heroine/.test(t)?AGEY:AGEG)}`,hair=g(F.hair);
-  let say;if(near){let mk=g(F.mark),sh=g(F.shape);if(/lines at the corners/.test(mk)&&/twenties/.test(age)||/teeth/.test(mk)&&!/laugh|smil/.test(t))mk='';if(/beard/.test(mk))sh=sh.replace('strong, cleft chin','strong chin');
-    const a=[sh,g(F.nose),g(F.brow),...(shutEyes.test(t)?[]:[g(EYES)]),g(F.mouth),mk].filter(Boolean);say=`${he} is ${age}, with ${a.slice(0,-1).join(', ')} and ${a[a.length-1]}.`}
-  else say=`${he} is ${age}${F.build?', '+g(F.build):''}, with ${g(F.far)}.`;
+  const lk=LOOKS[k]?g(LOOKS[k])+', ':'';let say;if(near){let mk=g(F.mark),sh=g(F.shape),no=g(F.nose);const mo=/Roman|aquiline|strong|bump/.test(no)?g(F.mouth.filter(x=>/full|bow/.test(x))):g(F.mouth);if(/smile lines/.test(mk)&&/twenties/.test(age)||/teeth/.test(mk)&&!/laugh|smil/.test(t))mk='';if(/beard/.test(mk))sh=sh.replace('strong, cleft chin','strong chin');
+    const a=[sh,no,g(F.brow),...(shutEyes.test(t)?[]:[g(EYES)]),mo,mk].filter(Boolean);say=`${he} is ${lk}${age}, with ${a.slice(0,-1).join(', ')} and ${a[a.length-1]}.`}
+  else say=`${he} is ${lk}${age}${F.build?', '+g(F.build):''}, with ${g(F.far)}.`;
   return{say,hair,old:/thirties|forties|fifties/.test(age)}}
 const HAIRC=HAIR.map(x=>x[2]).join('|');
 // Said at the end, once winter clothes and candid looks are settled. Hair keeps its own wording when the pose already says something about it.
@@ -1907,7 +1910,7 @@ function buildBoard(){
  if(S.mb==='grid'){
   const G=B.grid,base=lv===1?'a':lv===2?'b':G.base,t=G.tiles.map((x,i)=>lv===3&&i===G.wi?x.w:x[base]);
   out.push(`A grid of ${t.length} matching panels, ${G.c} across and ${G.r} down, separated by thin cream borders. Every panel ${medP(med)}, with the same colors and light throughout.`);
-  t.forEach((x,i)=>out.push(`Panel ${i+1}: ${boardFace(fairSkin(x),G.seed,i)}.`));
+  t.forEach((x,i)=>out.push(`Panel ${i+1}: ${boardFace(fairSkin(x),G.seed,i)}.`));if(lv===1&&['men','women','couples','mixed'].includes(S.grid))out.push(`${S.grid==='men'?'Every man in the panels is strikingly handsome':S.grid==='women'?'Every woman in the panels is strikingly beautiful':'The people in the panels are all strikingly good-looking'}, and each has a different face.`);
  }else{
   const own=S.setId==null&&S.sub.trim()?lc(S.sub.trim().replace(/[.]+$/,'')):null;
   let pics=lv===1?[calmFace(B.hero),...B.scenes.map(s=>s.a),...B.m1]:lv===2?[...B.scenes.map(s=>s.b),...B.occ,...B.m2]:[B.scenes[0].b,B.scenes[1].b,B.m3,B.scenes[2].b,B.occ[0],...B.m2];
