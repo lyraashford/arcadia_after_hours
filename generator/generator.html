@@ -307,7 +307,7 @@ const FIN=[
  {id:'story',g:1,n:'Storybook illustration',t:'an early 1900s storybook illustration in soft watercolor and fine pen-and-ink line, on foxed, slightly yellowed paper with worn edges'},
  {id:'bot',g:1,n:'Botanical plate',t:"a hand-colored botanical engraving from an old natural history book, fine copperplate linework, muted watercolor wash, on foxed cream paper, with a small handwritten label in faded brown ink reading '{label}'",x:[{id:'wash',l:'Sage-green wash on the leaves',t:'a faded sage-green wash on the leaves',d:1}]},
  {id:'nouv',g:1,n:'Art Nouveau panel',t:'a hand-printed Art Nouveau stone lithograph, grainy crayon shading inside flowing outlines that thicken and thin, the color plates very slightly out of line, every color dulled and close in tone',x:[{id:'gold2',l:'Dull gold in the ornament',t:'',d:1},{id:'name',l:'Its name in Art Nouveau lettering',t:'',d:0}]},
- {id:'oil',g:1,n:'Oil painting',t:'a Pre-Raphaelite oil painting, fine detail, soft glazed layers, aged varnish with fine craquelure',x:[{id:'gilt',l:'Gilt frame as the border',t:'framed as a portrait in a worn gilt frame that forms the image border',d:0}]},
+ {id:'oil',g:1,n:'Oil painting',t:'a Pre-Raphaelite oil painting on canvas, built up in soft, visible brushstrokes, with leaves, cloth and stone laid in with loose dabs of color, edges drawn by hand, the distance painted more loosely than what is close, the weave of the canvas showing through thin paint, and aged varnish finely cracked in places',x:[{id:'gilt',l:'Gilt frame as the border',t:'framed as a portrait in a worn gilt frame that forms the image border',d:0}]},
  {id:'auto',g:1,n:'Autochrome',t:'an early 1910s autochrome photograph, soft grainy pointillist texture, muted dreamy color, slightly soft focus'},
  {id:'s70',g:1,n:'Faded 1970s photo',t:'an old, faded 1970s photograph, the whole print paled and slightly milky, its {tones} tones muted but still easy to see{cast}, no true black, soft focus, coarse film grain, faint scratches and dust specks',x:[{id:'round',l:'Rounded-corner print',t:'an aged print with worn, soft rounded corners',d:'soft3'}]},
  {id:'vhs',g:1,n:'VHS still',t:'a still from a worn VHS tape of a Victorian period drama, soft, smeared, low-resolution detail, color bleeding a little past its edges, faint horizontal scanlines, fuzzy analog grain, a thin band of tracking noise along the bottom edge',x:[{id:'neut',l:'Keep it from going rosy',t:'neutral warm VHS tones',d:0},{id:'win',l:'Soft overcast window light',t:'soft overcast light through the window',d:0}]},
@@ -1688,6 +1688,9 @@ function renderControls(){
   {const F0=feats(),inside=F0.has('i')&&!F0.has('o');if(p.id==='dust'&&!inside)op=op.replace('slanting through a tall window','slanting low through the haze');if(!inside&&F0.has('o')&&(sz==='winter'||sz==='xmas'))op=op.replace(/soft, dusty daylight slanting.+?slanting light/,'soft, pale winter daylight, a thin frosty haze in the air').replace(/dusty pale haze|dusty haze|dust-veiled haze/,'pale, wintry haze');
    if(p.id==='dust'&&inside&&/attic|potting shed|kitchen|back stairs/i.test(S.sub))op=op.replace('through a tall window','through the window');
    if(p.id==='foxed'&&!inside)op=op.replace('soft north-window daylight','soft, even overcast daylight')}
+  // Jan 1, her note: oil paintings "looking more like photos with oil painting filters". The medium came last, after a whole prompt that reads like a photo
+  // ("fine detail", "candid", a background that goes soft), so the image model made the photo first. Now the paint comes first and the camera words go.
+  const oil=S.fin==='oil';if(oil)op='A Victorian oil painting, painted by hand in visible brushstrokes, in '+op[0].toLowerCase()+op.slice(1);
   const out=[op];let figI=-1,castI=-1;
   let sub=S.sub.trim().replace(/\s+/g,' ');
   if(S.level>=2&&S.setId!=null&&sub.startsWith(SET[S.setId].t))sub=ageMetal(loosen(sub,SET[S.setId],L.seaId));
@@ -1739,7 +1742,8 @@ function renderControls(){
   if(S.arIn)out.push(AR.find(a=>a.v===arNow()).t);
   if(S.level===2)out.push('Empty, no people.');
   if(/["“”]/.test(S.sub))out.push('No ink splatters or speckles.');
-  return warmLight(evenLight(out.join(' '))).replace(/,,/g,',');
+  let all=out.join(' ');if(oil)all=all.replace('An unposed, candid moment','An ordinary, unposed moment').replace(/, the scene close behind (him|her|them|the figure) and a little softer/,', the scene close behind $1 painted more loosely').replace(/in view and the (scene|room) soft behind/,'in view and the $1 behind painted more loosely');
+  return warmLight(evenLight(all)).replace(/,,/g,',');
 }
 // Her call (Dec 23): smirks, smug grins and embarrassed looks belong to the storybook finish only; painted or photographed they
 // come out awkward. Every other finish gets a softer look. Only the figures this page writes are changed, never a subject she typed.
@@ -1791,7 +1795,7 @@ function settle(t,L){const F=feats(),ins=F.has('i')&&!F.has('o'),out=F.has('o')&
   // Glass left outdoors sat bolt upright on top of the grass, like it had been pasted there (Dec 25, her catch).
   if(out&&!places().some(p=>['station','amphi'].includes(p)))t=t.replace(/((?:decanter|vial|jar)[^,;.]*?(?:lying|tipped)? ?on its side)/g,'$1, half sunk into the ground');
   // The accidental snapshot, in the words of whatever took it.
-  if(/^An accidental snapshot/.test(t)){if(/^(vhs|cam|crt)$/.test(S.fin))t=t.replace('An accidental snapshot, as if the shutter went off by mistake','An accidental shot, as if the camera was left running by mistake');else if(S.fin==='trail')t=t.replace('An accidental snapshot, as if the shutter went off by mistake','An accidental shot, as if something had knocked the camera');else if(/^(oil|story)$/.test(S.fin))t=t.replace('An accidental snapshot, as if the shutter went off by mistake','An off-balance view, as if nobody had chosen it')}
+  if(/^An accidental snapshot/.test(t)){if(/^(vhs|cam|crt)$/.test(S.fin))t=t.replace('An accidental snapshot, as if the shutter went off by mistake','An accidental shot, as if the camera was left running by mistake');else if(S.fin==='trail')t=t.replace('An accidental snapshot, as if the shutter went off by mistake','An accidental shot, as if something had knocked the camera');else if(/^(oil|story)$/.test(S.fin))t=t.replace('An accidental snapshot, as if the shutter went off by mistake','An off-balance view, as if nobody had chosen it').replace(/the focus caught on (.+?) in the near foreground so everything beyond is soft/,'$1 in the near foreground painted most carefully and everything beyond it loosely')}
   return t}
 // One light per prompt (Dec 21): an overcast recipe or finish was sharing prompts with golden, sunlit details.
 // Overcast wins, and the detail keeps its subject without the sun.
